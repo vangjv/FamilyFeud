@@ -420,6 +420,194 @@ export class GameStateService {
   }
 
   /**
+   * Reveals an answer and adds its points to the round total
+   * @param answerId The ID of the answer to reveal
+   */
+  revealAnswer(answerId: string): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    // Find the answer state
+    const answerStateIndex = currentState.currentRound.answerStates.findIndex(
+      (state) => state.answerId === answerId
+    );
+
+    if (answerStateIndex === -1) {
+      throw new Error(`Answer with ID ${answerId} not found`);
+    }
+
+    // Check if already revealed
+    if (currentState.currentRound.answerStates[answerStateIndex].revealed) {
+      throw new Error('Answer is already revealed');
+    }
+
+    // Find the answer to get its points
+    const answer = currentState.currentRound.question.answers.find(
+      (a) => a.id === answerId
+    );
+
+    if (!answer) {
+      throw new Error(`Answer with ID ${answerId} not found in question`);
+    }
+
+    // Update answer state to revealed
+    const updatedAnswerStates = [...currentState.currentRound.answerStates];
+    updatedAnswerStates[answerStateIndex] = {
+      ...updatedAnswerStates[answerStateIndex],
+      revealed: true,
+    };
+
+    // Add points to round total
+    const updatedRound: Round = {
+      ...currentState.currentRound,
+      answerStates: updatedAnswerStates,
+      roundPoints: currentState.currentRound.roundPoints + answer.points,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      currentRound: updatedRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.ANSWER_REVEALED, {
+        answerId,
+        answerText: answer.text,
+        points: answer.points,
+        roundPoints: updatedRound.roundPoints,
+      });
+    }
+  }
+
+  /**
+   * Adds a strike to the current round (max 3)
+   */
+  addStrike(): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    if (currentState.currentRound.strikeCount >= 3) {
+      throw new Error('Maximum strikes (3) already reached');
+    }
+
+    const updatedRound: Round = {
+      ...currentState.currentRound,
+      strikeCount: currentState.currentRound.strikeCount + 1,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      currentRound: updatedRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.STRIKE_ADDED, {
+        strikeCount: updatedRound.strikeCount,
+      });
+    }
+  }
+
+  /**
+   * Awards the round points to a team and ends the round
+   * @param teamId The team to award points to ('A' or 'B')
+   */
+  awardPoints(teamId: 'A' | 'B'): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    const pointsToAward = currentState.currentRound.roundPoints;
+    const teamKey = teamId === 'A' ? 'teamA' : 'teamB';
+
+    const updatedTeam: Team = {
+      ...currentState[teamKey],
+      totalScore: currentState[teamKey].totalScore + pointsToAward,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      [teamKey]: updatedTeam,
+      phase: GamePhase.ROUND_ENDED,
+      currentRound: null, // Clear current round
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.POINTS_AWARDED, {
+        teamId,
+        points: pointsToAward,
+        newScore: updatedTeam.totalScore,
+      });
+    }
+  }
+
+  /**
+   * Updates a team's total score (for manual overrides)
+   * @param teamId The team to update ('A' or 'B')
+   * @param score The new score
+   */
+  updateTeamScore(teamId: 'A' | 'B', score: number): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (score < 0) {
+      throw new Error('Score cannot be negative');
+    }
+
+    const teamKey = teamId === 'A' ? 'teamA' : 'teamB';
+    const updatedTeam: Team = {
+      ...currentState[teamKey],
+      totalScore: score,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      [teamKey]: updatedTeam,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.TEAM_SCORE_CHANGED, {
+        teamId,
+        newScore: score,
+      });
+    }
+  }
+
+  /**
    * Generates a unique session ID
    * @returns A unique session ID string
    */
