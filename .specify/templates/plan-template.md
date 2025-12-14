@@ -84,11 +84,7 @@ src/
 │       ├── [feature-component].html
 │       ├── [feature-component].scss
 │       └── [feature-component].spec.ts
-│
-tests/
-└── integration/
-    └── [feature-sync].spec.ts  # Host ↔ Board synchronization tests
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+
 ```
 
 **Structure Decision**: [Document the selected structure and reference the real
