@@ -13,7 +13,7 @@ import { decodeHTMLEntities } from '../utils/html-entity-decoder';
 })
 export class ValidationService {
   /**
-   * Decodes HTML entities in text using DOMParser
+   * Decodes HTML entities in text using textarea element
    * Handles entities like &#x22; ("), &amp; (&), &lt; (<), &gt; (>), etc.
    *
    * @param text Text containing HTML entities
@@ -169,8 +169,12 @@ export class ValidationService {
           entitiesDecoded++;
         }
 
+        // Generate stable ID based on answer text before sorting
+        // This ensures answer IDs remain consistent after point-based sorting
+        const answerId = this.generateAnswerId(decodedAnswerText, i);
+
         answers.push({
-          id: String(i + 1),
+          id: answerId,
           text: decodedAnswerText,
           points: points,
         });
@@ -216,5 +220,24 @@ export class ValidationService {
       hash = hash & hash; // Convert to 32-bit integer
     }
     return `q_${Math.abs(hash)}`;
+  }
+
+  /**
+   * Generates a stable ID for an answer based on its text and position
+   *
+   * @param answerText The answer text
+   * @param index The original index of the answer
+   * @returns A unique ID string
+   */
+  private generateAnswerId(answerText: string, index: number): string {
+    // Generate a hash of the answer text for stability across sorting
+    let hash = 0;
+    for (let i = 0; i < answerText.length; i++) {
+      const char = answerText.charCodeAt(i);
+      hash = (hash << 5) - hash + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    // Include original index to handle duplicate answer texts
+    return `a_${Math.abs(hash)}_${index}`;
   }
 }
