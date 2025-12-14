@@ -683,9 +683,15 @@ export class GameStateService {
     try {
       this.loadQuestion(nextQuestionId);
       
+      // Get the most recent state after loadQuestion completes
+      const stateAfterLoad = this.gameStateSubject.value;
+      if (!stateAfterLoad) {
+        throw new Error('State became null after loading question');
+      }
+      
       // Update queue to remove the loaded question
       const updatedState: GameState = {
-        ...this.gameStateSubject.value!, // Get the updated state after loadQuestion
+        ...stateAfterLoad,
         questionQueue: remainingQueue,
         lastUpdated: Date.now(),
       };
