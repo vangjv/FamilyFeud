@@ -36,29 +36,29 @@ description: "Task list for Family Feud Game implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 [P] Create all model interfaces in src/app/models/game-state.ts (GameState interface per data-model.md)
-- [ ] T006 [P] Create Team interface in src/app/models/team.ts with id, name, totalScore, buzzerKey properties
-- [ ] T007 [P] Create Question interface in src/app/models/question.ts with id, questionText, answers, source properties
-- [ ] T008 [P] Create Answer interface in src/app/models/answer.ts with id, text, points properties
-- [ ] T009 [P] Create Round interface in src/app/models/round.ts with question, phase, answerStates, faceOff, decision, playingTeam, strikes, roundPoints properties
-- [ ] T010 [P] Create AnswerState interface in src/app/models/answer-state.ts with answerId, revealed properties
-- [ ] T011 [P] Create FaceOffResult interface in src/app/models/face-off-result.ts with winner, timestamp, keyPressed properties
-- [ ] T012 [P] Create GamePhase enum in src/app/models/game-phase.ts (SETUP, QUESTION_LOADED, FACEOFF, DECISION, PLAYING, ROUND_ENDED)
-- [ ] T013 [P] Create RoundPhase enum in src/app/models/round-phase.ts (SETUP, FACEOFF, DECISION, PLAYING, ENDED)
-- [ ] T014 [P] Create SyncEvent interface in src/app/models/sync-event.ts with type, payload, timestamp, sessionId properties
-- [ ] T015 [P] Create SyncEventType enum in src/app/models/sync-event-type.ts (STATE_UPDATE, TEAM_NAME_CHANGED, QUESTION_LOADED, etc. per sync-events.md)
-- [ ] T016 [P] Create QuestionValidationResult interface in src/app/models/question-validation-result.ts
-- [ ] T017 [P] Create QuestionValidationError interface in src/app/models/question-validation-error.ts
-- [ ] T018 [P] Create BoardSettings interface in src/app/models/board-settings.ts with highContrast, largeText properties
-- [ ] T019 [P] Create ConnectionStatus interface in src/app/models/connection-status.ts with connected, lastHeartbeat properties
-- [ ] T020 [P] Create KeyConflictResult interface in src/app/models/key-conflict-result.ts with hasConflict, reason properties
-- [ ] T021 [P] Create BuzzerEvent interface in src/app/models/buzzer-event.ts with teamId, timestamp, keyPressed properties
-- [ ] T022 Create ValidationService in src/app/services/validation.service.ts with validateQuestion, validateAnswer, decodeHTMLEntities methods
-- [ ] T023 Implement decodeHTMLEntities method in ValidationService using DOMParser to decode &#x22;, &amp;, &lt;, &gt;
-- [ ] T024 Implement validateQuestion method in ValidationService to check for [string, number][] format per research.md
-- [ ] T025 Implement validateAnswer method in ValidationService to check answer text non-empty and points positive
-- [ ] T026 Create html-entity-decoder utility function in src/app/utils/html-entity-decoder.ts as helper for ValidationService
-- [ ] T027 Create key-conflict-detector utility function in src/app/utils/key-conflict-detector.ts to detect F1-F12, Ctrl/Cmd/Alt combos
+- [X] T005 [P] Create all model interfaces in src/app/models/game-state.ts (GameState interface per data-model.md)
+- [X] T006 [P] Create Team interface in src/app/models/team.ts with id, name, totalScore, buzzerKey properties
+- [X] T007 [P] Create Question interface in src/app/models/question.ts with id, questionText, answers, source properties
+- [X] T008 [P] Create Answer interface in src/app/models/answer.ts with id, text, points properties
+- [X] T009 [P] Create Round interface in src/app/models/round.ts with question, phase, answerStates, faceOff, decision, playingTeam, strikes, roundPoints properties
+- [X] T010 [P] Create AnswerState interface in src/app/models/answer-state.ts with answerId, revealed properties
+- [X] T011 [P] Create FaceOffResult interface in src/app/models/face-off-result.ts with winner, timestamp, keyPressed properties
+- [X] T012 [P] Create GamePhase enum in src/app/models/game-phase.ts (SETUP, QUESTION_LOADED, FACEOFF, DECISION, PLAYING, ROUND_ENDED)
+- [X] T013 [P] Create RoundPhase enum in src/app/models/round-phase.ts (SETUP, FACEOFF, DECISION, PLAYING, ENDED)
+- [X] T014 [P] Create SyncEvent interface in src/app/models/sync-event.ts with type, payload, timestamp, sessionId properties
+- [X] T015 [P] Create SyncEventType enum in src/app/models/sync-event-type.ts (STATE_UPDATE, TEAM_NAME_CHANGED, QUESTION_LOADED, etc. per sync-events.md)
+- [X] T016 [P] Create QuestionValidationResult interface in src/app/models/question-validation-result.ts
+- [X] T017 [P] Create QuestionValidationError interface in src/app/models/question-validation-error.ts
+- [X] T018 [P] Create BoardSettings interface in src/app/models/board-settings.ts with highContrast, largeText properties
+- [X] T019 [P] Create ConnectionStatus interface in src/app/models/connection-status.ts with connected, lastHeartbeat properties
+- [X] T020 [P] Create KeyConflictResult interface in src/app/models/key-conflict-result.ts with hasConflict, reason properties
+- [X] T021 [P] Create BuzzerEvent interface in src/app/models/buzzer-event.ts with teamId, timestamp, keyPressed properties
+- [X] T022 Create ValidationService in src/app/services/validation.service.ts with validateQuestion, validateAnswer, decodeHTMLEntities methods
+- [X] T023 Implement decodeHTMLEntities method in ValidationService using DOMParser to decode &#x22;, &amp;, &lt;, &gt;
+- [X] T024 Implement validateQuestion method in ValidationService to check for [string, number][] format per research.md
+- [X] T025 Implement validateAnswer method in ValidationService to check answer text non-empty and points positive
+- [X] T026 Create html-entity-decoder utility function in src/app/utils/html-entity-decoder.ts as helper for ValidationService
+- [X] T027 Create key-conflict-detector utility function in src/app/utils/key-conflict-detector.ts to detect F1-F12, Ctrl/Cmd/Alt combos
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
