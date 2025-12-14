@@ -72,33 +72,33 @@ description: "Task list for Family Feud Game implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T028 [P] [US1] Create GameStateService in src/app/services/game-state.service.ts with BehaviorSubjects for gameState$, currentPhase$, teamA$, teamB$, currentRound$, questionQueue$
-- [ ] T029 [P] [US1] Create SyncService in src/app/services/sync.service.ts with BroadcastChannel setup and incomingEvents$, connectionStatus$ observables
-- [ ] T030 [US1] Implement GameStateService.initializeGame() method to create new session with unique ID, default teams, and set phase to SETUP
-- [ ] T031 [US1] Implement GameStateService.updateTeamName(teamId, name) method with validation (non-empty, max 50 chars)
-- [ ] T032 [US1] Implement GameStateService.updateBuzzerKey(teamId, key) method with conflict detection via KeyConflictResult
-- [ ] T033 [US1] Implement GameStateService.getCurrentState() and getSessionId() utility methods
-- [ ] T034 [US1] Implement SyncService.initializeHost(sessionId) to create BroadcastChannel 'family-feud-sync', set up STATE_REQUEST listener
-- [ ] T035 [US1] Implement SyncService.initializeBoard() to create BroadcastChannel, listen for all events, emit to incomingEvents$, request initial state
-- [ ] T036 [US1] Implement SyncService.sendEvent(type, payload) to create SyncEvent and post to channel
-- [ ] T037 [US1] Implement SyncService.sendStateUpdate(state) to send STATE_UPDATE event with full GameState
-- [ ] T038 [P] [US1] Create QuestionService in src/app/services/question.service.ts with allQuestions$, filteredQuestions$ BehaviorSubjects
-- [ ] T039 [US1] Implement QuestionService.importFromJSON(json) method with validation, HTML entity decoding, answer sorting by points descending
-- [ ] T040 [US1] Implement QuestionService.importFromFile(file) async method to read File object and call importFromJSON
-- [ ] T041 [US1] Implement QuestionService.getQuestionById(id) and getTotalQuestionCount() methods
-- [ ] T042 [P] [US1] Create HostDashboardComponent in src/app/components/host/host-dashboard with layout for all host controls
-- [ ] T043 [P] [US1] Create TeamSetupComponent in src/app/components/host/team-setup with inputs for team names and buzzer key configuration
-- [ ] T044 [US1] Implement TeamSetupComponent two-way binding to GameStateService.updateTeamName and updateBuzzerKey methods
-- [ ] T045 [US1] Implement TeamSetupComponent conflict detection display using key-conflict-detector utility
-- [ ] T046 [P] [US1] Create QuestionLibraryComponent in src/app/components/host/question-library with question list display
-- [ ] T047 [US1] Implement QuestionLibraryComponent file upload handler calling QuestionService.importFromFile
-- [ ] T048 [US1] Implement QuestionLibraryComponent display of import warnings for malformed questions from QuestionValidationResult
-- [ ] T049 [P] [US1] Create BoardMainComponent in src/app/components/board/board-main as container for all board display components
-- [ ] T050 [US1] Implement BoardMainComponent subscription to SyncService.incomingEvents$ to handle STATE_UPDATE events
-- [ ] T051 [US1] Connect BoardMainComponent to display team names from synced state
-- [ ] T052 [P] [US1] Create TeamScoreComponent in src/app/components/shared/team-score to display team name and score (used by both Host and Board)
-- [ ] T053 [US1] Implement HostDashboardComponent "Open Board" button to open /board route in popup window using window.open('/board', 'board', 'width=1920,height=1080,toolbar=no,menubar=no,location=no,status=no')
-- [ ] T054 [US1] Wire GameStateService state mutations to trigger SyncService.sendEvent for TEAM_NAME_CHANGED events
+- [X] T028 [P] [US1] Create GameStateService in src/app/services/game-state.service.ts with BehaviorSubjects for gameState$, currentPhase$, teamA$, teamB$, currentRound$, questionQueue$
+- [X] T029 [P] [US1] Create SyncService in src/app/services/sync.service.ts with BroadcastChannel setup and incomingEvents$, connectionStatus$ observables
+- [X] T030 [US1] Implement GameStateService.initializeGame() method to create new session with unique ID, default teams, and set phase to SETUP
+- [X] T031 [US1] Implement GameStateService.updateTeamName(teamId, name) method with validation (non-empty, max 50 chars)
+- [X] T032 [US1] Implement GameStateService.updateBuzzerKey(teamId, key) method with conflict detection via KeyConflictResult
+- [X] T033 [US1] Implement GameStateService.getCurrentState() and getSessionId() utility methods
+- [X] T034 [US1] Implement SyncService.initializeHost(sessionId) to create BroadcastChannel 'family-feud-sync', set up STATE_REQUEST listener
+- [X] T035 [US1] Implement SyncService.initializeBoard() to create BroadcastChannel, listen for all events, emit to incomingEvents$, request initial state
+- [X] T036 [US1] Implement SyncService.sendEvent(type, payload) to create SyncEvent and post to channel
+- [X] T037 [US1] Implement SyncService.sendStateUpdate(state) to send STATE_UPDATE event with full GameState
+- [X] T038 [P] [US1] Create QuestionService in src/app/services/question.service.ts with allQuestions$, filteredQuestions$ BehaviorSubjects
+- [X] T039 [US1] Implement QuestionService.importFromJSON(json) method with validation, HTML entity decoding, answer sorting by points descending
+- [X] T040 [US1] Implement QuestionService.importFromFile(file) async method to read File object and call importFromJSON
+- [X] T041 [US1] Implement QuestionService.getQuestionById(id) and getTotalQuestionCount() methods
+- [X] T042 [P] [US1] Create HostDashboardComponent in src/app/components/host/host-dashboard with layout for all host controls
+- [X] T043 [P] [US1] Create TeamSetupComponent in src/app/components/host/team-setup with inputs for team names and buzzer key configuration
+- [X] T044 [US1] Implement TeamSetupComponent two-way binding to GameStateService.updateTeamName and updateBuzzerKey methods
+- [X] T045 [US1] Implement TeamSetupComponent conflict detection display using key-conflict-detector utility
+- [X] T046 [P] [US1] Create QuestionLibraryComponent in src/app/components/host/question-library with question list display
+- [X] T047 [US1] Implement QuestionLibraryComponent file upload handler calling QuestionService.importFromFile
+- [X] T048 [US1] Implement QuestionLibraryComponent display of import warnings for malformed questions from QuestionValidationResult
+- [X] T049 [P] [US1] Create BoardMainComponent in src/app/components/board/board-main as container for all board display components
+- [X] T050 [US1] Implement BoardMainComponent subscription to SyncService.incomingEvents$ to handle STATE_UPDATE events
+- [X] T051 [US1] Connect BoardMainComponent to display team names from synced state
+- [X] T052 [P] [US1] Create TeamScoreComponent in src/app/components/shared/team-score to display team name and score (used by both Host and Board)
+- [X] T053 [US1] Implement HostDashboardComponent "Open Board" button to open /board route in popup window using window.open('/board', 'board', 'width=1920,height=1080,toolbar=no,menubar=no,location=no,status=no')
+- [X] T054 [US1] Wire GameStateService state mutations to trigger SyncService.sendEvent for TEAM_NAME_CHANGED events
 - [ ] T055 [US1] Test full setup flow: initialize game, set team names, configure keys, load questions, verify sync to Board popup
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently. Host can configure game, Board displays synced team names.
