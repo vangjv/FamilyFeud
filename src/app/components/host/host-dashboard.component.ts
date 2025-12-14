@@ -3,8 +3,10 @@ import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { GameStateService } from '../../services/game-state.service';
 import { SyncService } from '../../services/sync.service';
+import { QuestionService } from '../../services/question.service';
 import { TeamSetupComponent } from './team-setup/team-setup.component';
 import { QuestionLibraryComponent } from './question-library/question-library.component';
+import { BuzzerControlPanelComponent } from './buzzer-control-panel/buzzer-control-panel.component';
 import { TeamScoreComponent } from '../shared/team-score/team-score.component';
 import { Team } from '../../models/team';
 import { GameState } from '../../models/game-state';
@@ -16,6 +18,7 @@ import { GameState } from '../../models/game-state';
     CommonModule,
     TeamSetupComponent,
     QuestionLibraryComponent,
+    BuzzerControlPanelComponent,
     TeamScoreComponent,
   ],
   template: `
@@ -46,6 +49,9 @@ import { GameState } from '../../models/game-state';
 
       <!-- Question Library -->
       <app-question-library></app-question-library>
+
+      <!-- Buzzer Control Panel -->
+      <app-buzzer-control-panel></app-buzzer-control-panel>
 
       <!-- Session Info -->
       <div class="session-info" *ngIf="sessionId">
@@ -143,8 +149,14 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
 
   constructor(
     private gameStateService: GameStateService,
-    private syncService: SyncService
-  ) {}
+    private syncService: SyncService,
+    private questionService: QuestionService
+  ) {
+    // Wire up services to avoid circular dependencies
+    this.gameStateService.setSyncService(this.syncService);
+    this.gameStateService.setQuestionService(this.questionService);
+    this.questionService.setGameStateService(this.gameStateService);
+  }
 
   ngOnInit(): void {
     // Initialize the game
@@ -158,6 +170,7 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
     // Initialize sync service as Host
     if (this.sessionId) {
       this.syncService.initializeHost(this.sessionId);
+      this.syncService.setSessionId(this.sessionId);
     }
 
     // Subscribe to team changes
