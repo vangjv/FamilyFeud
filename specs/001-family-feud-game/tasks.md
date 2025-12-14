@@ -23,10 +23,10 @@ description: "Task list for Family Feud Game implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project directory structure per plan.md: src/app/components/{host,board,shared}, src/app/services, src/app/models, src/app/utils
-- [ ] T002 Verify Angular 19+ and dependencies installed: @angular/material, @angular/cdk, @ngbracket/ngx-layout, rxjs
-- [ ] T003 Configure TypeScript strict mode in tsconfig.json
-- [ ] T004 [P] Create routing configuration in src/app/app.routes.ts with /host and /board routes
+- [X] T001 Create project directory structure per plan.md: src/app/components/{host,board,shared}, src/app/services, src/app/models, src/app/utils
+- [X] T002 Verify Angular 19+ and dependencies installed: @angular/material, @angular/cdk, @ngbracket/ngx-layout, rxjs
+- [X] T003 Configure TypeScript strict mode in tsconfig.json
+- [X] T004 [P] Create routing configuration in src/app/app.routes.ts with /host and /board routes
 
 ---
 
