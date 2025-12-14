@@ -2,6 +2,20 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.7.
 
+## Project Constitution
+
+This project follows a set of **core principles** documented in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). All contributors must review and comply with these principles:
+
+- Component-Based Architecture
+- Synchronization-First Design  
+- Test-First Development (NON-NEGOTIABLE)
+- Data Quality & Validation
+- Keyboard Accessibility & Conflict Prevention
+- Progressive Enhancement & MVP-First
+- Responsive Display & Accessibility
+
+See the constitution for detailed requirements and rationale.
+
 ## Development server
 
 To start a local development server, run:

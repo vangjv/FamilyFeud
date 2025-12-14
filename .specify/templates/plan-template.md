@@ -12,26 +12,35 @@
 ## Technical Context
 
 <!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
+  ACTION REQUIRED: Verify and update the technical details below for this specific feature.
+  Defaults are provided from the Family Feud project constitution and package.json.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Angular 19+, TypeScript (strict mode)  
+**Primary Dependencies**: Angular Material, ngx-layout, RxJS  
+**Storage**: Local browser storage (BroadcastChannel API for sync), JSON question bank  
+**Testing**: Jasmine with Karma (unit tests), integration tests for Host ↔ Board sync  
+**Target Platform**: Modern browsers (Chrome, Firefox, Edge), dual-window (Host + Board)  
+**Project Type**: Single-page Angular application with dual-window UI  
+**Performance Goals**: <100ms UI response time, smooth 60fps animations on Board  
+**Constraints**: In-browser only (no backend), offline-capable after initial load  
+**Scale/Scope**: 100+ questions supported, 2-team gameplay, single-machine deployment
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+All feature plans MUST verify compliance with constitution principles:
+
+- ✅ **Component-Based Architecture**: Component boundaries are clear and single-responsibility
+- ✅ **Synchronization-First Design**: Host/Board synchronization is documented and implemented
+- ✅ **Test-First Development**: Tests exist and pass for new functionality (NON-NEGOTIABLE)
+- ✅ **Data Quality & Validation**: Data validation is present for any external inputs
+- ✅ **Keyboard Accessibility**: Keyboard interactions are conflict-free and configurable
+- ✅ **Progressive Enhancement**: Feature is MVP-focused; complexity is justified
+- ✅ **Responsive Display**: UI is responsive and accessibility-aware
+
+*If any principle cannot be followed, document in Complexity Tracking section with justification.*
 
 ## Project Structure
 
@@ -49,45 +58,38 @@ specs/[###-feature]/
 
 ### Source Code (repository root)
 <!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
+  ACTION REQUIRED: Expand this structure with the specific components, services,
+  and models added by this feature. Remove placeholder brackets and add concrete
+  file names (e.g., game-board.component.ts, buzzer.service.ts).
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
 src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
+├── app/
 │   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
+│   │   ├── host/               # Host UI components
+│   │   │   └── [feature-component]/
+│   │   ├── board/              # Board UI components  
+│   │   │   └── [feature-component]/
+│   │   └── shared/             # Shared components
+│   │       └── [feature-component]/
+│   ├── services/               # Game state & sync services
+│   │   └── [feature-service].service.ts
+│   ├── models/                 # TypeScript interfaces & types
+│   │   └── [feature-model].ts
+│   └── utils/                  # Helper functions & validators
+│       └── [feature-util].ts
+│
+├── app/
+│   └── [feature-component]/
+│       ├── [feature-component].ts
+│       ├── [feature-component].html
+│       ├── [feature-component].scss
+│       └── [feature-component].spec.ts
+│
+tests/
+└── integration/
+    └── [feature-sync].spec.ts  # Host ↔ Board synchronization tests
 └── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
 
