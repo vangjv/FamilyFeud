@@ -3,15 +3,18 @@ import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { SyncService } from '../../services/sync.service';
 import { TeamScoreComponent } from '../shared/team-score/team-score.component';
+import { QuestionDisplayComponent } from './question-display/question-display.component';
 import { GameState } from '../../models/game-state';
 import { Team } from '../../models/team';
+import { Round } from '../../models/round';
+import { GamePhase } from '../../models/game-phase';
 import { SyncEventType } from '../../models/sync-event-type';
 import { ConnectionInfo } from '../../models/connection-status';
 
 @Component({
   selector: 'app-board-main',
   standalone: true,
-  imports: [CommonModule, TeamScoreComponent],
+  imports: [CommonModule, TeamScoreComponent, QuestionDisplayComponent],
   template: `
     <div class="board-main">
       <!-- Connection Status -->
@@ -46,10 +49,15 @@ import { ConnectionInfo } from '../../models/connection-status';
         <p *ngIf="!gameState" class="waiting-message">
           Waiting for host to start game...
         </p>
-        <div *ngIf="gameState" class="game-info">
-          <p>Session: {{ gameState.sessionId }}</p>
-          <p>Phase: {{ gameState.phase }}</p>
-        </div>
+        
+        <!-- Question Display -->
+        <app-question-display
+          *ngIf="gameState"
+          [currentRound]="currentRound"
+          [gamePhase]="gamePhase"
+          [teamAName]="teamA.name"
+          [teamBName]="teamB.name">
+        </app-question-display>
       </div>
     </div>
   `,
@@ -152,6 +160,8 @@ export class BoardMainComponent implements OnInit, OnDestroy {
   gameState: GameState | null = null;
   teamA: Team = { id: 'A', name: 'Team A', totalScore: 0, buzzerKey: 'a' };
   teamB: Team = { id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' };
+  currentRound: Round | null = null;
+  gamePhase: GamePhase | null = null;
   connectionInfo: ConnectionInfo = {
     status: 'disconnected',
     lastHeartbeat: null,
@@ -197,6 +207,8 @@ export class BoardMainComponent implements OnInit, OnDestroy {
         if (this.gameState) {
           this.teamA = this.gameState.teamA;
           this.teamB = this.gameState.teamB;
+          this.currentRound = this.gameState.currentRound;
+          this.gamePhase = this.gameState.phase;
         }
         console.log('[Board] State updated', this.gameState);
         break;
@@ -211,6 +223,53 @@ export class BoardMainComponent implements OnInit, OnDestroy {
             this.teamB = { ...this.teamB, name };
           }
         }
+        break;
+
+      case SyncEventType.QUESTION_LOADED:
+        // Question loaded - update current round
+        if (this.gameState) {
+          this.currentRound = this.gameState.currentRound;
+          this.gamePhase = this.gameState.phase;
+        }
+        console.log('[Board] Question loaded');
+        break;
+
+      case SyncEventType.FACE_OFF_STARTED:
+        // Face-off started
+        if (this.gameState) {
+          this.gamePhase = GamePhase.FACE_OFF;
+        }
+        console.log('[Board] Face-off started');
+        break;
+
+      case SyncEventType.FACE_OFF_WINNER:
+        // Face-off winner determined
+        if (this.gameState && event.payload) {
+          // Update current round with face-off result
+          if (this.currentRound) {
+            this.currentRound = {
+              ...this.currentRound,
+              faceOff: event.payload.faceOffResult,
+            };
+          }
+          this.gamePhase = GamePhase.DECISION;
+        }
+        console.log('[Board] Face-off winner:', event.payload);
+        break;
+
+      case SyncEventType.DECISION_MADE:
+        // Decision made (Play/Pass)
+        if (this.gameState && event.payload) {
+          if (this.currentRound) {
+            this.currentRound = {
+              ...this.currentRound,
+              decision: event.payload.decision,
+              playingTeam: event.payload.playingTeam,
+            };
+          }
+          this.gamePhase = GamePhase.PLAYING;
+        }
+        console.log('[Board] Decision made:', event.payload);
         break;
 
       case SyncEventType.HEARTBEAT:

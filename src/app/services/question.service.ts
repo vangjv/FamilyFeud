@@ -24,7 +24,18 @@ export class QuestionService {
   // Question map for quick lookup by ID
   private questionMap = new Map<string, Question>();
 
+  // GameStateService is set after initialization
+  private gameStateService: any = null;
+
   constructor(private validationService: ValidationService) {}
+
+  /**
+   * Sets the game state service reference (circular dependency workaround)
+   * @param gameStateService The GameStateService instance
+   */
+  setGameStateService(gameStateService: any): void {
+    this.gameStateService = gameStateService;
+  }
 
   /**
    * Imports questions from raw JSON data

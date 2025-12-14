@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { GameState } from '../models/game-state';
 import { Team } from '../models/team';
@@ -10,6 +10,8 @@ import { AnswerState } from '../models/answer-state';
 import { FaceOffResult } from '../models/face-off-result';
 import { detectKeyConflict } from '../utils/key-conflict-detector';
 import { KeyConflictResult } from '../models/key-conflict-result';
+import { SyncService } from './sync.service';
+import { SyncEventType } from '../models/sync-event-type';
 
 /**
  * Service that manages the complete game state.
@@ -60,7 +62,29 @@ export class GameStateService {
   public questionQueue$: Observable<string[]> =
     this.questionQueueSubject.asObservable();
 
+  // QuestionService is injected to retrieve questions
+  private questionService: any = null;
+  
+  // SyncService for broadcasting events
+  private syncService: SyncService | null = null;
+
   constructor() {}
+
+  /**
+   * Sets the sync service reference (to avoid circular dependencies)
+   * @param syncService The SyncService instance
+   */
+  setSyncService(syncService: SyncService): void {
+    this.syncService = syncService;
+  }
+
+  /**
+   * Sets the question service reference (circular dependency workaround)
+   * @param questionService The QuestionService instance
+   */
+  setQuestionService(questionService: any): void {
+    this.questionService = questionService;
+  }
 
   /**
    * Initializes a new game session with default teams and empty state
@@ -191,6 +215,208 @@ export class GameStateService {
     this.teamBSubject.next(newState.teamB);
     this.currentRoundSubject.next(newState.currentRound);
     this.questionQueueSubject.next(newState.questionQueue);
+  }
+
+  /**
+   * Loads a question and creates a new round with hidden answers
+   * @param questionId The ID of the question to load
+   */
+  loadQuestion(questionId: string): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!this.questionService) {
+      throw new Error('QuestionService not set');
+    }
+
+    const question = this.questionService.getQuestionById(questionId);
+    if (!question) {
+      throw new Error(`Question with ID ${questionId} not found`);
+    }
+
+    // Create answer states (all hidden initially)
+    const answerStates: AnswerState[] = question.answers.map((answer: any) => ({
+      answerId: answer.id,
+      revealed: false,
+    }));
+
+    // Create new round
+    const newRound: Round = {
+      question,
+      phase: RoundPhase.SETUP,
+      answerStates,
+      faceOff: null,
+      decision: null,
+      playingTeam: null,
+      strikeCount: 0,
+      roundPoints: 0,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      phase: GamePhase.QUESTION_LOADED,
+      currentRound: newRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.QUESTION_LOADED, {
+        question: newRound.question,
+      });
+    }
+  }
+
+  /**
+   * Starts the face-off phase for the current round
+   */
+  startFaceOff(): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    const updatedRound: Round = {
+      ...currentState.currentRound,
+      phase: RoundPhase.FACE_OFF,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      phase: GamePhase.FACE_OFF,
+      currentRound: updatedRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+  }
+
+  /**
+   * Records the face-off winner and transitions to decision phase
+   * @param winner The team that won the face-off
+   * @param timestamp Unix timestamp of the buzzer press
+   * @param keyPressed The key that was pressed
+   */
+  recordFaceOffWinner(winner: 'A' | 'B', timestamp: number, keyPressed: string): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    const faceOffResult: FaceOffResult = {
+      winner,
+      timestamp,
+      keyPressed,
+    };
+
+    const updatedRound: Round = {
+      ...currentState.currentRound,
+      phase: RoundPhase.DECISION,
+      faceOff: faceOffResult,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      phase: GamePhase.DECISION,
+      currentRound: updatedRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.FACE_OFF_WINNER, {
+        faceOffResult,
+      });
+    }
+  }
+
+  /**
+   * Resets the face-off to allow a retry
+   */
+  resetBuzzers(): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    const updatedRound: Round = {
+      ...currentState.currentRound,
+      phase: RoundPhase.FACE_OFF,
+      faceOff: null,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      phase: GamePhase.FACE_OFF,
+      currentRound: updatedRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+  }
+
+  /**
+   * Records the team's decision (Play or Pass) and sets the playing team
+   * @param decision The decision made by the winning team
+   */
+  recordDecision(decision: 'PLAY' | 'PASS'): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (!currentState.currentRound) {
+      throw new Error('No question loaded');
+    }
+
+    if (!currentState.currentRound.faceOff) {
+      throw new Error('Face-off not completed');
+    }
+
+    const winner = currentState.currentRound.faceOff.winner;
+    const playingTeam = decision === 'PLAY' ? winner : (winner === 'A' ? 'B' : 'A');
+
+    const updatedRound: Round = {
+      ...currentState.currentRound,
+      phase: RoundPhase.PLAYING,
+      decision,
+      playingTeam,
+    };
+
+    const updatedState: GameState = {
+      ...currentState,
+      phase: GamePhase.PLAYING,
+      currentRound: updatedRound,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    // Send sync event
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.DECISION_MADE, {
+        decision,
+        playingTeam,
+      });
+    }
   }
 
   /**

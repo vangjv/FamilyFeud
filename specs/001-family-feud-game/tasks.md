@@ -113,29 +113,29 @@ description: "Task list for Family Feud Game implementation"
 
 ### Implementation for User Story 2
 
-- [ ] T056 [P] [US2] Create BuzzerService in src/app/services/buzzer.service.ts with buzzerPressed$ observable and isActive$ state
-- [ ] T057 [US2] Implement BuzzerService.activateBuzzers(teamAKey, teamBKey) to attach document-level keydown listener
-- [ ] T058 [US2] Implement BuzzerService keydown handler to detect first valid key press, emit BuzzerEvent with timestamp, auto-lock and deactivate
-- [ ] T059 [US2] Implement BuzzerService.deactivateBuzzers() to remove keydown listener and reset locked state
-- [ ] T060 [US2] Implement BuzzerService.isKeyValid(key) to reject F1-F12, Ctrl/Cmd/Alt combos per research.md
-- [ ] T061 [US2] Implement BuzzerService.checkKeyConflict(keyA, keyB) to return KeyConflictResult
-- [ ] T062 [US2] Implement GameStateService.loadQuestion(questionId) to retrieve question from QuestionService, create new Round with hidden answers, set phase to QUESTION_LOADED
-- [ ] T063 [US2] Implement GameStateService.startFaceOff() to set round phase to FACEOFF and trigger FACE_OFF_STARTED sync event
-- [ ] T064 [US2] Implement GameStateService.recordFaceOffWinner(winner, timestamp, key) to set Round.faceOff, update phase to DECISION, trigger FACE_OFF_WINNER sync event
-- [ ] T065 [US2] Implement GameStateService.resetBuzzers() to clear Round.faceOff and reset phase back to FACEOFF
-- [ ] T066 [US2] Implement GameStateService.recordDecision(decision) to set Round.decision and playingTeam, update phase to PLAYING, trigger DECISION_MADE sync event
-- [ ] T067 [P] [US2] Create BuzzerControlPanelComponent in src/app/components/host/buzzer-control-panel with "Start Face-off", "Reset Buzzers" buttons and winner display
-- [ ] T068 [US2] Wire BuzzerControlPanelComponent "Start Face-off" button to call GameStateService.startFaceOff() and BuzzerService.activateBuzzers()
-- [ ] T069 [US2] Wire BuzzerControlPanelComponent to subscribe to BuzzerService.buzzerPressed$ and call GameStateService.recordFaceOffWinner()
-- [ ] T070 [US2] Implement BuzzerControlPanelComponent "Reset Buzzers" button to call GameStateService.resetBuzzers() and reactivate buzzers
-- [ ] T071 [US2] Add BuzzerControlPanelComponent buttons for "Play" and "Pass" to call GameStateService.recordDecision()
-- [ ] T072 [P] [US2] Create QuestionDisplayComponent in src/app/components/board/question-display to show question text when round loaded
-- [ ] T073 [US2] Wire QuestionDisplayComponent to display question text from Board's synced currentRound state
-- [ ] T074 [US2] Implement QuestionDisplayComponent to show "Face-off!" indicator when FACE_OFF_STARTED event received
-- [ ] T075 [US2] Implement QuestionDisplayComponent to highlight winning team when FACE_OFF_WINNER event received
-- [ ] T076 [US2] Implement QuestionDisplayComponent to display Play/Pass decision prominently when DECISION_MADE event received
-- [ ] T077 [US2] Update BoardMainComponent event handler to process QUESTION_LOADED, FACE_OFF_STARTED, FACE_OFF_WINNER, DECISION_MADE events
-- [ ] T078 [US2] Wire GameStateService question loading to trigger SyncService.sendEvent for QUESTION_LOADED sync event
+- [X] T056 [P] [US2] Create BuzzerService in src/app/services/buzzer.service.ts with buzzerPressed$ observable and isActive$ state
+- [X] T057 [US2] Implement BuzzerService.activateBuzzers(teamAKey, teamBKey) to attach document-level keydown listener
+- [X] T058 [US2] Implement BuzzerService keydown handler to detect first valid key press, emit BuzzerEvent with timestamp, auto-lock and deactivate
+- [X] T059 [US2] Implement BuzzerService.deactivateBuzzers() to remove keydown listener and reset locked state
+- [X] T060 [US2] Implement BuzzerService.isKeyValid(key) to reject F1-F12, Ctrl/Cmd/Alt combos per research.md
+- [X] T061 [US2] Implement BuzzerService.checkKeyConflict(keyA, keyB) to return KeyConflictResult
+- [X] T062 [US2] Implement GameStateService.loadQuestion(questionId) to retrieve question from QuestionService, create new Round with hidden answers, set phase to QUESTION_LOADED
+- [X] T063 [US2] Implement GameStateService.startFaceOff() to set round phase to FACEOFF and trigger FACE_OFF_STARTED sync event
+- [X] T064 [US2] Implement GameStateService.recordFaceOffWinner(winner, timestamp, key) to set Round.faceOff, update phase to DECISION, trigger FACE_OFF_WINNER sync event
+- [X] T065 [US2] Implement GameStateService.resetBuzzers() to clear Round.faceOff and reset phase back to FACEOFF
+- [X] T066 [US2] Implement GameStateService.recordDecision(decision) to set Round.decision and playingTeam, update phase to PLAYING, trigger DECISION_MADE sync event
+- [X] T067 [P] [US2] Create BuzzerControlPanelComponent in src/app/components/host/buzzer-control-panel with "Start Face-off", "Reset Buzzers" buttons and winner display
+- [X] T068 [US2] Wire BuzzerControlPanelComponent "Start Face-off" button to call GameStateService.startFaceOff() and BuzzerService.activateBuzzers()
+- [X] T069 [US2] Wire BuzzerControlPanelComponent to subscribe to BuzzerService.buzzerPressed$ and call GameStateService.recordFaceOffWinner()
+- [X] T070 [US2] Implement BuzzerControlPanelComponent "Reset Buzzers" button to call GameStateService.resetBuzzers() and reactivate buzzers
+- [X] T071 [US2] Add BuzzerControlPanelComponent buttons for "Play" and "Pass" to call GameStateService.recordDecision()
+- [X] T072 [P] [US2] Create QuestionDisplayComponent in src/app/components/board/question-display to show question text when round loaded
+- [X] T073 [US2] Wire QuestionDisplayComponent to display question text from Board's synced currentRound state
+- [X] T074 [US2] Implement QuestionDisplayComponent to show "Face-off!" indicator when FACE_OFF_STARTED event received
+- [X] T075 [US2] Implement QuestionDisplayComponent to highlight winning team when FACE_OFF_WINNER event received
+- [X] T076 [US2] Implement QuestionDisplayComponent to display Play/Pass decision prominently when DECISION_MADE event received
+- [X] T077 [US2] Update BoardMainComponent event handler to process QUESTION_LOADED, FACE_OFF_STARTED, FACE_OFF_WINNER, DECISION_MADE events
+- [X] T078 [US2] Wire GameStateService question loading to trigger SyncService.sendEvent for QUESTION_LOADED sync event
 - [ ] T079 [US2] Test full face-off flow: load question, start face-off, press buzzer keys, verify first press wins, display on both screens, reset and retry
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently. Face-off competition is fully functional.

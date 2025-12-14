@@ -1,0 +1,41 @@
+<div class="question-display">
+  <!-- No Question State -->
+  <div class="no-question" *ngIf="!hasQuestion">
+    <div class="placeholder">
+      <h2>Waiting for question...</h2>
+    </div>
+  </div>
+
+  <!-- Question Loaded -->
+  <div class="question-container" *ngIf="hasQuestion">
+    <!-- Question Text -->
+    <div class="question-text">
+      <h1>{{ questionText }}</h1>
+    </div>
+
+    <!-- Face-off Indicator -->
+    <div class="face-off-indicator animate-pulse" *ngIf="showFaceOffIndicator && !faceOffWinner">
+      <div class="face-off-content">
+        <span class="face-off-icon">⚡</span>
+        <h2>FACE-OFF!</h2>
+        <p>First team to buzz in wins!</p>
+      </div>
+    </div>
+
+    <!-- Winner Display -->
+    <div class="winner-display animate-slide-in" *ngIf="faceOffWinner && !showDecision">
+      <div class="winner-content" [class.team-a]="faceOffWinner === 'A'" [class.team-b]="faceOffWinner === 'B'">
+        <span class="trophy-icon">🏆</span>
+        <h2>{{ winnerName }}</h2>
+        <p>Won the face-off!</p>
+      </div>
+    </div>
+
+    <!-- Decision Display -->
+    <div class="decision-display animate-slide-in" *ngIf="showDecision">
+      <div class="decision-content" [class.play]="decision === 'PLAY'" [class.pass]="decision === 'PASS'">
+        <h2>{{ decisionText }}</h2>
+      </div>
+    </div>
+  </div>
+</div>

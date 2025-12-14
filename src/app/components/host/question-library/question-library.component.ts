@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { QuestionService } from '../../../services/question.service';
+import { GameStateService } from '../../../services/game-state.service';
 import { Question } from '../../../models/question';
 import { QuestionValidationResult } from '../../../models/question-validation-result';
 
@@ -74,10 +75,15 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
         <h3>Available Questions</h3>
         <div class="question-items">
           <div class="question-item" *ngFor="let question of questions">
-            <div class="question-text">{{ question.questionText }}</div>
-            <div class="question-meta">
-              {{ question.answers.length }} answers
+            <div class="question-content">
+              <div class="question-text">{{ question.questionText }}</div>
+              <div class="question-meta">
+                {{ question.answers.length }} answers
+              </div>
             </div>
+            <button class="load-button" (click)="loadQuestion(question.id)">
+              Load
+            </button>
           </div>
         </div>
       </div>
@@ -224,6 +230,14 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 15px;
+      }
+
+      .question-content {
+        flex: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
       }
 
       .question-text {
@@ -236,6 +250,26 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
         color: #777;
         font-size: 14px;
         margin-left: 15px;
+      }
+
+      .load-button {
+        padding: 8px 16px;
+        background-color: #2196f3;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        white-space: nowrap;
+      }
+
+      .load-button:hover {
+        background-color: #1976d2;
+      }
+
+      .load-button:active {
+        transform: scale(0.98);
       }
 
       .no-questions {
@@ -258,7 +292,23 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private questionService: QuestionService) {}
+  constructor(
+    private questionService: QuestionService,
+    private gameStateService: GameStateService
+  ) {}
+
+  /**
+   * Loads a question into the game
+   */
+  loadQuestion(questionId: string): void {
+    try {
+      this.gameStateService.loadQuestion(questionId);
+      console.log('[QuestionLibrary] Question loaded:', questionId);
+    } catch (error) {
+      console.error('[QuestionLibrary] Failed to load question:', error);
+      alert(error instanceof Error ? error.message : 'Failed to load question');
+    }
+  }
 
   ngOnInit(): void {
     // Subscribe to questions

@@ -1,0 +1,80 @@
+<mat-card class="buzzer-control-panel">
+  <mat-card-header>
+    <mat-card-title>Face-Off Control</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <!-- Current Phase Indicator -->
+    <div class="phase-indicator" *ngIf="gameState?.currentRound">
+      <strong>Phase:</strong>
+      <span class="phase-label">
+        {{ currentPhase }}
+      </span>
+    </div>
+
+    <!-- No Question Loaded -->
+    <div class="no-question" *ngIf="!gameState?.currentRound">
+      <p>Load a question to start a face-off</p>
+    </div>
+
+    <!-- Face-off Controls -->
+    <div class="controls" *ngIf="gameState?.currentRound">
+      <!-- Start Face-off Button -->
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="startFaceOff()"
+        [disabled]="!canStartFaceOff()"
+        class="control-button">
+        <mat-icon>sports_esports</mat-icon>
+        {{ isBuzzerActive ? 'Buzzers Active!' : 'Start Face-off' }}
+      </button>
+
+      <!-- Buzzer Active Indicator -->
+      <div class="buzzer-status" *ngIf="isBuzzerActive">
+        <mat-icon class="pulse">notifications_active</mat-icon>
+        <span>Waiting for buzzer press...</span>
+      </div>
+
+      <!-- Winner Display -->
+      <div class="winner-display" *ngIf="faceOffWinner && currentPhase === GamePhase.DECISION">
+        <mat-icon color="accent">emoji_events</mat-icon>
+        <h3>{{ getWinnerName() }} won the face-off!</h3>
+      </div>
+
+      <!-- Reset Button -->
+      <button
+        mat-raised-button
+        color="warn"
+        (click)="resetBuzzers()"
+        [disabled]="!canResetBuzzers()"
+        class="control-button">
+        <mat-icon>refresh</mat-icon>
+        Reset Buzzers
+      </button>
+    </div>
+
+    <!-- Decision Controls -->
+    <div class="decision-controls" *ngIf="canMakeDecision()">
+      <h4>{{ getWinnerName() }}, choose:</h4>
+      <div class="decision-buttons">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="selectPlay()"
+          class="decision-button">
+          <mat-icon>play_arrow</mat-icon>
+          PLAY
+        </button>
+        <button
+          mat-raised-button
+          color="accent"
+          (click)="selectPass()"
+          class="decision-button">
+          <mat-icon>skip_next</mat-icon>
+          PASS
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

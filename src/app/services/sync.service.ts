@@ -122,6 +122,16 @@ export class SyncService implements OnDestroy {
     console.log('[SyncService] Board initialized');
   }
 
+  private currentSessionId: string = '';
+
+  /**
+   * Sets the current session ID for event broadcasting
+   * @param sessionId The session ID
+   */
+  setSessionId(sessionId: string): void {
+    this.currentSessionId = sessionId;
+  }
+
   /**
    * Sends a sync event to the other window
    * @param type The event type
@@ -133,11 +143,11 @@ export class SyncService implements OnDestroy {
       return;
     }
 
-    // Get session ID from payload if it's a GameState, otherwise null
+    // Get session ID from payload if it's a GameState, otherwise use current session
     const sessionId =
       payload && typeof payload === 'object' && 'sessionId' in payload
         ? payload.sessionId
-        : '';
+        : this.currentSessionId;
 
     const event: SyncEvent = {
       type,
