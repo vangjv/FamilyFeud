@@ -7,6 +7,8 @@ import { QuestionService } from '../../services/question.service';
 import { TeamSetupComponent } from './team-setup/team-setup.component';
 import { QuestionLibraryComponent } from './question-library/question-library.component';
 import { BuzzerControlPanelComponent } from './buzzer-control-panel/buzzer-control-panel.component';
+import { AnswerControlPanelComponent } from './answer-control-panel/answer-control-panel.component';
+import { ScoreControlPanelComponent } from './score-control-panel/score-control-panel.component';
 import { TeamScoreComponent } from '../shared/team-score/team-score.component';
 import { Team } from '../../models/team';
 import { GameState } from '../../models/game-state';
@@ -19,6 +21,8 @@ import { GameState } from '../../models/game-state';
     TeamSetupComponent,
     QuestionLibraryComponent,
     BuzzerControlPanelComponent,
+    AnswerControlPanelComponent,
+    ScoreControlPanelComponent,
     TeamScoreComponent,
   ],
   template: `
@@ -52,6 +56,12 @@ import { GameState } from '../../models/game-state';
 
       <!-- Buzzer Control Panel -->
       <app-buzzer-control-panel></app-buzzer-control-panel>
+
+      <!-- Answer Control Panel -->
+      <app-answer-control-panel></app-answer-control-panel>
+
+      <!-- Score Control Panel -->
+      <app-score-control-panel></app-score-control-panel>
 
       <!-- Session Info -->
       <div class="session-info" *ngIf="sessionId">

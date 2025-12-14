@@ -150,35 +150,35 @@ description: "Task list for Family Feud Game implementation"
 
 ### Implementation for User Story 3
 
-- [ ] T080 [US3] Implement GameStateService.revealAnswer(answerId) to mark answer as revealed in Round.answerStates, add points to roundPoints, trigger ANSWER_REVEALED sync event
-- [ ] T081 [US3] Add validation to GameStateService.revealAnswer to throw error if answer already revealed
-- [ ] T082 [US3] Implement GameStateService.addStrike() to increment Round.strikes (max 3), trigger STRIKE_ADDED sync event
-- [ ] T083 [US3] Implement GameStateService.awardPoints(teamId) to add roundPoints to team's totalScore, update phase to ROUND_ENDED, trigger POINTS_AWARDED sync event, clear currentRound
-- [ ] T084 [US3] Implement GameStateService.updateTeamScore(teamId, score) for manual score override, trigger TEAM_SCORE_CHANGED sync event
-- [ ] T085 [P] [US3] Create AnswerControlPanelComponent in src/app/components/host/answer-control-panel with list of unrevealed answers and reveal buttons
-- [ ] T086 [US3] Wire AnswerControlPanelComponent to display answers from GameStateService.currentRound$ with revealed state
-- [ ] T087 [US3] Implement AnswerControlPanelComponent reveal button click handler to call GameStateService.revealAnswer(answerId)
-- [ ] T088 [US3] Implement AnswerControlPanelComponent to disable reveal buttons for already revealed answers
-- [ ] T089 [US3] Add AnswerControlPanelComponent display of current roundPoints accumulator
-- [ ] T090 [P] [US3] Create ScoreControlPanelComponent in src/app/components/host/score-control-panel with strike buttons and point award buttons
-- [ ] T091 [US3] Wire ScoreControlPanelComponent "Add Strike" button to call GameStateService.addStrike() with max 3 strikes enforcement (disable button when strikes = 3)
-- [ ] T092 [US3] Wire ScoreControlPanelComponent "Award to Team A" and "Award to Team B" buttons to call GameStateService.awardPoints(teamId)
-- [ ] T093 [US3] Add ScoreControlPanelComponent manual score override inputs for both teams calling GameStateService.updateTeamScore()
-- [ ] T094 [P] [US3] Create AnswerBoardComponent in src/app/components/board/answer-board with grid layout for answer slots
-- [ ] T095 [US3] Implement AnswerBoardComponent to display N answer slots based on question answers count, initially all hidden
-- [ ] T096 [US3] Sort AnswerBoardComponent display by point value in descending order (highest points first) per data-model.md
-- [ ] T097 [US3] Implement AnswerBoardComponent ANSWER_REVEALED event handler to flip/reveal answer slot with animation (~500ms)
-- [ ] T098 [US3] Implement AnswerBoardComponent to display answer text and point value when revealed
-- [ ] T099 [US3] Add AnswerBoardComponent CSS Grid responsive layout for 1080p and 4K displays handling 1-8 answers
-- [ ] T100 [P] [US3] Create StrikeIndicatorComponent in src/app/components/board/strike-indicator to display 0-3 strikes
-- [ ] T101 [US3] Implement StrikeIndicatorComponent STRIKE_ADDED event handler to update strike count display
-- [ ] T102 [US3] Add StrikeIndicatorComponent visual indicator (e.g., 3 X symbols that fill in)
-- [ ] T103 [P] [US3] Create ScoreDisplayComponent in src/app/components/board/score-display to show both team scores and round points
-- [ ] T104 [US3] Wire ScoreDisplayComponent to display team totalScore from synced gameState
-- [ ] T105 [US3] Wire ScoreDisplayComponent to display current roundPoints from synced currentRound
-- [ ] T106 [US3] Implement ScoreDisplayComponent count-up animation when POINTS_AWARDED event received
-- [ ] T107 [US3] Update BoardMainComponent event handler to process ANSWER_REVEALED, STRIKE_ADDED, POINTS_AWARDED, TEAM_SCORE_CHANGED events
-- [ ] T108 [US3] Add BoardMainComponent logic to update local Board state when round ends (clear answers, reset strikes)
+- [X] T080 [US3] Implement GameStateService.revealAnswer(answerId) to mark answer as revealed in Round.answerStates, add points to roundPoints, trigger ANSWER_REVEALED sync event
+- [X] T081 [US3] Add validation to GameStateService.revealAnswer to throw error if answer already revealed
+- [X] T082 [US3] Implement GameStateService.addStrike() to increment Round.strikes (max 3), trigger STRIKE_ADDED sync event
+- [X] T083 [US3] Implement GameStateService.awardPoints(teamId) to add roundPoints to team's totalScore, update phase to ROUND_ENDED, trigger POINTS_AWARDED sync event, clear currentRound
+- [X] T084 [US3] Implement GameStateService.updateTeamScore(teamId, score) for manual score override, trigger TEAM_SCORE_CHANGED sync event
+- [X] T085 [P] [US3] Create AnswerControlPanelComponent in src/app/components/host/answer-control-panel with list of unrevealed answers and reveal buttons
+- [X] T086 [US3] Wire AnswerControlPanelComponent to display answers from GameStateService.currentRound$ with revealed state
+- [X] T087 [US3] Implement AnswerControlPanelComponent reveal button click handler to call GameStateService.revealAnswer(answerId)
+- [X] T088 [US3] Implement AnswerControlPanelComponent to disable reveal buttons for already revealed answers
+- [X] T089 [US3] Add AnswerControlPanelComponent display of current roundPoints accumulator
+- [X] T090 [P] [US3] Create ScoreControlPanelComponent in src/app/components/host/score-control-panel with strike buttons and point award buttons
+- [X] T091 [US3] Wire ScoreControlPanelComponent "Add Strike" button to call GameStateService.addStrike() with max 3 strikes enforcement (disable button when strikes = 3)
+- [X] T092 [US3] Wire ScoreControlPanelComponent "Award to Team A" and "Award to Team B" buttons to call GameStateService.awardPoints(teamId)
+- [X] T093 [US3] Add ScoreControlPanelComponent manual score override inputs for both teams calling GameStateService.updateTeamScore()
+- [X] T094 [P] [US3] Create AnswerBoardComponent in src/app/components/board/answer-board with grid layout for answer slots
+- [X] T095 [US3] Implement AnswerBoardComponent to display N answer slots based on question answers count, initially all hidden
+- [X] T096 [US3] Sort AnswerBoardComponent display by point value in descending order (highest points first) per data-model.md
+- [X] T097 [US3] Implement AnswerBoardComponent ANSWER_REVEALED event handler to flip/reveal answer slot with animation (~500ms)
+- [X] T098 [US3] Implement AnswerBoardComponent to display answer text and point value when revealed
+- [X] T099 [US3] Add AnswerBoardComponent CSS Grid responsive layout for 1080p and 4K displays handling 1-8 answers
+- [X] T100 [P] [US3] Create StrikeIndicatorComponent in src/app/components/board/strike-indicator to display 0-3 strikes
+- [X] T101 [US3] Implement StrikeIndicatorComponent STRIKE_ADDED event handler to update strike count display
+- [X] T102 [US3] Add StrikeIndicatorComponent visual indicator (e.g., 3 X symbols that fill in)
+- [X] T103 [P] [US3] Create ScoreDisplayComponent in src/app/components/board/score-display to show both team scores and round points
+- [X] T104 [US3] Wire ScoreDisplayComponent to display team totalScore from synced gameState
+- [X] T105 [US3] Wire ScoreDisplayComponent to display current roundPoints from synced currentRound
+- [X] T106 [US3] Implement ScoreDisplayComponent count-up animation when POINTS_AWARDED event received
+- [X] T107 [US3] Update BoardMainComponent event handler to process ANSWER_REVEALED, STRIKE_ADDED, POINTS_AWARDED, TEAM_SCORE_CHANGED events
+- [X] T108 [US3] Add BoardMainComponent logic to update local Board state when round ends (clear answers, reset strikes)
 - [ ] T109 [US3] Test full gameplay flow: load question, face-off, reveal multiple answers, add strikes, award points, verify scores sync, test manual override
 
 **Checkpoint**: At this point, all core gameplay (User Stories 1, 2, 3) is complete and functional. A full game round can be played from setup to scoring.

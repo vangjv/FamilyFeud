@@ -2,8 +2,10 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { SyncService } from '../../services/sync.service';
-import { TeamScoreComponent } from '../shared/team-score/team-score.component';
 import { QuestionDisplayComponent } from './question-display/question-display.component';
+import { AnswerBoardComponent } from './answer-board/answer-board.component';
+import { StrikeIndicatorComponent } from './strike-indicator/strike-indicator.component';
+import { ScoreDisplayComponent } from './score-display/score-display.component';
 import { GameState } from '../../models/game-state';
 import { Team } from '../../models/team';
 import { Round } from '../../models/round';
@@ -14,7 +16,13 @@ import { ConnectionInfo } from '../../models/connection-status';
 @Component({
   selector: 'app-board-main',
   standalone: true,
-  imports: [CommonModule, TeamScoreComponent, QuestionDisplayComponent],
+  imports: [
+    CommonModule,
+    QuestionDisplayComponent,
+    AnswerBoardComponent,
+    StrikeIndicatorComponent,
+    ScoreDisplayComponent,
+  ],
   template: `
     <div class="board-main">
       <!-- Connection Status -->
@@ -30,18 +38,13 @@ import { ConnectionInfo } from '../../models/connection-status';
         <h1>Family Feud</h1>
       </header>
 
-      <!-- Team Scores -->
-      <div class="scores-section">
-        <app-team-score
-          [teamId]="'A'"
-          [teamName]="teamA.name"
-          [score]="teamA.totalScore"
-        ></app-team-score>
-        <app-team-score
-          [teamId]="'B'"
-          [teamName]="teamB.name"
-          [score]="teamB.totalScore"
-        ></app-team-score>
+      <!-- Score Display -->
+      <div class="score-section">
+        <app-score-display
+          [teamA]="teamA"
+          [teamB]="teamB"
+          [roundPoints]="currentRound?.roundPoints || 0"
+        ></app-score-display>
       </div>
 
       <!-- Game Content Area -->
@@ -58,6 +61,19 @@ import { ConnectionInfo } from '../../models/connection-status';
           [teamAName]="teamA.name"
           [teamBName]="teamB.name">
         </app-question-display>
+
+        <!-- Answer Board -->
+        <app-answer-board
+          *ngIf="currentRound"
+          [currentRound]="currentRound">
+        </app-answer-board>
+
+        <!-- Strike Indicator -->
+        <div class="strike-section" *ngIf="currentRound">
+          <app-strike-indicator
+            [strikeCount]="currentRound.strikeCount">
+          </app-strike-indicator>
+        </div>
       </div>
     </div>
   `,
@@ -102,12 +118,14 @@ import { ConnectionInfo } from '../../models/connection-status';
         color: #ffd700;
       }
 
-      .scores-section {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 40px;
+      .score-section {
+        margin: 20px auto;
+        max-width: 1400px;
+      }
+
+      .strike-section {
         margin: 40px auto;
-        max-width: 1200px;
+        max-width: 800px;
       }
 
       .game-content {
@@ -138,19 +156,11 @@ import { ConnectionInfo } from '../../models/connection-status';
         .board-header h1 {
           font-size: 48px;
         }
-
-        .scores-section {
-          gap: 20px;
-        }
       }
 
       @media (max-width: 768px) {
         .board-header h1 {
           font-size: 36px;
-        }
-
-        .scores-section {
-          grid-template-columns: 1fr;
         }
       }
     `,
@@ -270,6 +280,80 @@ export class BoardMainComponent implements OnInit, OnDestroy {
           this.gamePhase = GamePhase.PLAYING;
         }
         console.log('[Board] Decision made:', event.payload);
+        break;
+
+      case SyncEventType.ANSWER_REVEALED:
+        // Answer revealed
+        if (this.currentRound && event.payload) {
+          const answerStateIndex = this.currentRound.answerStates.findIndex(
+            (state) => state.answerId === event.payload.answerId
+          );
+          if (answerStateIndex !== -1) {
+            const updatedAnswerStates = [...this.currentRound.answerStates];
+            updatedAnswerStates[answerStateIndex] = {
+              ...updatedAnswerStates[answerStateIndex],
+              revealed: true,
+            };
+            this.currentRound = {
+              ...this.currentRound,
+              answerStates: updatedAnswerStates,
+              roundPoints: event.payload.roundPoints,
+            };
+          }
+        }
+        console.log('[Board] Answer revealed:', event.payload);
+        break;
+
+      case SyncEventType.STRIKE_ADDED:
+        // Strike added
+        if (this.currentRound && event.payload) {
+          this.currentRound = {
+            ...this.currentRound,
+            strikeCount: event.payload.strikeCount,
+          };
+        }
+        console.log('[Board] Strike added:', event.payload);
+        break;
+
+      case SyncEventType.POINTS_AWARDED:
+        // Points awarded to team
+        if (this.gameState && event.payload) {
+          const teamId = event.payload.teamId;
+          if (teamId === 'A') {
+            this.teamA = {
+              ...this.teamA,
+              totalScore: event.payload.newScore,
+            };
+          } else {
+            this.teamB = {
+              ...this.teamB,
+              totalScore: event.payload.newScore,
+            };
+          }
+          // Clear current round
+          this.currentRound = null;
+          this.gamePhase = GamePhase.ROUND_ENDED;
+        }
+        console.log('[Board] Points awarded:', event.payload);
+        break;
+
+      case SyncEventType.TEAM_SCORE_CHANGED:
+        // Manual team score update
+        if (this.gameState && event.payload) {
+          const teamId = event.payload.teamId;
+          if (teamId === 'A') {
+            this.teamA = {
+              ...this.teamA,
+              totalScore: event.payload.newScore,
+            };
+          } else {
+            this.teamB = {
+              ...this.teamB,
+              totalScore: event.payload.newScore,
+            };
+          }
+        }
+        console.log('[Board] Team score changed:', event.payload);
         break;
 
       case SyncEventType.HEARTBEAT:
