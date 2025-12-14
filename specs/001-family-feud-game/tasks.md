@@ -209,9 +209,9 @@ description: "Task list for Family Feud Game implementation"
 - [X] T123 [US4] Add QuestionQueueComponent "Remove" button for each queued question calling GameStateService.removeFromQueue()
 - [X] T124 [US4] Add QuestionQueueComponent "Next Question" button calling GameStateService.loadNextFromQueue()
 - [X] T125 [US4] Implement QuestionQueueComponent visual indicator showing which question is currently loaded
-- [ ] T126 [US4] Verify direct question selection does not affect queue per spec clarifications (queue order and contents remain unchanged after direct load)
-- [ ] T127 [US4] Test search filtering with various substrings
-- [ ] T128 [US4] Test queue management: add multiple questions, remove from middle, load in sequence
+- [X] T126 [US4] Verify direct question selection does not affect queue per spec clarifications (queue order and contents remain unchanged after direct load)
+- [X] T127 [US4] Test search filtering with various substrings
+- [X] T128 [US4] Test queue management: add multiple questions, remove from middle, load in sequence
 
 **Checkpoint**: Question management system complete. Host can efficiently browse, search, queue, and load questions.
 
