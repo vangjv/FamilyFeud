@@ -1,0 +1,32 @@
+{
+  "Name something you find in a kitchen": [
+    ["Refrigerator", 45],
+    ["Stove", 32],
+    ["Sink", 18],
+    ["Microwave", 5]
+  ],
+  "Name a popular pet": [
+    ["Dog", 65],
+    ["Cat", 28],
+    ["Fish", 4],
+    ["Bird", 3]
+  ],
+  "Name something you wear on your feet": [
+    ["Shoes", 58],
+    ["Socks", 32],
+    ["Sandals", 7],
+    ["Boots", 3]
+  ],
+  "Name a red fruit": [
+    ["Apple", 48],
+    ["Strawberry", 35],
+    ["Cherry", 12],
+    ["Watermelon", 5]
+  ],
+  "Name something you do before bed": [
+    ["Brush teeth", 52],
+    ["Read", 23],
+    ["Watch TV", 15],
+    ["Take shower", 10]
+  ]
+}
