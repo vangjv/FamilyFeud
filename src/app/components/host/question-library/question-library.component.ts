@@ -307,6 +307,11 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
     }
 
     // Reset the input so the same file can be imported again
-    input.value = '';
+    try {
+      input.value = '';
+    } catch (error) {
+      // Ignore errors when resetting input value
+      console.warn('[QuestionLibrary] Could not reset input value', error);
+    }
   }
 }

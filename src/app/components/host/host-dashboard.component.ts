@@ -211,6 +211,9 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
     this.boardWindow = window.open('/board', 'FamilyFeudBoard', features);
 
     if (!this.boardWindow) {
+      // TODO: Replace with proper notification service in future enhancement
+      console.error('[HostDashboard] Failed to open Board window - popup may be blocked');
+      // Temporary fallback to alert for MVP
       alert(
         'Failed to open Board window. Please check your popup blocker settings.'
       );

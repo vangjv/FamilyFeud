@@ -183,6 +183,7 @@ export class TeamSetupComponent implements OnInit, OnDestroy {
   conflictResult: KeyConflictResult | null = null;
 
   private destroy$ = new Subject<void>();
+  private clearWarningTimeout: any = null;
 
   constructor(private gameStateService: GameStateService) {}
 
@@ -212,6 +213,12 @@ export class TeamSetupComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    
+    // Clear pending timeout if any
+    if (this.clearWarningTimeout) {
+      clearTimeout(this.clearWarningTimeout);
+      this.clearWarningTimeout = null;
+    }
   }
 
   /**
@@ -244,12 +251,19 @@ export class TeamSetupComponent implements OnInit, OnDestroy {
     const result = this.gameStateService.updateBuzzerKey(teamId, key);
     this.conflictResult = result;
 
+    // Clear any existing timeout
+    if (this.clearWarningTimeout) {
+      clearTimeout(this.clearWarningTimeout);
+      this.clearWarningTimeout = null;
+    }
+
     // Clear conflict warning after 5 seconds if no conflict
     if (!result.hasConflict) {
-      setTimeout(() => {
+      this.clearWarningTimeout = setTimeout(() => {
         if (this.conflictResult && !this.conflictResult.hasConflict) {
           this.conflictResult = null;
         }
+        this.clearWarningTimeout = null;
       }, 5000);
     }
   }

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { SyncEvent } from '../models/sync-event';
 import { SyncEventType } from '../models/sync-event-type';
@@ -13,7 +13,7 @@ import { ConnectionInfo, ConnectionStatus } from '../models/connection-status';
 @Injectable({
   providedIn: 'root',
 })
-export class SyncService {
+export class SyncService implements OnDestroy {
   private readonly CHANNEL_NAME = 'family-feud-sync';
   private readonly HEARTBEAT_INTERVAL = 5000; // 5 seconds
   private readonly HEARTBEAT_TIMEOUT = 10000; // 10 seconds
@@ -21,6 +21,7 @@ export class SyncService {
   private channel: BroadcastChannel | null = null;
   private isHost = false;
   private heartbeatInterval: any = null;
+  private monitoringInterval: any = null;
 
   // Observable for incoming sync events (Board subscribes to this)
   private incomingEventsSubject = new Subject<SyncEvent>();
@@ -197,7 +198,12 @@ export class SyncService {
    * Monitors incoming heartbeats and updates connection status (Board only)
    */
   private startHeartbeatMonitoring(): void {
-    setInterval(() => {
+    // Clear existing interval if any
+    if (this.monitoringInterval) {
+      clearInterval(this.monitoringInterval);
+    }
+
+    this.monitoringInterval = setInterval(() => {
       const currentStatus = this.connectionStatusSubject.value;
       const now = Date.now();
 
@@ -220,6 +226,13 @@ export class SyncService {
    */
   ngOnDestroy(): void {
     this.stopHeartbeat();
+    
+    // Clear monitoring interval
+    if (this.monitoringInterval) {
+      clearInterval(this.monitoringInterval);
+      this.monitoringInterval = null;
+    }
+
     if (this.channel) {
       this.channel.close();
       this.channel = null;
