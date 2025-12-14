@@ -7,8 +7,7 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 This project follows a set of **core principles** documented in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). All contributors must review and comply with these principles:
 
 - Component-Based Architecture
-- Synchronization-First Design  
-- Test-First Development (NON-NEGOTIABLE)
+- Synchronization-First Design
 - Data Quality & Validation
 - Keyboard Accessibility & Conflict Prevention
 - Progressive Enhancement & MVP-First
@@ -50,23 +49,9 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
-## Running unit tests
+## Testing
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+This is a hobby app without formal testing requirements. Tests are not written or maintained for this project.
 
 ## Additional Resources
 

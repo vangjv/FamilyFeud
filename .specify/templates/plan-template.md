@@ -19,7 +19,6 @@
 **Language/Version**: Angular 19+, TypeScript (strict mode)  
 **Primary Dependencies**: Angular Material, ngx-layout, RxJS  
 **Storage**: Local browser storage (BroadcastChannel API for sync), JSON question bank  
-**Testing**: Jasmine with Karma (unit tests), integration tests for Host ↔ Board sync  
 **Target Platform**: Modern browsers (Chrome, Firefox, Edge), dual-window (Host + Board)  
 **Project Type**: Single-page Angular application with dual-window UI  
 **Performance Goals**: <100ms UI response time, smooth 60fps animations on Board  
@@ -34,7 +33,6 @@ All feature plans MUST verify compliance with constitution principles:
 
 - ✅ **Component-Based Architecture**: Component boundaries are clear and single-responsibility
 - ✅ **Synchronization-First Design**: Host/Board synchronization is documented and implemented
-- ✅ **Test-First Development**: Tests exist and pass for new functionality (NON-NEGOTIABLE)
 - ✅ **Data Quality & Validation**: Data validation is present for any external inputs
 - ✅ **Keyboard Accessibility**: Keyboard interactions are conflict-free and configurable
 - ✅ **Progressive Enhancement**: Feature is MVP-focused; complexity is justified

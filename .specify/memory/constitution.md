@@ -1,26 +1,35 @@
 <!--
 Sync Impact Report:
-- Version: N/A → 1.0.0 (Initial constitution creation)
-- Modified principles: None (new creation)
-- Added sections: All core principles and governance sections
-- Removed sections: None
+- Version: 1.0.0 → 2.0.0 (MAJOR: Removal of Test-First Development principle)
+- Modified principles:
+  - Principle I: Component-Based Architecture (removed testing requirements)
+  - Principle VII → VI: Responsive Display & Accessibility (renumbered)
+  - Principle VI → V: Progressive Enhancement & MVP-First (renumbered)
+  - Principle V → IV: Keyboard Accessibility & Conflict Prevention (renumbered)
+  - Principle IV → III: Data Quality & Validation (renumbered)
+- Added sections: None
+- Removed sections: Principle III (Test-First Development) - removed entirely per user request for hobby app
 - Templates requiring updates:
-  ✅ plan-template.md (reviewed, aligned with principles)
-  ✅ spec-template.md (reviewed, aligned with user story prioritization)
-  ✅ tasks-template.md (reviewed, aligned with test-first and user story organization)
+  ✅ plan-template.md (updated: removed Test-First from constitution check)
+  ✅ tasks-template.md (updated: made tests optional everywhere, updated description)
+  ✅ README.md (updated: removed Test-First Development reference)
 - Follow-up TODOs: None
+- Amendment Rationale: This is a hobby app without formal testing requirements. Removed TDD mandate to simplify development workflow.
 -->
 
 # Family Feud Game Constitution
 
 ## Core Principles
 
+### 0. No Tets
+
+Don't write any tests.  This is a game being built for fun and possibly single use.
+
 ### I. Component-Based Architecture
 
 All features MUST be implemented as standalone, reusable Angular components with clear boundaries:
 
 - Each component MUST have a single, well-defined responsibility
-- Components MUST be independently testable with comprehensive unit tests
 - Shared state MUST be managed through Angular services with clear ownership
 - Components MUST NOT directly access or manipulate state owned by other components
 - All inter-component communication MUST use either:
@@ -28,7 +37,7 @@ All features MUST be implemented as standalone, reusable Angular components with
   - Angular's @Input/@Output mechanism (for parent-child relationships)
   - BroadcastChannel API or window.postMessage (for cross-window synchronization only)
 
-**Rationale**: Component-based architecture ensures maintainability, testability, and clear separation of concerns as the game grows in complexity. This prevents tight coupling and makes future enhancements predictable.
+**Rationale**: Component-based architecture ensures maintainability and clear separation of concerns as the game grows in complexity. This prevents tight coupling and makes future enhancements predictable.
 
 ### II. Synchronization-First Design
 
@@ -43,21 +52,7 @@ All state changes MUST consider both Host and Board UI synchronization from ince
 
 **Rationale**: The dual-window architecture is core to the product experience. Building sync considerations into every feature from the start prevents race conditions, inconsistent state, and complex refactoring later.
 
-### III. Test-First Development (NON-NEGOTIABLE)
-
-Test-Driven Development is MANDATORY for all gameplay logic and state management:
-
-- Unit tests MUST be written BEFORE implementation code
-- Tests MUST be reviewed and approved by user or documented in spec
-- Tests MUST fail initially, then pass after implementation (Red-Green-Refactor)
-- All Angular services managing game state MUST have comprehensive unit tests
-- All components with user interactions (buzzer, answer reveal, scoring) MUST have unit tests
-- Integration tests MUST cover Host ↔ Board synchronization scenarios
-- Data validation (question import, JSON parsing) MUST have dedicated test coverage
-
-**Rationale**: The game has complex state transitions (face-off, buzzer locks, strikes, scoring). TDD ensures correctness and prevents regressions as features are added. Tests serve as living documentation of expected behavior.
-
-### IV. Data Quality & Validation
+### III. Data Quality & Validation
 
 All external data MUST be validated and sanitized before use:
 
@@ -70,7 +65,7 @@ All external data MUST be validated and sanitized before use:
 
 **Rationale**: The provided question bank has known data quality issues. Building robust validation prevents crashes, confusing behavior, and poor user experience. Transparent error reporting empowers the host to understand and address data problems.
 
-### V. Keyboard Accessibility & Conflict Prevention
+### IV. Keyboard Accessibility & Conflict Prevention
 
 All keyboard interactions MUST be configurable, conflict-free, and clearly communicated:
 
@@ -83,20 +78,20 @@ All keyboard interactions MUST be configurable, conflict-free, and clearly commu
 
 **Rationale**: Keyboard-driven gameplay is central to the face-off experience. Configurability ensures the game works across different keyboard layouts and user preferences. Conflict detection prevents frustrating bugs and unclear behavior.
 
-### VI. Progressive Enhancement & MVP-First
+### V. Progressive Enhancement & MVP-First
 
 Features MUST be built in prioritized layers, shipping the simplest viable version first:
 
 - Core game loop (question → face-off → reveal → scoring) is the MVP
 - Animations, transitions, and visual polish are secondary enhancements
 - Sound effects, advanced theming, and Fast Money mode are explicitly deferred
-- Each user story MUST be independently testable and deliverable
+- Each user story MUST be independently deliverable
 - New features MUST NOT block or break existing functionality
 - Complexity MUST be justified; YAGNI (You Aren't Gonna Need It) applies
 
 **Rationale**: Delivering a working, playable game quickly is more valuable than a feature-rich but incomplete experience. Progressive enhancement allows iterative improvement based on real usage and feedback.
 
-### VII. Responsive Display & Accessibility
+### VI. Responsive Display & Accessibility
 
 The Board UI MUST work seamlessly on various display sizes and accommodate accessibility needs:
 
@@ -128,23 +123,15 @@ The Board UI MUST work seamlessly on various display sizes and accommodate acces
 - All functions and complex logic MUST have TSDoc comments
 - Meaningful variable and function names are REQUIRED; avoid abbreviations unless standard (e.g., `btn` for button)
 
-### Testing Framework
-
-- Jasmine with Karma for unit tests (per Angular CLI defaults)
-- Tests MUST achieve meaningful coverage of game logic (target: >80% for services, >60% for components)
-- Test descriptions MUST clearly state the expected behavior
-- Integration tests for synchronization MUST use realistic scenarios
-
 ## Development Workflow
 
 ### Feature Development Process
 
 1. **Spec Review**: All features begin with a written specification in `/specs/###-feature-name/spec.md`
 2. **Plan Creation**: Use `/speckit.plan` to generate implementation plan with constitution compliance check
-3. **Test-First**: Write tests based on acceptance criteria BEFORE implementing
-4. **Implementation**: Build feature in small, testable increments
-5. **Synchronization Verification**: Test Host ↔ Board sync for any state-affecting feature
-6. **Code Review**: Verify compliance with all constitution principles before merge
+3. **Implementation**: Build feature in small, incremental steps
+4. **Synchronization Verification**: Test Host ↔ Board sync for any state-affecting feature
+5. **Code Review**: Verify compliance with all constitution principles before merge
 
 ### Constitution Compliance Gates
 
@@ -152,7 +139,6 @@ All feature plans and PRs MUST verify:
 
 - ✅ Component boundaries are clear and single-responsibility
 - ✅ Host/Board synchronization is documented and implemented
-- ✅ Tests exist and pass for new functionality
 - ✅ Data validation is present for any external inputs
 - ✅ Keyboard interactions are conflict-free
 - ✅ Feature is MVP-focused; complexity is justified
@@ -187,4 +173,4 @@ This constitution supersedes all other practices and conventions:
 - Mitigation plan for risks introduced
 - Approval from project maintainer or team lead
 
-**Version**: 1.0.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-14
+**Version**: 2.0.0 | **Ratified**: 2025-12-14 | **Last Amended**: 2025-12-14
