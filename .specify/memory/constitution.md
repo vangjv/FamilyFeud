@@ -21,7 +21,7 @@ Sync Impact Report:
 
 ## Core Principles
 
-### 0. No Tets
+### 0. No Tests
 
 Don't write any tests.  This is a game being built for fun and possibly single use.
 

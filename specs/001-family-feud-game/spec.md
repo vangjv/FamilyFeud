@@ -135,12 +135,14 @@ Users can toggle high contrast mode and large text mode on the contestant board 
 
 - **FR-001**: System MUST load and parse question data from a JSON file where questions are keyed by question text and values are arrays of [answerText, points] pairs
 - **FR-002**: System MUST validate each question during import, ensuring every answer follows the [string, number] format, and skip malformed entries
+- **FR-002a**: System MUST handle duplicate question text by keeping the first occurrence and logging a warning for subsequent duplicates
 - **FR-003**: System MUST decode common HTML entities (minimally &x22;) in question and answer text during import
 - **FR-004**: System MUST display import warnings to the host showing all malformed questions that were skipped
-- **FR-005**: System MUST allow host to input and edit names for Team A and Team B at any time during the game
-- **FR-006**: System MUST provide configurable buzzer key mappings for each team with conflict detection, editable at any time
+- **FR-005**: System MUST allow host to input and edit names for Team A and Team B
+- **FR-006**: System MUST provide configurable buzzer key mappings for each team with conflict detection
+- **FR-006a**: System MUST allow team names and buzzer keys to be edited at any time during the game (including after first question is loaded)
 - **FR-007**: System MUST provide two synchronized UI views accessible via routes: /host (host console) and /board (contestant display)
-- **FR-008**: System MUST allow host to open the contestant board in a popup window
+- **FR-008**: System MUST allow host to open the contestant board in a popup window (1920x1080, no toolbar/menubar)
 - **FR-009**: System MUST synchronize game state changes from host to contestant board in real-time
 - **FR-010**: System MUST allow the contestant popup to request and receive current game state when it loads or refreshes
 - **FR-011**: System MUST provide a question library interface with search/filter by question text substring
@@ -164,7 +166,7 @@ Users can toggle high contrast mode and large text mode on the contestant board 
 - **FR-029**: System MUST maintain and display total scores for Team A and Team B on both screens
 - **FR-030**: System MUST allow host to manually override/correct team scores
 - **FR-031**: System MUST provide toggles for high contrast mode and large text mode on the contestant board
-- **FR-032**: System MUST prevent host from accidentally navigating away during an active round by showing a confirmation dialog
+- **FR-032**: System MUST prevent host from accidentally navigating away during an active round by showing a browser-native beforeunload confirmation dialog
 - **FR-033**: System MUST work entirely in-browser without requiring a backend server
 - **FR-034**: Contestant board MUST be read-only with no interactive controls for gameplay
 
@@ -185,10 +187,10 @@ Users can toggle high contrast mode and large text mode on the contestant board 
 
 - **SC-001**: Host can complete full game setup (load questions, configure teams, open popup) in under 3 minutes
 - **SC-002**: Buzzer system detects first keypress and locks within 50 milliseconds of the key being pressed
-- **SC-003**: All game state changes synchronize from host to contestant board within 100 milliseconds
+- **SC-003**: All game state changes synchronize from host to contestant board within 100 milliseconds (Board shows connection warning if sync exceeds 500ms or 3 consecutive updates are missed)
 - **SC-004**: Question import successfully validates and loads 95% or more of well-formed questions from the provided JSON file
 - **SC-005**: Host can conduct a complete game round (face-off, reveals, strikes, scoring) without errors in under 5 minutes
-- **SC-006**: Contestant popup successfully recovers and re-syncs state within 2 seconds after being closed and reopened
+- **SC-006**: Contestant popup successfully recovers and re-syncs state within 2 seconds after being closed and reopened (shows error message if Host doesn't respond within 5 seconds)
 - **SC-007**: Both windows remain responsive and usable when displayed on 1080p or 4K screens
 - **SC-008**: Host can search and find any question from a library of 100+ questions in under 10 seconds
 - **SC-009**: Game runs offline after initial page load without requiring internet connectivity
