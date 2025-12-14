@@ -120,4 +120,41 @@ export class QuestionService {
     this.questionMap.clear();
     console.log('[QuestionService] All questions cleared');
   }
+
+  /**
+   * Searches questions by case-insensitive substring match on question text
+   * @param query Search query string
+   * @returns Array of matching questions
+   */
+  searchQuestions(query: string): Question[] {
+    const allQuestions = this.allQuestionsSubject.value;
+    
+    if (!query || query.trim().length === 0) {
+      return allQuestions;
+    }
+
+    const normalizedQuery = query.toLowerCase().trim();
+    return allQuestions.filter(question =>
+      question.questionText.toLowerCase().includes(normalizedQuery)
+    );
+  }
+
+  /**
+   * Sets a search filter and updates the filteredQuestions$ observable
+   * @param query Search query string (empty string shows all questions)
+   */
+  setSearchFilter(query: string): void {
+    const filteredQuestions = this.searchQuestions(query);
+    this.filteredQuestionsSubject.next(filteredQuestions);
+    console.log(`[QuestionService] Search filter applied: "${query}" (${filteredQuestions.length} results)`);
+  }
+
+  /**
+   * Clears the search filter and shows all questions
+   */
+  clearSearchFilter(): void {
+    const allQuestions = this.allQuestionsSubject.value;
+    this.filteredQuestionsSubject.next(allQuestions);
+    console.log('[QuestionService] Search filter cleared');
+  }
 }

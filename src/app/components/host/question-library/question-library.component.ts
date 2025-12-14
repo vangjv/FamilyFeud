@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { QuestionService } from '../../../services/question.service';
 import { GameStateService } from '../../../services/game-state.service';
 import { Question } from '../../../models/question';
 import { QuestionValidationResult } from '../../../models/question-validation-result';
+import { Answer } from '../../../models/answer';
 
 /**
  * Component for managing the question library and importing questions
@@ -12,7 +14,7 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
 @Component({
   selector: 'app-question-library',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="question-library">
       <h2>Question Library</h2>
@@ -67,7 +69,26 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
       <div class="question-count">
         <p>
           <strong>Total Questions:</strong> {{ totalQuestions }}
+          <span *ngIf="searchQuery"> | Showing: {{ questions.length }}</span>
         </p>
+      </div>
+
+      <!-- Search Section -->
+      <div class="search-section" *ngIf="totalQuestions > 0">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search questions..."
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="onSearchChange($event)"
+        />
+        <button 
+          class="clear-search-button" 
+          *ngIf="searchQuery"
+          (click)="clearSearch()"
+        >
+          ✕ Clear
+        </button>
       </div>
 
       <!-- Question List -->
@@ -81,15 +102,61 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
                 {{ question.answers.length }} answers
               </div>
             </div>
-            <button class="load-button" (click)="loadQuestion(question.id)">
-              Load
-            </button>
+            <div class="question-actions">
+              <button class="preview-button" (click)="previewQuestion(question)">
+                👁️ Preview
+              </button>
+              <button class="queue-button" (click)="addToQueue(question.id)">
+                ➕ Queue
+              </button>
+              <button class="load-button" (click)="loadQuestion(question.id)">
+                ▶️ Load
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="no-questions" *ngIf="questions.length === 0">
+      <div class="no-questions" *ngIf="questions.length === 0 && totalQuestions === 0">
         <p>No questions loaded. Import a JSON file to get started.</p>
+      </div>
+
+      <div class="no-results" *ngIf="questions.length === 0 && totalQuestions > 0">
+        <p>No questions match your search. Try a different query.</p>
+      </div>
+
+      <!-- Preview Modal -->
+      <div class="preview-modal" *ngIf="previewedQuestion" (click)="closePreview()">
+        <div class="preview-content" (click)="$event.stopPropagation()">
+          <div class="preview-header">
+            <h3>Question Preview</h3>
+            <button class="close-button" (click)="closePreview()">✕</button>
+          </div>
+          <div class="preview-body">
+            <div class="preview-question">
+              <strong>Question:</strong>
+              <p>{{ previewedQuestion.questionText }}</p>
+            </div>
+            <div class="preview-answers">
+              <strong>Answers ({{ previewedQuestion.answers.length }}):</strong>
+              <div class="answer-list">
+                <div class="answer-item" *ngFor="let answer of previewedQuestion.answers; let i = index">
+                  <span class="answer-rank">{{ i + 1 }}.</span>
+                  <span class="answer-text">{{ answer.text }}</span>
+                  <span class="answer-points">{{ answer.points }} pts</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="preview-footer">
+            <button class="preview-action-button queue-button" (click)="addToQueue(previewedQuestion.id); closePreview()">
+              ➕ Add to Queue
+            </button>
+            <button class="preview-action-button load-button" (click)="loadQuestion(previewedQuestion.id); closePreview()">
+              ▶️ Load Question
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `,
@@ -272,15 +339,245 @@ import { QuestionValidationResult } from '../../../models/question-validation-re
         transform: scale(0.98);
       }
 
-      .no-questions {
+      .no-questions,
+      .no-results {
         text-align: center;
         padding: 40px;
         color: #777;
       }
 
-      .no-questions p {
+      .no-questions p,
+      .no-results p {
         margin: 0;
         font-size: 16px;
+      }
+
+      .search-section {
+        margin: 20px 0;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .search-input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 4px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: #2196f3;
+      }
+
+      .clear-search-button {
+        padding: 12px 20px;
+        background-color: #f44336;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        white-space: nowrap;
+      }
+
+      .clear-search-button:hover {
+        background-color: #d32f2f;
+      }
+
+      .question-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .preview-button,
+      .queue-button {
+        padding: 8px 16px;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        white-space: nowrap;
+      }
+
+      .preview-button {
+        background-color: #ff9800;
+      }
+
+      .preview-button:hover {
+        background-color: #f57c00;
+      }
+
+      .queue-button {
+        background-color: #9c27b0;
+      }
+
+      .queue-button:hover {
+        background-color: #7b1fa2;
+      }
+
+      .preview-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        animation: fadeIn 0.2s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      .preview-content {
+        background-color: white;
+        border-radius: 8px;
+        max-width: 700px;
+        max-height: 80vh;
+        width: 90%;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.3s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(30px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .preview-header {
+        padding: 20px;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .preview-header h3 {
+        margin: 0;
+        color: #333;
+      }
+
+      .close-button {
+        background-color: transparent;
+        border: none;
+        font-size: 24px;
+        color: #777;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        transition: background-color 0.3s;
+      }
+
+      .close-button:hover {
+        background-color: #f0f0f0;
+        color: #333;
+      }
+
+      .preview-body {
+        padding: 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+
+      .preview-question {
+        margin-bottom: 20px;
+      }
+
+      .preview-question strong {
+        display: block;
+        margin-bottom: 10px;
+        color: #333;
+        font-size: 16px;
+      }
+
+      .preview-question p {
+        margin: 0;
+        font-size: 18px;
+        color: #555;
+        line-height: 1.5;
+      }
+
+      .preview-answers strong {
+        display: block;
+        margin-bottom: 10px;
+        color: #333;
+        font-size: 16px;
+      }
+
+      .answer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .answer-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        background-color: #f5f5f5;
+        border-radius: 4px;
+        gap: 12px;
+      }
+
+      .answer-rank {
+        font-weight: bold;
+        color: #666;
+        min-width: 30px;
+      }
+
+      .answer-text {
+        flex: 1;
+        color: #333;
+        font-size: 16px;
+      }
+
+      .answer-points {
+        font-weight: bold;
+        color: #2196f3;
+        padding: 4px 12px;
+        background-color: #e3f2fd;
+        border-radius: 12px;
+        white-space: nowrap;
+      }
+
+      .preview-footer {
+        padding: 20px;
+        border-top: 1px solid #ddd;
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      .preview-action-button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
       }
     `,
   ],
@@ -289,6 +586,8 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
   questions: Question[] = [];
   totalQuestions = 0;
   importResult: QuestionValidationResult | null = null;
+  searchQuery = '';
+  previewedQuestion: Question | null = null;
 
   private destroy$ = new Subject<void>();
 
@@ -311,18 +610,66 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Subscribe to questions
+    // Subscribe to all questions for total count
     this.questionService.allQuestions$
       .pipe(takeUntil(this.destroy$))
       .subscribe((questions) => {
-        this.questions = questions;
         this.totalQuestions = questions.length;
+      });
+
+    // Subscribe to filtered questions for display
+    this.questionService.filteredQuestions$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((questions) => {
+        this.questions = questions;
       });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /**
+   * Handles search query changes
+   */
+  onSearchChange(query: string): void {
+    this.questionService.setSearchFilter(query);
+  }
+
+  /**
+   * Clears the search filter
+   */
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.questionService.clearSearchFilter();
+  }
+
+  /**
+   * Adds a question to the queue
+   */
+  addToQueue(questionId: string): void {
+    try {
+      this.gameStateService.addToQueue(questionId);
+      console.log('[QuestionLibrary] Question added to queue:', questionId);
+    } catch (error) {
+      console.error('[QuestionLibrary] Failed to add question to queue:', error);
+      alert(error instanceof Error ? error.message : 'Failed to add question to queue');
+    }
+  }
+
+  /**
+   * Opens the preview modal for a question
+   */
+  previewQuestion(question: Question): void {
+    this.previewedQuestion = question;
+  }
+
+  /**
+   * Closes the preview modal
+   */
+  closePreview(): void {
+    this.previewedQuestion = null;
   }
 
   /**
