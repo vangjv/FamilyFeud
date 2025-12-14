@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Team } from '../../../models/team';
@@ -254,9 +254,9 @@ import { Team } from '../../../models/team';
     `,
   ],
 })
-export class ScoreDisplayComponent implements OnChanges {
-  @Input() teamA: Team = { id: 'A', name: 'Team A', totalScore: 0, buzzerKey: 'a' };
-  @Input() teamB: Team = { id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' };
+export class ScoreDisplayComponent implements OnChanges, OnDestroy {
+  @Input() teamA!: Team;
+  @Input() teamB!: Team;
   @Input() roundPoints: number = 0;
 
   displayTeamAScore: number = 0;
@@ -265,7 +265,8 @@ export class ScoreDisplayComponent implements OnChanges {
   teamAAnimState: 'normal' | 'updated' = 'normal';
   teamBAnimState: 'normal' | 'updated' = 'normal';
 
-  private animationTimer: any = null;
+  private animationTimer: number | null = null;
+  private scoreAnimationInterval: number | null = null;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['teamA'] && !changes['teamA'].firstChange) {
@@ -293,6 +294,12 @@ export class ScoreDisplayComponent implements OnChanges {
    * Animates score change with count-up effect
    */
   private animateScoreChange(teamId: 'A' | 'B', fromScore: number, toScore: number): void {
+    // Clear any existing animation
+    if (this.scoreAnimationInterval) {
+      clearInterval(this.scoreAnimationInterval);
+      this.scoreAnimationInterval = null;
+    }
+
     const duration = 1000; // 1 second
     const steps = 30;
     const increment = (toScore - fromScore) / steps;
@@ -305,7 +312,7 @@ export class ScoreDisplayComponent implements OnChanges {
       this.teamBAnimState = 'updated';
     }
 
-    const interval = setInterval(() => {
+    this.scoreAnimationInterval = setInterval(() => {
       currentStep++;
       const newValue = Math.round(fromScore + (increment * currentStep));
       
@@ -316,7 +323,10 @@ export class ScoreDisplayComponent implements OnChanges {
       }
 
       if (currentStep >= steps) {
-        clearInterval(interval);
+        if (this.scoreAnimationInterval) {
+          clearInterval(this.scoreAnimationInterval);
+          this.scoreAnimationInterval = null;
+        }
         // Set final value
         if (teamId === 'A') {
           this.displayTeamAScore = toScore;
@@ -325,6 +335,18 @@ export class ScoreDisplayComponent implements OnChanges {
         }
       }
     }, duration / steps);
+  }
+
+  ngOnDestroy(): void {
+    // Clean up timers to prevent memory leaks
+    if (this.animationTimer) {
+      clearTimeout(this.animationTimer);
+      this.animationTimer = null;
+    }
+    if (this.scoreAnimationInterval) {
+      clearInterval(this.scoreAnimationInterval);
+      this.scoreAnimationInterval = null;
+    }
   }
 
   /**

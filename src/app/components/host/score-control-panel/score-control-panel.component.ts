@@ -66,7 +66,7 @@ import { Team } from '../../../models/team';
               (click)="awardPoints('A')"
             >
               <mat-icon>emoji_events</mat-icon>
-              Award to {{ teamA.name }}
+              Award to {{ teamA?.name || 'Team A' }}
             </button>
             <button
               mat-raised-button
@@ -75,7 +75,7 @@ import { Team } from '../../../models/team';
               (click)="awardPoints('B')"
             >
               <mat-icon>emoji_events</mat-icon>
-              Award to {{ teamB.name }}
+              Award to {{ teamB?.name || 'Team B' }}
             </button>
           </div>
         </div>
@@ -86,7 +86,7 @@ import { Team } from '../../../models/team';
           <div class="override-controls">
             <div class="team-override">
               <mat-form-field>
-                <mat-label>{{ teamA.name }} Score</mat-label>
+                <mat-label>{{ teamA?.name || 'Team A' }} Score</mat-label>
                 <input
                   matInput
                   type="number"
@@ -104,7 +104,7 @@ import { Team } from '../../../models/team';
             </div>
             <div class="team-override">
               <mat-form-field>
-                <mat-label>{{ teamB.name }} Score</mat-label>
+                <mat-label>{{ teamB?.name || 'Team B' }} Score</mat-label>
                 <input
                   matInput
                   type="number"
@@ -239,8 +239,8 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
   currentRound: Round | null = null;
   strikeCount: number = 0;
   roundPoints: number = 0;
-  teamA: Team = { id: 'A', name: 'Team A', totalScore: 0, buzzerKey: 'a' };
-  teamB: Team = { id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' };
+  teamA: Team | null = null;
+  teamB: Team | null = null;
 
   teamAScoreOverride: number = 0;
   teamBScoreOverride: number = 0;
