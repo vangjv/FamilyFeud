@@ -6,6 +6,7 @@ import { SyncService } from '../../services/sync.service';
 import { QuestionService } from '../../services/question.service';
 import { TeamSetupComponent } from './team-setup/team-setup.component';
 import { QuestionLibraryComponent } from './question-library/question-library.component';
+import { QuestionQueueComponent } from './question-queue/question-queue.component';
 import { BuzzerControlPanelComponent } from './buzzer-control-panel/buzzer-control-panel.component';
 import { AnswerControlPanelComponent } from './answer-control-panel/answer-control-panel.component';
 import { ScoreControlPanelComponent } from './score-control-panel/score-control-panel.component';
@@ -20,6 +21,7 @@ import { GameState } from '../../models/game-state';
     CommonModule,
     TeamSetupComponent,
     QuestionLibraryComponent,
+    QuestionQueueComponent,
     BuzzerControlPanelComponent,
     AnswerControlPanelComponent,
     ScoreControlPanelComponent,
@@ -53,6 +55,9 @@ import { GameState } from '../../models/game-state';
 
       <!-- Question Library -->
       <app-question-library></app-question-library>
+
+      <!-- Question Queue -->
+      <app-question-queue></app-question-queue>
 
       <!-- Buzzer Control Panel -->
       <app-buzzer-control-panel></app-buzzer-control-panel>

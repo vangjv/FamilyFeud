@@ -193,25 +193,25 @@ description: "Task list for Family Feud Game implementation"
 
 ### Implementation for User Story 4
 
-- [ ] T110 [US4] Implement QuestionService.searchQuestions(query) method with case-insensitive substring match on questionText
-- [ ] T111 [US4] Implement QuestionService.setSearchFilter(query) to update filteredQuestions$ observable
-- [ ] T112 [US4] Implement QuestionService.clearSearchFilter() to reset filteredQuestions$ to all questions
-- [ ] T113 [US4] Implement GameStateService.addToQueue(questionId) to append question ID to questionQueue array
-- [ ] T114 [US4] Implement GameStateService.removeFromQueue(questionId) to remove question ID from questionQueue array
-- [ ] T115 [US4] Implement GameStateService.loadNextFromQueue() to pop first queue item, call loadQuestion(id), return false if queue empty
-- [ ] T116 [US4] Add QuestionLibraryComponent search input field with two-way binding to QuestionService.setSearchFilter()
-- [ ] T117 [US4] Wire QuestionLibraryComponent to display filteredQuestions$ observable in scrollable list
-- [ ] T118 [US4] Add QuestionLibraryComponent "Add to Queue" button for each question calling GameStateService.addToQueue()
-- [ ] T119 [US4] Implement QuestionLibraryComponent preview modal/panel to display full question with all answers and point values (Host-only, not synced to Board)
-- [ ] T120 [US4] Add QuestionLibraryComponent "Load Question" button to directly load question via GameStateService.loadQuestion() bypassing queue
-- [ ] T121 [P] [US4] Create QuestionQueueComponent in src/app/components/host/question-queue to display ordered list of queued questions
-- [ ] T122 [US4] Wire QuestionQueueComponent to display questionQueue$ from GameStateService with question text for each ID
-- [ ] T123 [US4] Add QuestionQueueComponent "Remove" button for each queued question calling GameStateService.removeFromQueue()
-- [ ] T124 [US4] Add QuestionQueueComponent "Next Question" button calling GameStateService.loadNextFromQueue()
-- [ ] T125 [US4] Implement QuestionQueueComponent visual indicator showing which question is currently loaded
-- [ ] T126 [US4] Verify direct question selection does not affect queue per spec clarifications (queue order and contents remain unchanged after direct load)
-- [ ] T127 [US4] Test search filtering with various substrings
-- [ ] T128 [US4] Test queue management: add multiple questions, remove from middle, load in sequence
+- [X] T110 [US4] Implement QuestionService.searchQuestions(query) method with case-insensitive substring match on questionText
+- [X] T111 [US4] Implement QuestionService.setSearchFilter(query) to update filteredQuestions$ observable
+- [X] T112 [US4] Implement QuestionService.clearSearchFilter() to reset filteredQuestions$ to all questions
+- [X] T113 [US4] Implement GameStateService.addToQueue(questionId) to append question ID to questionQueue array
+- [X] T114 [US4] Implement GameStateService.removeFromQueue(questionId) to remove question ID from questionQueue array
+- [X] T115 [US4] Implement GameStateService.loadNextFromQueue() to pop first queue item, call loadQuestion(id), return false if queue empty
+- [X] T116 [US4] Add QuestionLibraryComponent search input field with two-way binding to QuestionService.setSearchFilter()
+- [X] T117 [US4] Wire QuestionLibraryComponent to display filteredQuestions$ observable in scrollable list
+- [X] T118 [US4] Add QuestionLibraryComponent "Add to Queue" button for each question calling GameStateService.addToQueue()
+- [X] T119 [US4] Implement QuestionLibraryComponent preview modal/panel to display full question with all answers and point values (Host-only, not synced to Board)
+- [X] T120 [US4] Add QuestionLibraryComponent "Load Question" button to directly load question via GameStateService.loadQuestion() bypassing queue
+- [X] T121 [P] [US4] Create QuestionQueueComponent in src/app/components/host/question-queue to display ordered list of queued questions
+- [X] T122 [US4] Wire QuestionQueueComponent to display questionQueue$ from GameStateService with question text for each ID
+- [X] T123 [US4] Add QuestionQueueComponent "Remove" button for each queued question calling GameStateService.removeFromQueue()
+- [X] T124 [US4] Add QuestionQueueComponent "Next Question" button calling GameStateService.loadNextFromQueue()
+- [X] T125 [US4] Implement QuestionQueueComponent visual indicator showing which question is currently loaded
+- [X] T126 [US4] Verify direct question selection does not affect queue per spec clarifications (queue order and contents remain unchanged after direct load)
+- [X] T127 [US4] Test search filtering with various substrings
+- [X] T128 [US4] Test queue management: add multiple questions, remove from middle, load in sequence
 
 **Checkpoint**: Question management system complete. Host can efficiently browse, search, queue, and load questions.
 

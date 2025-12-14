@@ -608,6 +608,111 @@ export class GameStateService {
   }
 
   /**
+   * Adds a question to the queue
+   * @param questionId The ID of the question to add
+   */
+  addToQueue(questionId: string): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    // Check if question is already in queue
+    if (currentState.questionQueue.includes(questionId)) {
+      console.warn(`[GameStateService] Question ${questionId} is already in queue`);
+      return;
+    }
+
+    const updatedQueue = [...currentState.questionQueue, questionId];
+    const updatedState: GameState = {
+      ...currentState,
+      questionQueue: updatedQueue,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+    console.log(`[GameStateService] Added question to queue: ${questionId}`);
+  }
+
+  /**
+   * Removes a question from the queue
+   * @param questionId The ID of the question to remove
+   */
+  removeFromQueue(questionId: string): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    const updatedQueue = currentState.questionQueue.filter(id => id !== questionId);
+    
+    if (updatedQueue.length === currentState.questionQueue.length) {
+      console.warn(`[GameStateService] Question ${questionId} not found in queue`);
+      return;
+    }
+
+    const updatedState: GameState = {
+      ...currentState,
+      questionQueue: updatedQueue,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+    console.log(`[GameStateService] Removed question from queue: ${questionId}`);
+  }
+
+  /**
+   * Loads the next question from the queue
+   * @returns true if a question was loaded, false if queue is empty
+   */
+  loadNextFromQueue(): boolean {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    if (currentState.questionQueue.length === 0) {
+      console.warn('[GameStateService] Queue is empty');
+      return false;
+    }
+
+    // Get the first question in the queue
+    const [nextQuestionId, ...remainingQueue] = currentState.questionQueue;
+
+    // Load the question (this will handle the question loading logic)
+    try {
+      this.loadQuestion(nextQuestionId);
+      
+      // Get the most recent state after loadQuestion completes
+      const stateAfterLoad = this.gameStateSubject.value;
+      if (!stateAfterLoad) {
+        throw new Error('State became null after loading question');
+      }
+      
+      // Update queue to remove the loaded question
+      const updatedState: GameState = {
+        ...stateAfterLoad,
+        questionQueue: remainingQueue,
+        lastUpdated: Date.now(),
+      };
+
+      this.updateState(updatedState);
+      console.log(`[GameStateService] Loaded next question from queue: ${nextQuestionId}`);
+      return true;
+    } catch (error) {
+      console.error('[GameStateService] Failed to load question from queue:', error);
+      // Remove the failed question from queue
+      const updatedState: GameState = {
+        ...currentState,
+        questionQueue: remainingQueue,
+        lastUpdated: Date.now(),
+      };
+      this.updateState(updatedState);
+      throw error;
+    }
+  }
+
+  /**
    * Generates a unique session ID
    * @returns A unique session ID string
    */
