@@ -54,13 +54,20 @@ interface AnswerSlot {
         width: 100%;
         max-width: 1400px;
         margin: 0 auto;
-        padding: 20px;
+        padding: 0 10px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        overflow: hidden;
       }
 
       .answer-grid {
         display: grid;
-        gap: 16px;
+        gap: 10px;
         width: 100%;
+        height: 100%;
+        align-content: center;
       }
 
       /* Layout for different answer counts */
@@ -85,7 +92,8 @@ interface AnswerSlot {
         background-color: #1976d2;
         border: 4px solid #0d47a1;
         border-radius: 12px;
-        min-height: 120px;
+        height: 100%;
+        min-height: 60px;
         display: flex;
         align-items: center;
         justify-content: center;

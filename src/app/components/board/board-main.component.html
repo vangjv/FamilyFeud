@@ -1,0 +1,89 @@
+<div class="board-main" [class.high-contrast]="boardSettings().highContrastMode" [class.large-text]="boardSettings().largeTextMode">
+  <!-- Accessibility Controls -->
+  <div class="accessibility-controls">
+    <button (click)="toggleHighContrast()" [class.active]="boardSettings().highContrastMode" title="Toggle High Contrast Mode">
+      <span>🌓</span> High Contrast
+    </button>
+    <button (click)="toggleLargeText()" [class.active]="boardSettings().largeTextMode" title="Toggle Large Text Mode">
+      <span>🔤</span> Large Text
+    </button>
+  </div>
+
+  <!-- Connection Status -->
+  <div class="connection-status-container">
+    <app-connection-status [connectionInfo]="connectionInfo()"></app-connection-status>
+  </div>
+
+  <div class="board-layout">
+    <!-- Left Panel: Team A -->
+    <div class="side-panel left">
+      <app-team-score
+        [teamName]="teamA().name"
+        [score]="teamA().totalScore"
+        [teamId]="'A'"
+        [buzzerState]="getBuzzerState('A')">
+      </app-team-score>
+    </div>
+
+    <!-- Center Panel: Game Board -->
+    <div class="center-panel">
+      <!-- Header -->
+      <header class="board-header">
+        <h1>Family Feud</h1>
+      </header>
+
+      <!-- Round Points -->
+      @if (currentRound()) {
+        <div class="round-score-display">
+          <span class="label">ROUND</span>
+          <span class="value">{{ currentRound()?.roundPoints || 0 }}</span>
+        </div>
+      }
+
+      <!-- Game Content Area -->
+      <div class="game-content">
+        @if (!gameState()) {
+          <p class="waiting-message">
+            Waiting for host to start game...
+          </p>
+        }
+
+        <!-- Question Display -->
+        @if (gameState()) {
+          <app-question-display
+            [currentRound]="currentRound()"
+            [gamePhase]="gamePhase()"
+            [teamAName]="teamA().name"
+            [teamBName]="teamB().name">
+          </app-question-display>
+        }
+
+        <!-- Answer Board -->
+        @if (currentRound()) {
+          <app-answer-board
+            [currentRound]="currentRound()">
+          </app-answer-board>
+        }
+
+        <!-- Strike Indicator -->
+        @if (currentRound()) {
+          <div class="strike-section">
+            <app-strike-indicator
+              [strikeCount]="currentRound()!.strikeCount">
+            </app-strike-indicator>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right Panel: Team B -->
+    <div class="side-panel right">
+      <app-team-score
+        [teamName]="teamB().name"
+        [score]="teamB().totalScore"
+        [teamId]="'B'"
+        [buzzerState]="getBuzzerState('B')">
+      </app-team-score>
+    </div>
+  </div>
+</div>

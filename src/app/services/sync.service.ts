@@ -55,16 +55,18 @@ export class SyncService implements OnDestroy {
    */
   initializeHost(sessionId: string): void {
     if (typeof BroadcastChannel === 'undefined') {
-      console.error('BroadcastChannel not available');
+      console.error('[SyncService] BroadcastChannel not available');
       return;
     }
 
     this.isHost = true;
     this.channel = new BroadcastChannel(this.CHANNEL_NAME);
+    console.log('[SyncService] Host BroadcastChannel created:', this.CHANNEL_NAME);
 
     // Listen for STATE_REQUEST from Board
     this.channel.onmessage = (event: MessageEvent) => {
       const syncEvent = event.data as SyncEvent;
+      console.log('[SyncService] Host received event:', syncEvent.type);
 
       if (syncEvent.type === SyncEventType.STATE_REQUEST) {
         // Board is requesting current state - will be handled by component
@@ -75,7 +77,7 @@ export class SyncService implements OnDestroy {
     // Start sending heartbeats
     this.startHeartbeat(sessionId);
 
-    console.log('[SyncService] Host initialized', { sessionId });
+    console.log('[SyncService] Host initialized with sessionId:', sessionId);
   }
 
   /**
@@ -83,7 +85,7 @@ export class SyncService implements OnDestroy {
    */
   initializeBoard(): void {
     if (typeof BroadcastChannel === 'undefined') {
-      console.error('BroadcastChannel not available');
+      console.error('[SyncService] BroadcastChannel not available');
       this.connectionStatusSubject.next({
         status: 'error',
         lastHeartbeat: null,
@@ -94,10 +96,12 @@ export class SyncService implements OnDestroy {
 
     this.isHost = false;
     this.channel = new BroadcastChannel(this.CHANNEL_NAME);
+    console.log('[SyncService] Board BroadcastChannel created:', this.CHANNEL_NAME);
 
     // Listen for all events from Host
     this.channel.onmessage = (event: MessageEvent) => {
       const syncEvent = event.data as SyncEvent;
+      console.log('[SyncService] Board received event:', syncEvent.type, syncEvent);
 
       // Update last heartbeat timestamp if this is a heartbeat
       if (syncEvent.type === SyncEventType.HEARTBEAT) {
@@ -107,6 +111,7 @@ export class SyncService implements OnDestroy {
           status: 'connected',
           lastHeartbeat: Date.now(),
         });
+        console.log('[SyncService] Board heartbeat received, status: connected');
       }
 
       // Emit to subscribers
@@ -119,7 +124,7 @@ export class SyncService implements OnDestroy {
     // Request initial state from Host
     this.requestState();
 
-    console.log('[SyncService] Board initialized');
+    console.log('[SyncService] Board initialized and STATE_REQUEST sent');
   }
 
   private currentSessionId: string = '';
@@ -139,7 +144,7 @@ export class SyncService implements OnDestroy {
    */
   sendEvent(type: SyncEventType, payload: any): void {
     if (!this.channel) {
-      console.error('Sync service not initialized');
+      console.error('[SyncService] Cannot send event - sync service not initialized');
       return;
     }
 
@@ -156,7 +161,25 @@ export class SyncService implements OnDestroy {
       sessionId,
     };
 
+    // Always log sync events for debugging
+    console.log(`[SyncService] ${this.isHost ? 'Host' : 'Board'} sending event:`, {
+      type: SyncEventType[type],
+      sessionId,
+      timestamp: new Date(event.timestamp).toISOString(),
+      payloadSize: JSON.stringify(payload).length
+    });
+
     this.channel.postMessage(event);
+    console.log(`[SyncService] Event posted to channel:`, type);
+  }
+
+  /**
+   * Check if running in production mode
+   */
+  private isProduction(): boolean {
+    // Simple check for development vs production
+    return typeof (window as any).Zone === 'undefined' ||
+           !(window as any).location.hostname.includes('localhost');
   }
 
   /**
@@ -236,7 +259,7 @@ export class SyncService implements OnDestroy {
    */
   ngOnDestroy(): void {
     this.stopHeartbeat();
-    
+
     // Clear monitoring interval
     if (this.monitoringInterval) {
       clearInterval(this.monitoringInterval);

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -27,10 +27,12 @@ import { RoundPhase } from '../../../models/round-phase';
   styleUrl: './buzzer-control-panel.component.scss',
 })
 export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
-  gameState: GameState | null = null;
-  isBuzzerActive = false;
-  faceOffWinner: 'A' | 'B' | null = null;
-  
+  gameState = signal<GameState | null>(null);
+  isBuzzerActive = signal<boolean>(false);
+  faceOffWinner = computed(() => this.gameState()?.currentRound?.faceOff?.winner || null);
+  currentPhase = computed(() => this.gameState()?.phase);
+  protected readonly GamePhase = GamePhase;
+
   private subscriptions: Subscription[] = [];
 
   constructor(
@@ -42,15 +44,14 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
     // Subscribe to game state changes
     this.subscriptions.push(
       this.gameStateService.gameState$.subscribe((state) => {
-        this.gameState = state;
-        this.faceOffWinner = state?.currentRound?.faceOff?.winner || null;
+        this.gameState.set(state);
       })
     );
 
     // Subscribe to buzzer active state
     this.subscriptions.push(
       this.buzzerService.isActive$.subscribe((isActive) => {
-        this.isBuzzerActive = isActive;
+        this.isBuzzerActive.set(isActive);
       })
     );
 
@@ -75,14 +76,15 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
    * Checks if the Start Face-off button should be enabled
    */
   canStartFaceOff(): boolean {
-    if (!this.gameState?.currentRound) {
+    const state = this.gameState();
+    if (!state?.currentRound) {
       return false;
     }
 
-    const phase = this.gameState.phase;
+    const phase = state.phase;
     return (
       phase === GamePhase.QUESTION_LOADED ||
-      (phase === GamePhase.FACE_OFF && !this.isBuzzerActive)
+      (phase === GamePhase.FACE_OFF && !this.isBuzzerActive())
     );
   }
 
@@ -90,9 +92,10 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
    * Checks if the Reset Buzzers button should be enabled
    */
   canResetBuzzers(): boolean {
+    const state = this.gameState();
     return (
-      this.gameState?.phase === GamePhase.DECISION ||
-      (this.gameState?.phase === GamePhase.FACE_OFF && !!this.gameState?.currentRound?.faceOff)
+      state?.phase === GamePhase.DECISION ||
+      state?.phase === GamePhase.FACE_OFF
     );
   }
 
@@ -100,7 +103,7 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
    * Checks if decision buttons (Play/Pass) should be enabled
    */
   canMakeDecision(): boolean {
-    return this.gameState?.phase === GamePhase.DECISION;
+    return this.gameState()?.phase === GamePhase.DECISION;
   }
 
   /**
@@ -111,7 +114,7 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const state = this.gameState;
+    const state = this.gameState();
     if (!state) {
       return;
     }
@@ -141,10 +144,11 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
     this.gameStateService.resetBuzzers();
 
     // Reactivate buzzers
-    if (this.gameState) {
+    const state = this.gameState();
+    if (state) {
       this.buzzerService.activateBuzzers(
-        this.gameState.teamA.buzzerKey,
-        this.gameState.teamB.buzzerKey
+        state.teamA.buzzerKey,
+        state.teamB.buzzerKey
       );
     }
   }
@@ -175,26 +179,16 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
    * Gets the team name for the face-off winner
    */
   getWinnerName(): string {
-    if (!this.faceOffWinner || !this.gameState) {
+    const winner = this.faceOffWinner();
+    const state = this.gameState();
+    if (!winner || !state) {
       return '';
     }
 
-    return this.faceOffWinner === 'A'
-      ? this.gameState.teamA.name
-      : this.gameState.teamB.name;
+    return winner === 'A'
+      ? state.teamA.name
+      : state.teamB.name;
   }
 
-  /**
-   * Gets the current game phase for display
-   */
-  get currentPhase(): GamePhase | undefined {
-    return this.gameState?.phase;
-  }
 
-  /**
-   * Get GamePhase enum for template
-   */
-  get GamePhase() {
-    return GamePhase;
-  }
 }

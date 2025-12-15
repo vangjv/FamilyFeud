@@ -1,0 +1,1390 @@
+{
+  "Name a letter of the alphabet, other than C, that sounds like a word": [
+    [
+      "B",
+      59
+    ],
+    [
+      "T",
+      19
+    ],
+    [
+      "I",
+      6
+    ],
+    [
+      "U",
+      6
+    ],
+    [
+      "G",
+      4
+    ],
+    [
+      "P",
+      2
+    ],
+    [
+      "Y",
+      2
+    ]
+  ],
+  "Name an occupation that begins with the letter &x22;B&x22;": [
+    [
+      "Baker",
+      19
+    ],
+    [
+      "Barber",
+      15
+    ],
+    [
+      "Bartender",
+      14
+    ],
+    [
+      "Banker",
+      11
+    ],
+    [
+      "Butcher",
+      11
+    ],
+    [
+      "Bus Driver",
+      6
+    ],
+    [
+      "Baseball Player",
+      3
+    ],
+    [
+      "Bookkeeper",
+      3
+    ],
+    [
+      "Broker",
+      2
+    ],
+    [
+      "Busboy",
+      2
+    ],
+    [
+      "Businessman",
+      2
+    ]
+  ],
+  "Give me a word with the word. &x22;Under&x22; in it": [
+    [
+      "Underwear",
+      45
+    ],
+    [
+      "Understand",
+      14
+    ],
+    [
+      "Underneath",
+      11
+    ],
+    [
+      "Underground",
+      8
+    ],
+    [
+      "Underwater",
+      4
+    ],
+    [
+      "Underdog",
+      2
+    ],
+    [
+      "Undertaker",
+      2
+    ]
+  ],
+  "Name a television show with the word &x22;Family&x22; in it": [
+    [
+      "Family Ties",
+      43
+    ],
+    [
+      "Family Feud",
+      32
+    ],
+    [
+      "Family Guy",
+      19
+    ],
+    [
+      "Modern Family",
+      18
+    ],
+    [
+      "The Addams Family",
+      4
+    ],
+    [
+      "All In The Family",
+      2
+    ],
+    [
+      "Family Affair",
+      1
+    ],
+    [
+      "The Hogan Family",
+      1
+    ]
+  ],
+  "Give me a word or term with &x22;Sand&x22; in it": [
+    [
+      "Sandwich",
+      42
+    ],
+    [
+      "Sandbox",
+      11
+    ],
+    [
+      "Sandman",
+      10
+    ],
+    [
+      "Quicksand",
+      8
+    ],
+    [
+      "Sand Castle",
+      5
+    ],
+    [
+      "Sandstone",
+      4
+    ],
+    [
+      "Sand Trap",
+      3
+    ],
+    [
+      "Sandal",
+      2
+    ],
+    [
+      "Sand Bar",
+      2
+    ]
+  ],
+  "Name something you eat that starts with the word &x22;Corn&x22;": [
+    [
+      "Corn Dog",
+      24
+    ],
+    [
+      "Corn Bread",
+      20
+    ],
+    [
+      "Corn On The Cob",
+      18
+    ],
+    [
+      "Corn Flakes",
+      14
+    ],
+    [
+      "Corn Chips",
+      10
+    ],
+    [
+      "Corn Meal",
+      2
+    ],
+    [
+      "Corned Beef",
+      2
+    ]
+  ],
+  "Give me a word or phrase you might hear in a courtroom during a trial": [
+    [
+      "Order",
+      24
+    ],
+    [
+      "Objection",
+      20
+    ],
+    [
+      "Guilty",
+      14
+    ],
+    [
+      "Your Honor",
+      12
+    ],
+    [
+      "Overruled",
+      8
+    ],
+    [
+      "Hear Ye",
+      7
+    ],
+    [
+      "Sustained",
+      4
+    ]
+  ],
+  "Name an American city that begins with the letter &x22;S&x22;": [
+    [
+      "San Francisco",
+      45
+    ],
+    [
+      "Seattle",
+      30
+    ],
+    [
+      "Sacramento",
+      5
+    ],
+    [
+      "San Diego",
+      4
+    ],
+    [
+      "St Louis",
+      4
+    ],
+    [
+      "Salt Lake City",
+      3
+    ],
+    [
+      "Spokane",
+      2
+    ],
+    [
+      "San Antonio",
+      1
+    ],
+    [
+      "Santa Fe",
+      1
+    ],
+    [
+      "Savannah",
+      1
+    ]
+  ],
+  "Name a word or phrase used in basketball": [
+    [
+      "Foul",
+      44
+    ],
+    [
+      "Slam Dunk",
+      26
+    ],
+    [
+      "Dribble",
+      11
+    ],
+    [
+      "Free Throw",
+      6
+    ],
+    [
+      "Traveling",
+      3
+    ],
+    [
+      "Double Dribble",
+      2
+    ],
+    [
+      "Hook",
+      2
+    ],
+    [
+      "Hoop",
+      2
+    ]
+  ],
+  "Tell me the name of something that starts with the word &x22;French&x22;": [
+    [
+      "French Fries",
+      33
+    ],
+    [
+      "French Toast",
+      24
+    ],
+    [
+      "French Bread",
+      11
+    ],
+    [
+      "French Kiss",
+      9
+    ],
+    [
+      "French Dressing",
+      7
+    ],
+    [
+      "French Poodle",
+      3
+    ],
+    [
+      "French Onion Soup",
+      2
+    ]
+  ],
+  "Give me a word you might hear on the golf course": [
+    [
+      "Fore",
+      65
+    ],
+    [
+      "Par",
+      9
+    ],
+    [
+      "Birdie",
+      6
+    ],
+    [
+      "Putter",
+      6
+    ],
+    [
+      "Eagle",
+      2
+    ],
+    [
+      "Hole",
+      2
+    ],
+    [
+      "Iron",
+      2
+    ],
+    [
+      "Tee",
+      2
+    ]
+  ],
+  "Give me a magazine with a one word name": [
+    [
+      "Time",
+      21
+    ],
+    [
+      "People",
+      19
+    ],
+    [
+      "Life",
+      17
+    ],
+    [
+      "Vogue",
+      10
+    ],
+    [
+      "Cosmopolitan",
+      6
+    ],
+    [
+      "Glamour",
+      3
+    ],
+    [
+      "Newsweek",
+      3
+    ],
+    [
+      "Playboy",
+      3
+    ],
+    [
+      "Us",
+      3
+    ],
+    [
+      "Esquire",
+      2
+    ],
+    [
+      "Fortune",
+      2
+    ],
+    [
+      "Seventeen",
+      2
+    ]
+  ],
+  "Give me a word or phrase containing the work &x22;Chip&x22;": [
+    [
+      "Chocolate Chip",
+      31
+    ]
+  ],
+  "What's the most important single word in marriage vows?": [
+    [
+      "Love",
+      65
+    ],
+    [
+      "Honor",
+      16
+    ],
+    [
+      "I Do",
+      8
+    ],
+    [
+      "Promise",
+      3
+    ],
+    [
+      "Cherish",
+      2
+    ],
+    [
+      "Obey",
+      1
+    ]
+  ],
+  "Name a phrase that has the word &x22;United&x22; in it": [
+    [
+      "United States",
+      51
+    ],
+    [
+      "United We Stand",
+      31
+    ],
+    [
+      "United In Marriage",
+      4
+    ],
+    [
+      "United Nations",
+      4
+    ],
+    [
+      "United Way",
+      4
+    ],
+    [
+      "United Airlines",
+      2
+    ]
+  ],
+  "Give me another word for an &x22;Informer&x22;": [
+    [
+      "Snitch",
+      38
+    ],
+    [
+      "Spy",
+      22
+    ],
+    [
+      "Stool Pigeon",
+      13
+    ],
+    [
+      "Squealer",
+      9
+    ],
+    [
+      "Rat",
+      8
+    ],
+    [
+      "Tattletale",
+      7
+    ]
+  ],
+  "Name a word used to describe people who are overweight, besides big": [
+    [
+      "Fat",
+      52
+    ],
+    [
+      "Obese",
+      26
+    ],
+    [
+      "Chubby",
+      6
+    ],
+    [
+      "Heavy",
+      4
+    ],
+    [
+      "Plump",
+      4
+    ]
+  ],
+  "What might people be talking about if you overhear the word &x22;Moose&x22;?": [
+    [
+      "Hunting",
+      30
+    ],
+    [
+      "Fat Person",
+      17
+    ],
+    [
+      "Dessert",
+      14
+    ],
+    [
+      "Moose Lodge",
+      14
+    ],
+    [
+      "Animals",
+      4
+    ],
+    [
+      "Hair",
+      4
+    ]
+  ],
+  "Name something you eat that starts with the word &x22;Rice&x22;": [
+    [
+      "Rice Pudding",
+      31
+    ],
+    [
+      "Rice Krispies",
+      30
+    ],
+    [
+      "Rice A Roni",
+      19
+    ],
+    [
+      "Rice Pilaf",
+      10
+    ],
+    [
+      "Rice Cakes",
+      9
+    ]
+  ],
+  "Name something people use at night that contains the word &x22;Night&x22;": [
+    [
+      "Night Light",
+      52
+    ],
+    [
+      "Nightgown",
+      26
+    ],
+    [
+      "Night Cream",
+      7
+    ],
+    [
+      "Nightshirt",
+      2
+    ]
+  ],
+  "Give me a word that a baseball umpire uses": [
+    [
+      "Out",
+      45
+    ],
+    [
+      "Strike",
+      40
+    ],
+    [
+      "Safe",
+      11
+    ],
+    [
+      "Foul",
+      2
+    ]
+  ],
+  "Name a place that begins with the word &x22;North&x22;": [
+    [
+      "North Pole",
+      44
+    ],
+    [
+      "North Carolina",
+      24
+    ],
+    [
+      "North America",
+      15
+    ],
+    [
+      "North Dakota",
+      14
+    ]
+  ],
+  "Give me another word for &x22;Nonsense&x22;": [
+    [
+      "Silly",
+      34
+    ],
+    [
+      "Foolish",
+      14
+    ],
+    [
+      "Ridiculous",
+      8
+    ],
+    [
+      "Absurd",
+      6
+    ]
+  ],
+  "Name a sport in which you would hear the word &x22;Stroke&x22;": [
+    [
+      "Golf",
+      47
+    ],
+    [
+      "Rowing",
+      25
+    ],
+    [
+      "Swimming",
+      24
+    ],
+    [
+      "Tennis",
+      4
+    ]
+  ],
+  "Give me a slang word for face": [
+    [
+      "Mug",
+      74
+    ],
+    [
+      "Puss",
+      16
+    ],
+    [
+      "Kisser",
+      4
+    ]
+  ],
+  "Name a word a baseball umpire uses": [
+    [
+      "Strike",
+      43
+    ],
+    [
+      "Out",
+      41
+    ],
+    [
+      "Safe",
+      11
+    ],
+    [
+      "Ball",
+      4
+    ]
+  ],
+  "Name a nursery rhyme that has the word &x22;Old&x22; in its title": [
+    [
+      "Old Mother Husband",
+      36
+    ],
+    [
+      "Old King Cole",
+      27
+    ],
+    [
+      "Old MacDonald",
+      21
+    ],
+    [
+      "Old Woman In Shoe",
+      15
+    ]
+  ],
+  "Name something that sounds like gunshots": [
+    [
+      "Firecracker",
+      42
+    ],
+    [
+      "Backfire",
+      40
+    ],
+    [
+      "Tire Blowout",
+      6
+    ],
+    [
+      "Balloon Bursting",
+      2
+    ]
+  ],
+  "Name someone from the bible whose name starts with the letter &x22;M&x22;": [
+    [
+      "Moses",
+      65
+    ],
+    [
+      "Mary",
+      20
+    ],
+    [
+      "Matthew",
+      9
+    ],
+    [
+      "Mark",
+      3
+    ]
+  ],
+  "In only one word, how do you think people answer &x22;How do you feel?&x22;": [
+    [
+      "Fine",
+      76
+    ],
+    [
+      "Good",
+      9
+    ],
+    [
+      "OK",
+      6
+    ],
+    [
+      "Great",
+      5
+    ]
+  ],
+  "Name an item people buy for the beach that contains the word &x22;Beach&x22;": [
+    [
+      "Beach Ball",
+      48
+    ],
+    [
+      "Beach Towel",
+      43
+    ],
+    [
+      "Beach Blanket",
+      3
+    ],
+    [
+      "Beach Umbrella",
+      2
+    ]
+  ],
+  "Give me a word or phrase containing the word &x22;Bed&x22;": [
+    [
+      "Bedroom",
+      64
+    ],
+    [
+      "Water Bed",
+      8
+    ],
+    [
+      "Bedding",
+      6
+    ],
+    [
+      "Bedspread",
+      6
+    ],
+    [
+      "Bedbug",
+      4
+    ],
+    [
+      "Bedlam",
+      3
+    ]
+  ],
+  "What's the first real word that babies learn to say?": [
+    [
+      "Mama",
+      46
+    ],
+    [
+      "Dada",
+      32
+    ],
+    [
+      "No",
+      14
+    ],
+    [
+      "Bye Bye",
+      3
+    ]
+  ],
+  "Give me another word for being &x22;undressed&x22;": [
+    [
+      "Naked",
+      52
+    ],
+    [
+      "Nude",
+      33
+    ],
+    [
+      "Disrobed",
+      7
+    ],
+    [
+      "Bare",
+      4
+    ],
+    [
+      "Stripped",
+      4
+    ]
+  ],
+  "Give a word used to describe steak": [
+    [
+      "Rare",
+      22
+    ],
+    [
+      "Tender",
+      22
+    ],
+    [
+      "Juicy",
+      19
+    ],
+    [
+      "Tough",
+      6
+    ],
+    [
+      "Delicious",
+      4
+    ],
+    [
+      "Beef",
+      3
+    ],
+    [
+      "Well Done",
+      3
+    ],
+    [
+      "Expensive",
+      2
+    ],
+    [
+      "Filet",
+      2
+    ],
+    [
+      "Sirloin",
+      2
+    ],
+    [
+      "T Bone",
+      2
+    ],
+    [
+      "Thick",
+      2
+    ]
+  ],
+  "Give me a word that describes the sound of thunder": [
+    [
+      "Boom",
+      47
+    ],
+    [
+      "Crash",
+      11
+    ],
+    [
+      "Loud",
+      10
+    ],
+    [
+      "Rumble",
+      9
+    ],
+    [
+      "Roar",
+      5
+    ],
+    [
+      "Bang",
+      4
+    ],
+    [
+      "Clap",
+      4
+    ],
+    [
+      "Kaboom",
+      2
+    ],
+    [
+      "Noise",
+      2
+    ]
+  ],
+  "Give me a word used to describe the feeling of someone's hands": [
+    [
+      "Soft",
+      50
+    ],
+    [
+      "Clammy",
+      9
+    ],
+    [
+      "Smooth",
+      9
+    ],
+    [
+      "Rough",
+      8
+    ],
+    [
+      "Warm",
+      5
+    ],
+    [
+      "Cold",
+      4
+    ],
+    [
+      "Calloused",
+      3
+    ],
+    [
+      "Sweaty",
+      2
+    ],
+    [
+      "Wet",
+      2
+    ]
+  ],
+  "Tell me a fruit that begins with the letter &x22;P&x22;": [
+    [
+      "Pear",
+      42
+    ],
+    [
+      "Peach",
+      31
+    ],
+    [
+      "Pineapple",
+      13
+    ],
+    [
+      "Plum",
+      6
+    ],
+    [
+      "Papaya",
+      4
+    ],
+    [
+      "Pomegranate",
+      2
+    ]
+  ],
+  "Name a word associated with income taxes": [
+    [
+      "Deductions",
+      28
+    ],
+    [
+      "Refund",
+      19
+    ],
+    [
+      "Money",
+      7
+    ],
+    [
+      "Return",
+      6
+    ],
+    [
+      "Audit",
+      5
+    ],
+    [
+      "Pay",
+      5
+    ],
+    [
+      "IRS",
+      4
+    ],
+    [
+      "Deadline",
+      3
+    ],
+    [
+      "Curses",
+      2
+    ],
+    [
+      "Exemptions",
+      2
+    ],
+    [
+      "Filing",
+      2
+    ],
+    [
+      "Owe",
+      2
+    ]
+  ],
+  "Give me a word associated with photography": [
+    [
+      "Picture",
+      36
+    ],
+    [
+      "Camera",
+      35
+    ],
+    [
+      "Film",
+      11
+    ],
+    [
+      "Kodak",
+      3
+    ],
+    [
+      "Cheese",
+      2
+    ],
+    [
+      "Darkroom",
+      2
+    ],
+    [
+      "Movie",
+      2
+    ]
+  ],
+  "Tell me a word parents use when they brag about their children": [
+    [
+      "Smart",
+      50
+    ],
+    [
+      "Cute",
+      7
+    ],
+    [
+      "My",
+      5
+    ],
+    [
+      "Bright",
+      4
+    ],
+    [
+      "Good",
+      4
+    ],
+    [
+      "Brilliant",
+      3
+    ],
+    [
+      "Intelligent",
+      3
+    ],
+    [
+      "Beautiful",
+      2
+    ],
+    [
+      "Darling",
+      2
+    ],
+    [
+      "Fantastic",
+      2
+    ],
+    [
+      "Great",
+      2
+    ],
+    [
+      "Genius",
+      2
+    ]
+  ],
+  "Name a letter many words begin with": [
+    [
+      "S",
+      44
+    ],
+    [
+      "T",
+      26
+    ],
+    [
+      "A",
+      6
+    ],
+    [
+      "M",
+      6
+    ],
+    [
+      "B",
+      5
+    ],
+    [
+      "R",
+      3
+    ],
+    [
+      "C",
+      2
+    ],
+    [
+      "E",
+      2
+    ],
+    [
+      "L",
+      2
+    ],
+    [
+      "N",
+      2
+    ]
+  ],
+  "Name another word for &x22;cry&x22;": [
+    [
+      "Weep",
+      45
+    ],
+    [
+      "Sob",
+      30
+    ],
+    [
+      "Bawl",
+      22
+    ]
+  ],
+  "Name the least used letter in the alphabet": [
+    [
+      "X",
+      42
+    ],
+    [
+      "Z",
+      37
+    ],
+    [
+      "Q",
+      20
+    ]
+  ],
+  "Name another word for &x22;highway&x22;": [
+    [
+      "Freeway",
+      46
+    ],
+    [
+      "Road",
+      23
+    ],
+    [
+      "Expressway",
+      12
+    ],
+    [
+      "Interstate",
+      10
+    ],
+    [
+      "Route",
+      3
+    ]
+  ],
+  "Name a word you hear in a poker game": [
+    [
+      "Raise",
+      24
+    ],
+    [
+      "Ante",
+      21
+    ],
+    [
+      "Call",
+      12
+    ],
+    [
+      "Full House",
+      12
+    ],
+    [
+      "Flush",
+      9
+    ],
+    [
+      "Check",
+      8
+    ],
+    [
+      "Deal",
+      5
+    ],
+    [
+      "Draw",
+      4
+    ],
+    [
+      "Open",
+      2
+    ]
+  ],
+  "Give me a word or phrase containing the word &x22;chip&x22;": [
+    [
+      "Chocolate Chip",
+      31
+    ],
+    [
+      "Chip off the Old Block",
+      20
+    ],
+    [
+      "Potato Chip",
+      20
+    ],
+    [
+      "Chip Dip",
+      7
+    ],
+    [
+      "Chip on Shoulder",
+      6
+    ],
+    [
+      "Chipmunk",
+      3
+    ],
+    [
+      "Poker Chip",
+      3
+    ],
+    [
+      "Computer Chip",
+      2
+    ]
+  ],
+  "Name a holiday that ends in the word &x22;day&x22;": [
+    [
+      "Labor Day",
+      25
+    ],
+    [
+      "Memorial Day",
+      12
+    ],
+    [
+      "New Year's Day",
+      11
+    ],
+    [
+      "Valentine's Day",
+      10
+    ],
+    [
+      "Mother's Day",
+      7
+    ],
+    [
+      "Columbus Day",
+      6
+    ],
+    [
+      "Thanksgiving Day",
+      6
+    ],
+    [
+      "Christmas Day",
+      5
+    ],
+    [
+      "Washington's Birthday",
+      5
+    ],
+    [
+      "Independence Day",
+      4
+    ],
+    [
+      "St Patrick's Day",
+      4
+    ]
+  ],
+  "Give me another word for &x22;nonsense&x22;": [
+    [
+      "Silly",
+      34
+    ],
+    [
+      "Foolish",
+      14
+    ],
+    [
+      "Ridiculous",
+      8
+    ],
+    [
+      "Absurd",
+      6
+    ]
+  ],
+  "Name someone from the Bible whose name starts with the letter &x22;M&x22;": [
+    [
+      "Moses",
+      65
+    ],
+    [
+      "Mary",
+      20
+    ],
+    [
+      "Matthew",
+      9
+    ],
+    [
+      "Mark",
+      3
+    ]
+  ]
+}

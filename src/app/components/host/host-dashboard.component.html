@@ -1,0 +1,103 @@
+<div class="host-dashboard">
+  <header class="dashboard-header">
+    <h1>
+      <mat-icon>games</mat-icon>
+      Family Feud Host
+    </h1>
+    <button mat-button class="open-board-button" (click)="openBoard()">
+      <mat-icon>desktop_windows</mat-icon>
+      Open Board Window
+    </button>
+  </header>
+
+  <div class="dashboard-content">
+    <!-- Persistent Scoreboard -->
+    <div class="scores-section">
+      <app-team-score
+        [teamId]="'A'"
+        [teamName]="teamA.name"
+        [score]="teamA.totalScore"
+      ></app-team-score>
+      <app-team-score
+        [teamId]="'B'"
+        [teamName]="teamB.name"
+        [score]="teamB.totalScore"
+      ></app-team-score>
+    </div>
+
+    <mat-tab-group animationDuration="300ms" class="dashboard-tabs" dynamicHeight>
+      <!-- Tab 1: Game Control -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">sports_esports</mat-icon>
+          Game Control
+        </ng-template>
+        <div class="tab-content">
+          <div class="game-controls-grid">
+            <!-- Next Question Action -->
+            <div class="control-card next-question-card">
+              <div class="card-header">
+                <h3><mat-icon>queue_play_next</mat-icon> Game Flow</h3>
+              </div>
+              <div class="card-content">
+                <button
+                  mat-raised-button
+                  color="primary"
+                  class="next-question-btn"
+                  [disabled]="queueLength === 0"
+                  (click)="loadNextQuestion()"
+                >
+                  <mat-icon>play_arrow</mat-icon>
+                  Load Next Question ({{ queueLength }} in queue)
+                </button>
+                <p *ngIf="queueLength === 0" class="empty-queue-msg">
+                  <mat-icon>info</mat-icon>
+                  Queue is empty. Go to "Questions" tab to add questions.
+                </p>
+              </div>
+            </div>
+
+            <!-- Buzzer Control -->
+            <app-buzzer-control-panel></app-buzzer-control-panel>
+
+            <!-- Answer Control -->
+            <app-answer-control-panel></app-answer-control-panel>
+
+            <!-- Score Control -->
+            <app-score-control-panel></app-score-control-panel>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Questions -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">library_books</mat-icon>
+          Questions
+        </ng-template>
+        <div class="tab-content">
+          <div class="questions-grid">
+            <app-question-queue></app-question-queue>
+            <app-question-library></app-question-library>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Setup -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">settings</mat-icon>
+          Setup
+        </ng-template>
+        <div class="tab-content">
+          <app-team-setup></app-team-setup>
+
+          <!-- Session Info -->
+          <div class="session-info" *ngIf="sessionId">
+            <strong>Session ID:</strong> {{ sessionId }}
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

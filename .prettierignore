@@ -1,0 +1,30 @@
+# Build outputs
+/dist
+/tmp
+/out-tsc
+/bazel-out
+/.angular
+
+# Dependencies
+/node_modules
+
+# Coverage reports
+/coverage
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Lock files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Test outputs
+__screenshots__/

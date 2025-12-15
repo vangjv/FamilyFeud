@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, signal, computed } from '@angular/core';
 import { Question } from '../models/question';
 import { QuestionValidationResult } from '../models/question-validation-result';
 import { ValidationService } from './validation.service';
@@ -11,15 +10,13 @@ import { ValidationService } from './validation.service';
   providedIn: 'root',
 })
 export class QuestionService {
-  // All imported questions
-  private allQuestionsSubject = new BehaviorSubject<Question[]>([]);
-  public allQuestions$: Observable<Question[]> =
-    this.allQuestionsSubject.asObservable();
+  // All imported questions (using signals for zoneless change detection)
+  private readonly allQuestionsSignal = signal<Question[]>([]);
+  public readonly allQuestions = this.allQuestionsSignal.asReadonly();
 
   // Filtered questions (for search functionality)
-  private filteredQuestionsSubject = new BehaviorSubject<Question[]>([]);
-  public filteredQuestions$: Observable<Question[]> =
-    this.filteredQuestionsSubject.asObservable();
+  private readonly filteredQuestionsSignal = signal<Question[]>([]);
+  public readonly filteredQuestions = this.filteredQuestionsSignal.asReadonly();
 
   // Question map for quick lookup by ID
   private questionMap = new Map<string, Question>();
@@ -48,7 +45,7 @@ export class QuestionService {
 
     // Add valid questions to the library
     if (result.valid.length > 0) {
-      const currentQuestions = this.allQuestionsSubject.value;
+      const currentQuestions = this.allQuestionsSignal();
       const updatedQuestions = [...currentQuestions, ...result.valid];
 
       // Update question map
@@ -56,8 +53,8 @@ export class QuestionService {
         this.questionMap.set(question.id, question);
       }
 
-      this.allQuestionsSubject.next(updatedQuestions);
-      this.filteredQuestionsSubject.next(updatedQuestions);
+      this.allQuestionsSignal.set(updatedQuestions);
+      this.filteredQuestionsSignal.set(updatedQuestions);
 
       console.log(
         `[QuestionService] Imported ${result.valid.length} questions`
@@ -108,15 +105,15 @@ export class QuestionService {
    * @returns The total question count
    */
   getTotalQuestionCount(): number {
-    return this.allQuestionsSubject.value.length;
+    return this.allQuestionsSignal().length;
   }
 
   /**
    * Clears all imported questions (useful for testing or resetting)
    */
   clearAllQuestions(): void {
-    this.allQuestionsSubject.next([]);
-    this.filteredQuestionsSubject.next([]);
+    this.allQuestionsSignal.set([]);
+    this.filteredQuestionsSignal.set([]);
     this.questionMap.clear();
     console.log('[QuestionService] All questions cleared');
   }
@@ -127,8 +124,8 @@ export class QuestionService {
    * @returns Array of matching questions
    */
   searchQuestions(query: string): Question[] {
-    const allQuestions = this.allQuestionsSubject.value;
-    
+    const allQuestions = this.allQuestionsSignal();
+
     if (!query || query.trim().length === 0) {
       return allQuestions;
     }
@@ -140,12 +137,12 @@ export class QuestionService {
   }
 
   /**
-   * Sets a search filter and updates the filteredQuestions$ observable
+   * Sets a search filter and updates the filteredQuestions signal
    * @param query Search query string (empty string shows all questions)
    */
   setSearchFilter(query: string): void {
     const filteredQuestions = this.searchQuestions(query);
-    this.filteredQuestionsSubject.next(filteredQuestions);
+    this.filteredQuestionsSignal.set(filteredQuestions);
     console.log(`[QuestionService] Search filter applied: "${query}" (${filteredQuestions.length} results)`);
   }
 
@@ -153,8 +150,7 @@ export class QuestionService {
    * Clears the search filter and shows all questions
    */
   clearSearchFilter(): void {
-    const allQuestions = this.allQuestionsSubject.value;
-    this.filteredQuestionsSubject.next(allQuestions);
+    this.filteredQuestionsSignal.set(this.allQuestionsSignal());
     console.log('[QuestionService] Search filter cleared');
   }
 }

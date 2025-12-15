@@ -1,7 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
 import { QuestionService } from '../../../services/question.service';
 import { GameStateService } from '../../../services/game-state.service';
 import { Question } from '../../../models/question';
@@ -13,8 +12,8 @@ import { Answer } from '../../../models/answer';
  */
 @Component({
   selector: 'app-question-library',
-  standalone: true,
   imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="question-library">
       <h2>Question Library</h2>
@@ -34,32 +33,32 @@ import { Answer } from '../../../models/answer';
       </div>
 
       <!-- Import Status -->
-      <div class="import-status" *ngIf="importResult">
-        <div class="status-summary" [class.has-errors]="importResult.invalid.length > 0">
+      <div class="import-status" *ngIf="importResult()">
+        <div class="status-summary" [class.has-errors]="importResult()!.invalid.length > 0">
           <p>
-            ✓ Imported: {{ importResult.valid.length }} questions
-            <span *ngIf="importResult.invalid.length > 0">
-              | ⚠️ Skipped: {{ importResult.invalid.length }} invalid questions
+            ✓ Imported: {{ importResult()!.valid.length }} questions
+            <span *ngIf="importResult()!.invalid.length > 0">
+              | ⚠️ Skipped: {{ importResult()!.invalid.length }} invalid questions
             </span>
           </p>
-          <p *ngIf="importResult.entitiesDecoded > 0">
-            Decoded {{ importResult.entitiesDecoded }} HTML entities
+          <p *ngIf="importResult()!.entitiesDecoded > 0">
+            Decoded {{ importResult()!.entitiesDecoded }} HTML entities
           </p>
         </div>
 
         <!-- Validation Warnings -->
-        <div class="validation-warnings" *ngIf="importResult.invalid.length > 0">
+        <div class="validation-warnings" *ngIf="importResult()!.invalid.length > 0">
           <h4>Import Warnings:</h4>
           <div class="warning-list">
             <div
               class="warning-item"
-              *ngFor="let error of importResult.invalid.slice(0, 10)"
+              *ngFor="let error of importResult()!.invalid.slice(0, 10)"
             >
               <strong>{{ error.questionText || '(Malformed question)' }}</strong>
               <p>{{ error.reason }}</p>
             </div>
-            <p *ngIf="importResult.invalid.length > 10" class="more-warnings">
-              ... and {{ importResult.invalid.length - 10 }} more warnings
+            <p *ngIf="importResult()!.invalid.length > 10" class="more-warnings">
+              ... and {{ importResult()!.invalid.length - 10 }} more warnings
             </p>
           </div>
         </div>
@@ -68,23 +67,23 @@ import { Answer } from '../../../models/answer';
       <!-- Question Count -->
       <div class="question-count">
         <p>
-          <strong>Total Questions:</strong> {{ totalQuestions }}
-          <span *ngIf="searchQuery"> | Showing: {{ questions.length }}</span>
+          <strong>Total Questions:</strong> {{ totalQuestions() }}
+          <span *ngIf="searchQuery()"> | Showing: {{ questions().length }}</span>
         </p>
       </div>
 
       <!-- Search Section -->
-      <div class="search-section" *ngIf="totalQuestions > 0">
+      <div class="search-section" *ngIf="totalQuestions() > 0">
         <input
           type="text"
           class="search-input"
           placeholder="Search questions..."
-          [(ngModel)]="searchQuery"
+          [ngModel]="searchQuery()"
           (ngModelChange)="onSearchChange($event)"
         />
-        <button 
-          class="clear-search-button" 
-          *ngIf="searchQuery"
+        <button
+          class="clear-search-button"
+          *ngIf="searchQuery()"
           (click)="clearSearch()"
         >
           ✕ Clear
@@ -92,10 +91,10 @@ import { Answer } from '../../../models/answer';
       </div>
 
       <!-- Question List -->
-      <div class="question-list" *ngIf="questions.length > 0">
+      <div class="question-list" *ngIf="questions().length > 0">
         <h3>Available Questions</h3>
         <div class="question-items">
-          <div class="question-item" *ngFor="let question of questions">
+          <div class="question-item" *ngFor="let question of questions()">
             <div class="question-content">
               <div class="question-text">{{ question.questionText }}</div>
               <div class="question-meta">
@@ -117,16 +116,16 @@ import { Answer } from '../../../models/answer';
         </div>
       </div>
 
-      <div class="no-questions" *ngIf="questions.length === 0 && totalQuestions === 0">
+      <div class="no-questions" *ngIf="questions().length === 0 && totalQuestions() === 0">
         <p>No questions loaded. Import a JSON file to get started.</p>
       </div>
 
-      <div class="no-results" *ngIf="questions.length === 0 && totalQuestions > 0">
+      <div class="no-results" *ngIf="questions().length === 0 && totalQuestions() > 0">
         <p>No questions match your search. Try a different query.</p>
       </div>
 
       <!-- Preview Modal -->
-      <div class="preview-modal" *ngIf="previewedQuestion" (click)="closePreview()">
+      <div class="preview-modal" *ngIf="previewedQuestion()" (click)="closePreview()">
         <div class="preview-content" (click)="$event.stopPropagation()">
           <div class="preview-header">
             <h3>Question Preview</h3>
@@ -135,12 +134,12 @@ import { Answer } from '../../../models/answer';
           <div class="preview-body">
             <div class="preview-question">
               <strong>Question:</strong>
-              <p>{{ previewedQuestion.questionText }}</p>
+              <p>{{ previewedQuestion()!.questionText }}</p>
             </div>
             <div class="preview-answers">
-              <strong>Answers ({{ previewedQuestion.answers.length }}):</strong>
+              <strong>Answers ({{ previewedQuestion()!.answers.length }}):</strong>
               <div class="answer-list">
-                <div class="answer-item" *ngFor="let answer of previewedQuestion.answers; let i = index">
+                <div class="answer-item" *ngFor="let answer of previewedQuestion()!.answers; let i = index">
                   <span class="answer-rank">{{ i + 1 }}.</span>
                   <span class="answer-text">{{ answer.text }}</span>
                   <span class="answer-points">{{ answer.points }} pts</span>
@@ -149,10 +148,10 @@ import { Answer } from '../../../models/answer';
             </div>
           </div>
           <div class="preview-footer">
-            <button class="preview-action-button queue-button" (click)="addToQueue(previewedQuestion.id); closePreview()">
+            <button class="preview-action-button queue-button" (click)="addToQueue(previewedQuestion()!.id); closePreview()">
               ➕ Add to Queue
             </button>
-            <button class="preview-action-button load-button" (click)="loadQuestion(previewedQuestion.id); closePreview()">
+            <button class="preview-action-button load-button" (click)="loadQuestion(previewedQuestion()!.id); closePreview()">
               ▶️ Load Question
             </button>
           </div>
@@ -582,19 +581,17 @@ import { Answer } from '../../../models/answer';
     `,
   ],
 })
-export class QuestionLibraryComponent implements OnInit, OnDestroy {
-  questions: Question[] = [];
-  totalQuestions = 0;
-  importResult: QuestionValidationResult | null = null;
-  searchQuery = '';
-  previewedQuestion: Question | null = null;
+export class QuestionLibraryComponent {
+  // Service dependencies
+  private questionService = inject(QuestionService);
+  private gameStateService = inject(GameStateService);
 
-  private destroy$ = new Subject<void>();
-
-  constructor(
-    private questionService: QuestionService,
-    private gameStateService: GameStateService
-  ) {}
+  // Use signals for reactive state - works seamlessly with zoneless change detection
+  protected readonly questions = this.questionService.filteredQuestions;
+  protected readonly totalQuestions = computed(() => this.questionService.allQuestions().length);
+  protected readonly importResult = signal<QuestionValidationResult | null>(null);
+  protected readonly searchQuery = signal('');
+  protected readonly previewedQuestion = signal<Question | null>(null);
 
   /**
    * Loads a question into the game
@@ -609,31 +606,11 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit(): void {
-    // Subscribe to all questions for total count
-    this.questionService.allQuestions$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((questions) => {
-        this.totalQuestions = questions.length;
-      });
-
-    // Subscribe to filtered questions for display
-    this.questionService.filteredQuestions$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((questions) => {
-        this.questions = questions;
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   /**
    * Handles search query changes
    */
   onSearchChange(query: string): void {
+    this.searchQuery.set(query);
     this.questionService.setSearchFilter(query);
   }
 
@@ -641,7 +618,7 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
    * Clears the search filter
    */
   clearSearch(): void {
-    this.searchQuery = '';
+    this.searchQuery.set('');
     this.questionService.clearSearchFilter();
   }
 
@@ -662,14 +639,14 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
    * Opens the preview modal for a question
    */
   previewQuestion(question: Question): void {
-    this.previewedQuestion = question;
+    this.previewedQuestion.set(question);
   }
 
   /**
    * Closes the preview modal
    */
   closePreview(): void {
-    this.previewedQuestion = null;
+    this.previewedQuestion.set(null);
   }
 
   /**
@@ -685,11 +662,12 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
     console.log('[QuestionLibrary] Importing file:', file.name);
 
     try {
-      this.importResult = await this.questionService.importFromFile(file);
-      console.log('[QuestionLibrary] Import result:', this.importResult);
+      const result = await this.questionService.importFromFile(file);
+      this.importResult.set(result);
+      console.log('[QuestionLibrary] Import result:', result);
     } catch (error) {
       console.error('[QuestionLibrary] Failed to import', error);
-      this.importResult = {
+      this.importResult.set({
         valid: [],
         invalid: [
           {
@@ -700,7 +678,7 @@ export class QuestionLibraryComponent implements OnInit, OnDestroy {
         ],
         entitiesDecoded: 0,
         totalProcessed: 0,
-      };
+      });
     }
 
     // Reset the input so the same file can be imported again

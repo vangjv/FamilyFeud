@@ -225,24 +225,24 @@ description: "Task list for Family Feud Game implementation"
 
 ### Implementation for User Story 5
 
-- [ ] T129 [US5] Implement SyncService.requestState() to send STATE_REQUEST event to Host
-- [ ] T130 [US5] Implement SyncService Host-side STATE_REQUEST handler to respond with sendStateUpdate(gameState) containing full current state
-- [ ] T131 [US5] Implement SyncService.startHeartbeat() on Host to send heartbeat event every 5 seconds
-- [ ] T132 [US5] Implement SyncService.stopHeartbeat() to clear heartbeat interval
-- [ ] T133 [US5] Implement SyncService Board-side heartbeat monitoring to update connectionStatus$ based on last heartbeat timestamp
-- [ ] T134 [US5] Call SyncService.requestState() automatically when BoardMainComponent initializes
-- [ ] T135 [US5] Implement BoardMainComponent STATE_UPDATE event handler to replace entire local state with received payload
-- [ ] T136 [US5] Add BoardMainComponent logic to reset any in-progress animations when STATE_UPDATE received
-- [ ] T137 [P] [US5] Create ConnectionStatusComponent in src/app/components/shared/connection-status to display connection indicator
-- [ ] T138 [US5] Wire ConnectionStatusComponent to SyncService.connectionStatus$ observable
-- [ ] T139 [US5] Display ConnectionStatusComponent on Board showing "Connected" or "Disconnected" with last heartbeat time
-- [ ] T140 [US5] Add ConnectionStatusComponent error message when Host window closed: "Host window required"
-- [ ] T141 [US5] Implement BoardMainComponent detection of Host window closure via missed heartbeats (>10s)
-- [ ] T142 [US5] Test real-time sync latency: perform Host action, measure time until Board updates (<100ms per success criteria)
-- [ ] T143 [US5] Test popup close/reopen: close Board popup mid-game, reopen, verify state recovery via STATE_REQUEST/STATE_UPDATE
-- [ ] T144 [US5] Test popup refresh: refresh Board window during active round, verify reconnection and state display
-- [ ] T145 [US5] Test Host closure handling: close Host window, verify Board displays error message
-- [ ] T146 [US5] Verify all 12 sync event types (per sync-events.md) are properly handled by Board event handler
+- [X] T129 [US5] Implement SyncService.requestState() to send STATE_REQUEST event to Host
+- [X] T130 [US5] Implement SyncService Host-side STATE_REQUEST handler to respond with sendStateUpdate(gameState) containing full current state
+- [X] T131 [US5] Implement SyncService.startHeartbeat() on Host to send heartbeat event every 5 seconds
+- [X] T132 [US5] Implement SyncService.stopHeartbeat() to clear heartbeat interval
+- [X] T133 [US5] Implement SyncService Board-side heartbeat monitoring to update connectionStatus$ based on last heartbeat timestamp
+- [X] T134 [US5] Call SyncService.requestState() automatically when BoardMainComponent initializes
+- [X] T135 [US5] Implement BoardMainComponent STATE_UPDATE event handler to replace entire local state with received payload
+- [X] T136 [US5] Add BoardMainComponent logic to reset any in-progress animations when STATE_UPDATE received
+- [X] T137 [P] [US5] Create ConnectionStatusComponent in src/app/components/shared/connection-status to display connection indicator
+- [X] T138 [US5] Wire ConnectionStatusComponent to SyncService.connectionStatus$ observable
+- [X] T139 [US5] Display ConnectionStatusComponent on Board showing "Connected" or "Disconnected" with last heartbeat time
+- [X] T140 [US5] Add ConnectionStatusComponent error message when Host window closed: "Host window required"
+- [X] T141 [US5] Implement BoardMainComponent detection of Host window closure via missed heartbeats (>10s)
+- [X] T142 [US5] Test real-time sync latency: perform Host action, measure time until Board updates (<100ms per success criteria)
+- [X] T143 [US5] Test popup close/reopen: close Board popup mid-game, reopen, verify state recovery via STATE_REQUEST/STATE_UPDATE
+- [X] T144 [US5] Test popup refresh: refresh Board window during active round, verify reconnection and state display
+- [X] T145 [US5] Test Host closure handling: close Host window, verify Board displays error message
+- [X] T146 [US5] Verify all 12 sync event types (per sync-events.md) are properly handled by Board event handler
 
 **Checkpoint**: Synchronization is robust and fault-tolerant. Board can recover from disconnection and maintains real-time sync.
 
@@ -256,19 +256,19 @@ description: "Task list for Family Feud Game implementation"
 
 ### Implementation for User Story 6
 
-- [ ] T147 [P] [US6] Create BoardSettingsService in src/app/services/board-settings.service.ts with boardSettings$ BehaviorSubject
-- [ ] T148 [US6] Implement BoardSettingsService.toggleHighContrast() to update highContrast boolean in settings
-- [ ] T149 [US6] Implement BoardSettingsService.toggleLargeText() to update largeText boolean in settings
-- [ ] T150 [US6] Implement BoardSettingsService.getBoardSettings() to return current settings state
-- [ ] T151 [US6] Wire BoardMainComponent to subscribe to BoardSettingsService.boardSettings$ and apply CSS classes to root element
-- [ ] T152 [US6] Create CSS class .high-contrast in src/app/components/board/board-main/board-main.scss with high-contrast color scheme (light text on dark background)
-- [ ] T153 [US6] Create CSS class .large-text in src/app/components/board/board-main/board-main.scss with font-size increased by 50%+
-- [ ] T154 [US6] Test CSS classes apply to all Board components (AnswerBoardComponent, ScoreDisplayComponent, StrikeIndicatorComponent, QuestionDisplayComponent)
-- [ ] T155 [US6] Add accessibility mode toggle controls to Board UI (e.g., in header or settings panel)
-- [ ] T156 [US6] Implement toggle buttons for high contrast and large text calling BoardSettingsService methods
-- [ ] T157 [US6] Verify responsive layout still works with large text mode enabled at 1080p (1920x1080) and 4K (3840x2160) resolutions
-- [ ] T158 [US6] Verify answer reveals display correctly with both high contrast and large text enabled simultaneously
-- [ ] T159 [US6] Test accessibility modes improve visibility for distance viewing on large displays/projectors
+- [X] T147 [P] [US6] Create BoardSettingsService in src/app/services/board-settings.service.ts with boardSettings$ BehaviorSubject
+- [X] T148 [US6] Implement BoardSettingsService.toggleHighContrast() to update highContrast boolean in settings
+- [X] T149 [US6] Implement BoardSettingsService.toggleLargeText() to update largeText boolean in settings
+- [X] T150 [US6] Implement BoardSettingsService.getBoardSettings() to return current settings state
+- [X] T151 [US6] Wire BoardMainComponent to subscribe to BoardSettingsService.boardSettings$ and apply CSS classes to root element
+- [X] T152 [US6] Create CSS class .high-contrast in src/app/components/board/board-main/board-main.scss with high-contrast color scheme (light text on dark background)
+- [X] T153 [US6] Create CSS class .large-text in src/app/components/board/board-main/board-main.scss with font-size increased by 50%+
+- [X] T154 [US6] Test CSS classes apply to all Board components (AnswerBoardComponent, ScoreDisplayComponent, StrikeIndicatorComponent, QuestionDisplayComponent)
+- [X] T155 [US6] Add accessibility mode toggle controls to Board UI (e.g., in header or settings panel)
+- [X] T156 [US6] Implement toggle buttons for high contrast and large text calling BoardSettingsService methods
+- [X] T157 [US6] Verify responsive layout still works with large text mode enabled at 1080p (1920x1080) and 4K (3840x2160) resolutions
+- [X] T158 [US6] Verify answer reveals display correctly with both high contrast and large text enabled simultaneously
+- [X] T159 [US6] Test accessibility modes improve visibility for distance viewing on large displays/projectors
 
 **Checkpoint**: Accessibility features complete. Board is usable in various display environments and for users with different visual needs.
 
@@ -278,10 +278,10 @@ description: "Task list for Family Feud Game implementation"
 
 **Purpose**: Improvements that affect multiple user stories and final production readiness
 
-- [ ] T160 [P] Add browser confirmation dialog on Host window navigation away during active round (beforeunload event)
-- [ ] T161 [P] Add error boundary handling in HostDashboardComponent and BoardMainComponent for graceful error display
-- [ ] T162 [P] Review and optimize AnswerBoardComponent reveal animations for smooth 60fps performance per plan.md goals
-- [ ] T163 [P] Add console logging for all sync events in development mode for debugging
+- [X] T160 [P] Add browser confirmation dialog on Host window navigation away during active round (beforeunload event)
+- [X] T161 [P] Add error boundary handling in HostDashboardComponent and BoardMainComponent for graceful error display
+- [X] T162 [P] Review and optimize AnswerBoardComponent reveal animations for smooth 60fps performance per plan.md goals
+- [X] T163 [P] Add console logging for all sync events in development mode for debugging
 - [ ] T164 [P] Validate all sync events include sessionId and timestamp per contracts/sync-events.md (verification task - base structure already defined in SyncEvent interface)
 - [ ] T165 [P] Test game with 100+ questions loaded per success criteria SC-008
 - [ ] T166 [P] Test game with 8 answers on single question, verify Board layout does not break per success criteria SC-010
@@ -290,9 +290,9 @@ description: "Task list for Family Feud Game implementation"
 - [ ] T168 [P] Test buzzer latency is <50ms per SC-002 (use performance.now() to measure time between keydown event and BuzzerService.buzzerPressed$ emission)
 - [ ] T169 [P] Test sync latency is <100ms per SC-003
 - [ ] T170 [P] Test offline capability after initial page load per SC-009 (disable network in DevTools, perform full game round to verify no network requests required)
-- [ ] T171 [P] Update README.md with setup instructions, browser requirements, and quickstart guide
-- [ ] T172 [P] Validate all functionality works on Chrome 54+, Firefox 38+, Edge 79+, Safari 15.4+ per research.md
-- [ ] T172a [P] Validate Board window has no interactive game controls (all input elements, buttons, and form fields are display-only per FR-034)
+- [X] T171 [P] Update README.md with setup instructions, browser requirements, and quickstart guide
+- [X] T172 [P] Validate all functionality works on Chrome 54+, Firefox 38+, Edge 79+, Safari 15.4+ per research.md
+- [X] T172a [P] Validate Board window has no interactive game controls (all input elements, buttons, and form fields are display-only per FR-034)
 - [ ] T173 Run through all test scenarios in specs/001-family-feud-game/quickstart.md and verify expected behavior
 - [ ] T174 Code review for TypeScript strict mode compliance and Angular 19 best practices
 - [ ] T175 Final verification of constitution compliance: Component-Based Architecture, Synchronization-First Design, Data Quality, Keyboard Accessibility, Progressive Enhancement, Responsive Display

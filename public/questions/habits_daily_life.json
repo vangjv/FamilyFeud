@@ -1,0 +1,396 @@
+{
+  "Name something you use every day": [
+    [
+      "Toothbrush",
+      41
+    ],
+    [
+      "Soap",
+      10
+    ],
+    [
+      "Car",
+      8
+    ],
+    [
+      "Telephone",
+      7
+    ],
+    [
+      "Water",
+      5
+    ],
+    [
+      "Bathroom",
+      3
+    ],
+    [
+      "Deodorant",
+      3
+    ],
+    [
+      "Hairbrush",
+      3
+    ]
+  ],
+  "What's the first thing you do after waking up from a nap?": [
+    [
+      "Go To Bathroom",
+      21
+    ],
+    [
+      "Check The Time",
+      18
+    ],
+    [
+      "Stretch",
+      15
+    ],
+    [
+      "Yawn",
+      9
+    ],
+    [
+      "Get A Drink",
+      8
+    ],
+    [
+      "Wash Face",
+      8
+    ],
+    [
+      "Eat",
+      4
+    ],
+    [
+      "Brush Hair",
+      3
+    ],
+    [
+      "Go Back To Sleep",
+      3
+    ]
+  ],
+  "What's the first thing making noise in the morning besides your alarm?": [
+    [
+      "Coffee Maker",
+      25
+    ],
+    [
+      "Birds/Pets",
+      23
+    ],
+    [
+      "Children",
+      19
+    ],
+    [
+      "Radio",
+      13
+    ],
+    [
+      "TV",
+      6
+    ],
+    [
+      "Shower",
+      4
+    ],
+    [
+      "Toilet",
+      3
+    ],
+    [
+      "Spouse",
+      3
+    ],
+    [
+      "Traffic",
+      2
+    ]
+  ],
+  "Name something you just can't start the day without": [
+    [
+      "Coffee",
+      66
+    ],
+    [
+      "Breakfast",
+      9
+    ],
+    [
+      "Shower",
+      5
+    ],
+    [
+      "Soda",
+      5
+    ],
+    [
+      "Brushing Teeth",
+      3
+    ],
+    [
+      "Juice",
+      3
+    ],
+    [
+      "Tea",
+      3
+    ]
+  ],
+  "Name something you do when you wake up": [
+    [
+      "Stretch",
+      22
+    ],
+    [
+      "Shower",
+      15
+    ],
+    [
+      "Brush Teeth",
+      12
+    ],
+    [
+      "Yawn",
+      12
+    ],
+    [
+      "Go To Bathroom",
+      10
+    ],
+    [
+      "Turn Off Alarm",
+      6
+    ],
+    [
+      "Coffee",
+      5
+    ],
+    [
+      "Wash Face",
+      4
+    ],
+    [
+      "Get Up",
+      3
+    ],
+    [
+      "Check Time",
+      2
+    ],
+    [
+      "Get Dressed",
+      2
+    ]
+  ],
+  "Name something you do every day of your life": [
+    [
+      "Eat",
+      25
+    ],
+    [
+      "Brush Teeth",
+      13
+    ],
+    [
+      "Wake Up",
+      12
+    ],
+    [
+      "Take Shower",
+      9
+    ],
+    [
+      "Breathe",
+      8
+    ],
+    [
+      "Use Bathroom",
+      8
+    ],
+    [
+      "Dress",
+      7
+    ],
+    [
+      "Sleep",
+      7
+    ]
+  ],
+  "Name something most people do at the same time every day of their lives": [
+    [
+      "Eat",
+      43
+    ],
+    [
+      "Go To Bed",
+      20
+    ],
+    [
+      "Work",
+      20
+    ],
+    [
+      "Wake Up",
+      9
+    ],
+    [
+      "Watch TV",
+      5
+    ]
+  ],
+  "Name something that everybody usually does every day": [
+    [
+      "Eat",
+      35
+    ],
+    [
+      "Brush Teeth",
+      33
+    ],
+    [
+      "Bathe",
+      19
+    ],
+    [
+      "Get Up",
+      5
+    ],
+    [
+      "Work",
+      3
+    ]
+  ],
+  "Name someone who compliments you almost every day": [
+    [
+      "Spouse",
+      58
+    ],
+    [
+      "Children",
+      12
+    ],
+    [
+      "Parent",
+      11
+    ],
+    [
+      "Friend",
+      9
+    ],
+    [
+      "Boss",
+      4
+    ]
+  ],
+  "Name something that comes out at night": [
+    [
+      "Moon",
+      24
+    ],
+    [
+      "Stars",
+      22
+    ],
+    [
+      "Bats",
+      20
+    ],
+    [
+      "Owls",
+      20
+    ],
+    [
+      "Teeth",
+      3
+    ]
+  ],
+  "Name something you do every night before you go to bed": [
+    [
+      "Brush Teeth",
+      56
+    ],
+    [
+      "Turn Off Light",
+      11
+    ],
+    [
+      "Pray",
+      7
+    ],
+    [
+      "Read",
+      4
+    ]
+  ],
+  "Name something you read every day, without fail": [
+    [
+      "Newspaper",
+      69
+    ],
+    [
+      "TV Guide",
+      9
+    ],
+    [
+      "Bible",
+      8
+    ],
+    [
+      "Mail",
+      5
+    ],
+    [
+      "Clock",
+      2
+    ],
+    [
+      "Calendar",
+      2
+    ]
+  ],
+  "Name something people use mostly in the morning": [
+    [
+      "Toothbrush",
+      30
+    ],
+    [
+      "Bathroom",
+      19
+    ],
+    [
+      "Toothpaste",
+      16
+    ],
+    [
+      "Coffee",
+      9
+    ],
+    [
+      "Deodorant",
+      5
+    ],
+    [
+      "Water",
+      5
+    ],
+    [
+      "Shower",
+      4
+    ],
+    [
+      "Mirror",
+      2
+    ],
+    [
+      "Mouthwash",
+      2
+    ],
+    [
+      "Toaster",
+      2
+    ]
+  ]
+}

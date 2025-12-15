@@ -1,0 +1,400 @@
+{
+  "Name something that makes people feel better about themselves": [
+    [
+      "Losing Weight",
+      24
+    ],
+    [
+      "Compliments",
+      19
+    ],
+    [
+      "New Clothes",
+      11
+    ],
+    [
+      "New Hairdo",
+      8
+    ],
+    [
+      "Exercise",
+      7
+    ],
+    [
+      "Success",
+      6
+    ],
+    [
+      "Good Deed",
+      5
+    ],
+    [
+      "Appearance",
+      4
+    ]
+  ],
+  "Name one thing you've always dreamed of owning": [
+    [
+      "House",
+      31
+    ],
+    [
+      "Car",
+      28
+    ],
+    [
+      "Boat",
+      18
+    ],
+    [
+      "Swimming Pool",
+      5
+    ],
+    [
+      "My Own Business",
+      3
+    ],
+    [
+      "Fur Coat",
+      2
+    ]
+  ],
+  "Name something that some people are embarrassed to admit that they wear": [
+    [
+      "Girdle",
+      25
+    ],
+    [
+      "Toupee",
+      22
+    ],
+    [
+      "Dentures",
+      18
+    ],
+    [
+      "Hearing Aid",
+      9
+    ],
+    [
+      "Padded Bra",
+      6
+    ]
+  ],
+  "Name something that's very relaxing to just sit and watch": [
+    [
+      "Aquarium",
+      24
+    ],
+    [
+      "TV",
+      20
+    ],
+    [
+      "Ocean",
+      20
+    ],
+    [
+      "Sunset",
+      6
+    ],
+    [
+      "Fireplace",
+      5
+    ],
+    [
+      "Movie",
+      4
+    ],
+    [
+      "Rain",
+      4
+    ],
+    [
+      "Birds",
+      3
+    ],
+    [
+      "Stars",
+      2
+    ]
+  ],
+  "Name an occasion that makes people nervous": [
+    [
+      "Wedding",
+      53
+    ],
+    [
+      "Job Interview",
+      9
+    ],
+    [
+      "Birth Of A Baby",
+      5
+    ],
+    [
+      "Giving A Speech",
+      5
+    ],
+    [
+      "Dentist Visit",
+      4
+    ],
+    [
+      "Trial",
+      2
+    ],
+    [
+      "Funeral",
+      2
+    ]
+  ],
+  "Name something dogs are afraid of": [
+    [
+      "Cat",
+      16
+    ],
+    [
+      "Storm",
+      16
+    ],
+    [
+      "Noise",
+      10
+    ],
+    [
+      "Newspaper",
+      10
+    ],
+    [
+      "Cars",
+      7
+    ],
+    [
+      "Other Dogs",
+      5
+    ],
+    [
+      "Water",
+      5
+    ],
+    [
+      "Strangers",
+      5
+    ],
+    [
+      "Vacuum",
+      4
+    ]
+  ],
+  "Name a relaxing form of recreation": [
+    [
+      "Swimming",
+      16
+    ],
+    [
+      "Fishing",
+      13
+    ],
+    [
+      "Reading",
+      13
+    ],
+    [
+      "Boating",
+      11
+    ],
+    [
+      "Golfing",
+      11
+    ],
+    [
+      "Sunbathing",
+      6
+    ],
+    [
+      "Watching TV",
+      5
+    ],
+    [
+      "Bowling",
+      3
+    ],
+    [
+      "Music",
+      3
+    ],
+    [
+      "Movies",
+      3
+    ]
+  ],
+  "Name an occasion when a man might be especially nervous": [
+    [
+      "Wedding Day",
+      69
+    ],
+    [
+      "Marriage Proposal",
+      10
+    ],
+    [
+      "Birth Of A Child",
+      6
+    ],
+    [
+      "Date",
+      5
+    ],
+    [
+      "Job Interview",
+      5
+    ]
+  ],
+  "Name something a woman does to feel better after a bad haircut": [
+    [
+      "Go Shopping",
+      63
+    ],
+    [
+      "Re Style Hair",
+      11
+    ],
+    [
+      "Wear A Hat",
+      8
+    ],
+    [
+      "Cry",
+      4
+    ],
+    [
+      "Eat Sweets",
+      4
+    ],
+    [
+      "Wear A Wig",
+      4
+    ]
+  ],
+  "Name a way you can tell someone is nervous": [
+    [
+      "Biting Nails",
+      25
+    ],
+    [
+      "Shaking",
+      22
+    ],
+    [
+      "Fidgeting",
+      13
+    ],
+    [
+      "Sweating",
+      10
+    ],
+    [
+      "Tapping Fingers",
+      5
+    ],
+    [
+      "Stuttering",
+      4
+    ]
+  ],
+  "Name a kind of test people are nervous about taking": [
+    [
+      "Driving Test",
+      73
+    ],
+    [
+      "School",
+      10
+    ],
+    [
+      "Blood Test",
+      7
+    ],
+    [
+      "Lie Detector",
+      2
+    ]
+  ],
+  "Name something that people are afraid to ride on": [
+    [
+      "Airplane",
+      59
+    ],
+    [
+      "Roller Coaster",
+      28
+    ],
+    [
+      "Motorcycle",
+      6
+    ],
+    [
+      "Horse",
+      3
+    ]
+  ],
+  "Name something people chew on when they're nervous": [
+    [
+      "Fingernails",
+      71
+    ],
+    [
+      "Gum",
+      17
+    ],
+    [
+      "Pencil",
+      8
+    ],
+    [
+      "Lip",
+      2
+    ]
+  ],
+  "Tell me something you've been afraid to ask for for fear of rejection": [
+    [
+      "Raise",
+      54
+    ],
+    [
+      "Money",
+      18
+    ],
+    [
+      "Date",
+      6
+    ],
+    [
+      "New Car",
+      6
+    ]
+  ],
+  "Name something a person who is afraid of heights won't do": [
+    [
+      "Climb Ladder",
+      27
+    ],
+    [
+      "Fly",
+      26
+    ],
+    [
+      "Climb A Mountain",
+      7
+    ],
+    [
+      "Ride An Elevator",
+      7
+    ],
+    [
+      "Skydive",
+      5
+    ]
+  ]
+}

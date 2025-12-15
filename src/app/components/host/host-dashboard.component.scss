@@ -1,0 +1,215 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: #f5f7fa;
+  font-family: 'Roboto', sans-serif;
+}
+
+.host-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+// Header
+.dashboard-header {
+  background: linear-gradient(135deg, #3f51b5 0%, #283593 100%);
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  z-index: 10;
+  flex-shrink: 0;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .open-board-button {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+  }
+}
+
+// Main Content Area
+.dashboard-content {
+  flex: 1;
+  padding: 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// Scoreboard Section
+.scores-section {
+  display: flex;
+  gap: 24px;
+  flex-shrink: 0;
+
+  app-team-score {
+    flex: 1;
+  }
+}
+
+// Tabs
+::ng-deep .mat-mdc-tab-group.dashboard-tabs {
+  background-color: transparent;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .mat-mdc-tab-header {
+    background-color: white;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    z-index: 1;
+  }
+
+  .mat-mdc-tab-body-wrapper {
+    flex: 1;
+    background-color: white;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+}
+
+.tab-content {
+  padding: 24px;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.tab-icon {
+  margin-right: 8px;
+}
+
+// Game Controls Grid
+.game-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+// Cards (Generic)
+.control-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #eee;
+  display: block;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+
+  .card-header {
+    background: #f8f9fa;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #444;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .card-content {
+    padding: 20px;
+  }
+}
+
+// Specific Card Styles
+.next-question-card {
+  grid-column: 1 / -1; // Span full width
+  background: linear-gradient(to right, #fff, #f8faff);
+  border-left: 4px solid #3f51b5;
+
+  .card-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .next-question-btn {
+    padding: 8px 24px;
+    font-size: 1.1rem;
+    height: 48px;
+  }
+
+  .empty-queue-msg {
+    margin: 0;
+    color: #757575;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+// Questions Grid
+.questions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  height: 100%;
+}
+
+@media (max-width: 1200px) {
+  .questions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Session Info
+.session-info {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: #e8eaf6;
+  border-radius: 8px;
+  color: #3f51b5;
+  display: inline-block;
+  font-family: monospace;
+  border: 1px solid #c5cae9;
+}
