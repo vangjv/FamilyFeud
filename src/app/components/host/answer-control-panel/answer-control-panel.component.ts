@@ -19,7 +19,7 @@ interface AnswerDisplay {
   standalone: true,
   imports: [CommonModule, MatButtonModule, MatCardModule, MatIconModule],
   template: `
-    <mat-card class="answer-control-panel">
+    <mat-card class="answer-control-panel game-card card-green">
       <mat-card-header>
         <mat-card-title>Answer Control</mat-card-title>
       </mat-card-header>
@@ -64,16 +64,24 @@ interface AnswerDisplay {
   styles: [
     `
       .answer-control-panel {
-        margin: 20px 0;
+        margin: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
       }
 
       .no-question {
         text-align: center;
         padding: 40px;
         color: #666;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .answers-section {
+        flex: 1;
         display: flex;
         flex-direction: column;
         gap: 20px;

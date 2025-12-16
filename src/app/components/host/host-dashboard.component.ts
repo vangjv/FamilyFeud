@@ -2,7 +2,9 @@ import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Subject, takeUntil } from 'rxjs';
 import { GameStateService } from '../../services/game-state.service';
 import { SyncService } from '../../services/sync.service';
@@ -27,7 +29,9 @@ import { SyncEventType } from '../../models/sync-event-type';
     CommonModule,
     MatTabsModule,
     MatButtonModule,
+    MatCardModule,
     MatIconModule,
+    MatSlideToggleModule,
     TeamSetupComponent,
     BoardSetupComponent,
     QuestionLibraryComponent,
@@ -45,6 +49,9 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
   teamB: Team = { id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' };
   sessionId: string | null = null;
   queueLength: number = 0;
+  questionVisible: boolean = true;
+  hasQuestionLoaded: boolean = false;
+  currentQuestionText: string | null = null;
 
   private destroy$ = new Subject<void>();
   private boardWindow: Window | null = null;
@@ -95,6 +102,9 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
         if (state) {
           this.syncService.sendStateUpdate(state);
           this.queueLength = state.questionQueue.length;
+          this.questionVisible = state.questionVisible;
+          this.hasQuestionLoaded = state.currentRound !== null;
+          this.currentQuestionText = state.currentRound?.question.questionText || null;
         }
       });
 
@@ -170,5 +180,9 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
 
   loadNextQuestion(): void {
     this.gameStateService.loadNextFromQueue();
+  }
+
+  toggleQuestionVisibility(): void {
+    this.gameStateService.toggleQuestionVisibility();
   }
 }

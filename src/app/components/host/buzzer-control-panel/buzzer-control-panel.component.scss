@@ -1,5 +1,8 @@
 .buzzer-control-panel {
-  margin: 16px 0;
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 
   .phase-indicator {
     margin-bottom: 16px;

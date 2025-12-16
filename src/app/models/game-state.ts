@@ -29,6 +29,9 @@ export interface GameState {
   /** Board display settings */
   boardSettings: BoardSettings;
 
+  /** Whether the question text is visible on the board (true = visible, false = hidden) */
+  questionVisible: boolean;
+
   /** Unix timestamp of last state update (for sync verification) */
   lastUpdated: number;
 }

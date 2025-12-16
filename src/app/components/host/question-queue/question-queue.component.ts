@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatCardModule } from '@angular/material/card';
 import { Subject, takeUntil, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { GameStateService } from '../../../services/game-state.service';
@@ -19,13 +20,16 @@ interface QueuedQuestion {
 @Component({
   selector: 'app-question-queue',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatCardModule],
   template: `
-    <div class="question-queue">
+    <mat-card class="question-queue game-card">
+      <mat-card-header>
+        <mat-card-title>Question Queue</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
       <div class="queue-header">
-        <h3>Question Queue</h3>
-        <button 
-          class="next-question-button" 
+        <button
+          class="next-question-button"
           [disabled]="queuedQuestions.length === 0"
           (click)="loadNextQuestion()"
         >
@@ -35,14 +39,14 @@ interface QueuedQuestion {
 
       <div class="queue-count">
         <p>
-          <strong>{{ queuedQuestions.length }}</strong> 
+          <strong>{{ queuedQuestions.length }}</strong>
           {{ queuedQuestions.length === 1 ? 'question' : 'questions' }} in queue
         </p>
       </div>
 
       <div class="queue-list" *ngIf="queuedQuestions.length > 0">
-        <div 
-          class="queue-item" 
+        <div
+          class="queue-item"
           *ngFor="let question of queuedQuestions; let i = index"
           [class.currently-loaded]="question.isCurrentlyLoaded"
         >
@@ -58,8 +62,8 @@ interface QueuedQuestion {
               {{ question.answerCount }} answers
             </div>
           </div>
-          <button 
-            class="remove-button" 
+          <button
+            class="remove-button"
             (click)="removeFromQueue(question.id)"
             [disabled]="question.isCurrentlyLoaded"
             [title]="question.isCurrentlyLoaded ? 'Cannot remove currently loaded question' : 'Remove from queue'"
@@ -73,7 +77,8 @@ interface QueuedQuestion {
         <p>Queue is empty</p>
         <p class="empty-queue-hint">Add questions from the library to build your game queue</p>
       </div>
-    </div>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: [`
     .question-queue {
@@ -254,7 +259,7 @@ export class QuestionQueueComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$),
         map(([queueIds, currentRound]) => {
           const currentQuestionId = currentRound?.question?.id || null;
-          
+
           return queueIds.map(id => {
             const question = this.questionService.getQuestionById(id);
             return {

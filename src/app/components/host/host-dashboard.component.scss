@@ -55,7 +55,7 @@
 // Main Content Area
 .dashboard-content {
   flex: 1;
-  padding: 24px;
+  padding: 12px 24px 24px 24px;
   max-width: 1600px;
   margin: 0 auto;
   width: 100%;
@@ -63,13 +63,13 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 }
 
 // Scoreboard Section
 .scores-section {
   display: flex;
-  gap: 24px;
+  gap: 16px;
   flex-shrink: 0;
 
   app-team-score {
@@ -115,47 +115,12 @@
 // Game Controls Grid
 .game-controls-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 24px;
-  align-items: start;
-}
+  align-items: stretch;
 
-// Cards (Generic)
-.control-card {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border: 1px solid #eee;
-  display: block;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-  }
-
-  .card-header {
-    background: #f8f9fa;
-    padding: 16px 20px;
-    border-bottom: 1px solid #eee;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    h3 {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 500;
-      color: #444;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-  }
-
-  .card-content {
-    padding: 20px;
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -163,13 +128,46 @@
 .next-question-card {
   grid-column: 1 / -1; // Span full width
   background: linear-gradient(to right, #fff, #f8faff);
-  border-left: 4px solid #3f51b5;
+  // border-left handled by .card-blue
 
   .card-content {
     display: flex;
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
+  }
+
+  .current-question {
+    width: 100%;
+    background: #e8f4f8;
+    border: 2px solid #2196f3;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 4px;
+
+    .question-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1976d2;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #0d47a1;
+      line-height: 1.4;
+    }
   }
 
   .next-question-btn {
@@ -185,6 +183,56 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+}
+
+.question-visibility-card {
+  // border-left handled by .card-purple
+
+  .card-content {
+    gap: 12px;
+
+    mat-slide-toggle {
+      ::ng-deep .mdc-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.05rem;
+        font-weight: 500;
+      }
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .no-question-msg, .help-text {
+      margin: 0;
+      color: #757575;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .help-text {
+      font-style: italic;
+      color: #666;
+    }
   }
 }
 
@@ -212,4 +260,56 @@
   display: inline-block;
   font-family: monospace;
   border: 1px solid #c5cae9;
+}
+
+// Mat-Card overrides for control panels
+::ng-deep .game-controls-grid {
+  mat-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border: 1px solid #eee;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    mat-card-header {
+      background: #f8f9fa;
+      border-bottom: 1px solid #eee;
+      padding: 16px 20px;
+      margin: 0 -16px;
+      margin-bottom: 0;
+
+      mat-card-title {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #444;
+        margin: 0;
+      }
+    }
+
+    mat-card-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+    }
+  }
+
+  .buzzer-control-panel {
+    border-left: 4px solid #ff9800;
+  }
+
+  .score-control-panel {
+    border-left: 4px solid #4caf50;
+  }
+
+  .answer-control-panel {
+    border-left: 4px solid #2196f3;
+  }
 }

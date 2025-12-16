@@ -8,13 +8,18 @@
 
   <!-- Question Loaded -->
   <div class="question-container" *ngIf="hasQuestion">
-    <!-- Question Text -->
-    <div class="question-text">
+    <!-- Question Text (visible when questionVisible is true) -->
+    <div class="question-text" *ngIf="questionVisible && !showDecisionOnly">
       <h1>{{ questionText }}</h1>
     </div>
 
-    <!-- Decision Display -->
-    <div class="decision-display animate-slide-in" *ngIf="showDecision">
+    <!-- Hidden Question Placeholder (when question is hidden but no decision to show) -->
+    <div class="question-hidden" *ngIf="!questionVisible && !showDecisionOnly">
+      <h2>{{ answerCount }} answers on the board</h2>
+    </div>
+
+    <!-- Decision Display (shows when decision made AND question is hidden) -->
+    <div class="decision-display animate-slide-in" *ngIf="showDecisionOnly">
       <div class="decision-content" [class.play]="decision === 'PLAY'" [class.pass]="decision === 'PASS'">
         <h2>{{ decisionText }}</h2>
       </div>

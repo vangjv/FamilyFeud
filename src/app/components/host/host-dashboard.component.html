@@ -35,11 +35,18 @@
         <div class="tab-content">
           <div class="game-controls-grid">
             <!-- Next Question Action -->
-            <div class="control-card next-question-card">
-              <div class="card-header">
-                <h3><mat-icon>queue_play_next</mat-icon> Game Flow</h3>
-              </div>
-              <div class="card-content">
+            <mat-card class="game-card card-blue next-question-card">
+              <mat-card-header>
+                <mat-card-title><mat-icon>queue_play_next</mat-icon> Game Flow</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="current-question" *ngIf="currentQuestionText">
+                  <div class="question-label">
+                    <mat-icon>help_outline</mat-icon>
+                    Current Question:
+                  </div>
+                  <div class="question-text">{{ currentQuestionText }}</div>
+                </div>
                 <button
                   mat-raised-button
                   color="primary"
@@ -54,8 +61,36 @@
                   <mat-icon>info</mat-icon>
                   Queue is empty. Go to "Questions" tab to add questions.
                 </p>
-              </div>
-            </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Question Visibility Control -->
+            <mat-card class="game-card card-purple question-visibility-card">
+              <mat-card-header>
+                <mat-card-title><mat-icon>visibility</mat-icon> Board Display</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <mat-slide-toggle
+                  [checked]="questionVisible"
+                  [disabled]="!hasQuestionLoaded"
+                  (change)="toggleQuestionVisibility()"
+                  color="primary"
+                >
+                  <span class="toggle-label">
+                    <mat-icon>{{ questionVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
+                    {{ questionVisible ? 'Question Visible' : 'Question Hidden' }}
+                  </span>
+                </mat-slide-toggle>
+                <p *ngIf="!hasQuestionLoaded" class="no-question-msg">
+                  <mat-icon>info</mat-icon>
+                  Load a question first
+                </p>
+                <p *ngIf="hasQuestionLoaded" class="help-text">
+                  <mat-icon>info_outline</mat-icon>
+                  Hide question to show only answer count. Auto-shows when starting face-off.
+                </p>
+              </mat-card-content>
+            </mat-card>
 
             <!-- Buzzer Control -->
             <app-buzzer-control-panel></app-buzzer-control-panel>

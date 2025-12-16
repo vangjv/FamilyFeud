@@ -1,6 +1,7 @@
 import { Component, computed, signal, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
 import { QuestionService } from '../../../services/question.service';
 import { GameStateService } from '../../../services/game-state.service';
 import { Question } from '../../../models/question';
@@ -12,11 +13,14 @@ import { Answer } from '../../../models/answer';
  */
 @Component({
   selector: 'app-question-library',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCardModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="question-library">
-      <h2>Question Library</h2>
+    <mat-card class="question-library game-card">
+      <mat-card-header>
+        <mat-card-title>Question Library</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
 
       <!-- File Upload Section -->
       <div class="upload-section">
@@ -157,7 +161,8 @@ import { Answer } from '../../../models/answer';
           </div>
         </div>
       </div>
-    </div>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: [
     `

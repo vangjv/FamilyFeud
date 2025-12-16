@@ -24,7 +24,7 @@ import { Team } from '../../../models/team';
     MatFormFieldModule,
   ],
   template: `
-    <mat-card class="score-control-panel">
+    <mat-card class="score-control-panel game-card card-red">
       <mat-card-header>
         <mat-card-title>Score & Strike Control</mat-card-title>
       </mat-card-header>
@@ -128,10 +128,14 @@ import { Team } from '../../../models/team';
   styles: [
     `
       .score-control-panel {
-        margin: 20px 0;
+        margin: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
       }
 
       mat-card-content {
+        flex: 1;
         display: flex;
         flex-direction: column;
         gap: 32px;

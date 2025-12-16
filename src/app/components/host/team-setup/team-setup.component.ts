@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
 import { Subject, takeUntil } from 'rxjs';
 import { GameStateService } from '../../../services/game-state.service';
 import { Team } from '../../../models/team';
@@ -12,10 +13,13 @@ import { KeyConflictResult } from '../../../models/key-conflict-result';
 @Component({
   selector: 'app-team-setup',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatCardModule],
   template: `
-    <div class="team-setup">
-      <h2>Team Configuration</h2>
+    <mat-card class="team-setup game-card">
+      <mat-card-header>
+        <mat-card-title>Team Configuration</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
 
       <div class="teams-container">
         <!-- Team A Setup -->
@@ -81,7 +85,8 @@ import { KeyConflictResult } from '../../../models/key-conflict-result';
       <div class="conflict-warning" *ngIf="conflictResult?.hasConflict">
         <p class="warning">⚠️ {{ conflictResult?.message }}</p>
       </div>
-    </div>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: [
     `
@@ -213,7 +218,7 @@ export class TeamSetupComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    
+
     // Clear pending timeout if any
     if (this.clearWarningTimeout) {
       clearTimeout(this.clearWarningTimeout);

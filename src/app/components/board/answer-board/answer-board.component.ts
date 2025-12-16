@@ -39,7 +39,7 @@ interface AnswerSlot {
             <div class="front" [class.empty]="!slot.slotNumber">
               <div class="slot-number" *ngIf="slot.slotNumber">{{ slot.slotNumber }}</div>
             </div>
-            
+
             <!-- Back (Revealed Answer) -->
             <div class="back">
               <ng-container *ngIf="slot.answer">
@@ -206,7 +206,7 @@ export class AnswerBoardComponent implements OnChanges {
    */
   private updateAnswerSlots(): void {
     const totalSlots = 8;
-    
+
     if (!this.currentRound) {
       this.answerSlots = Array.from({ length: totalSlots }, () => ({
         answer: null,

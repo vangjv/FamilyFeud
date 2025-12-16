@@ -20,6 +20,7 @@ export class QuestionDisplayComponent implements OnChanges {
   @Input() gamePhase: GamePhase | null = null;
   @Input() teamAName: string = 'Team A';
   @Input() teamBName: string = 'Team B';
+  @Input() questionVisible: boolean = true;
 
   showFaceOffIndicator = false;
   faceOffWinner: 'A' | 'B' | null = null;
@@ -83,6 +84,13 @@ export class QuestionDisplayComponent implements OnChanges {
   }
 
   /**
+   * Gets the number of answers for the current question
+   */
+  get answerCount(): number {
+    return this.currentRound?.question?.answers?.length || 0;
+  }
+
+  /**
    * Gets decision display text
    */
   get decisionText(): string {
@@ -99,5 +107,15 @@ export class QuestionDisplayComponent implements OnChanges {
    */
   get showDecision(): boolean {
     return this.gamePhase === GamePhase.PLAYING && !!this.decision;
+  }
+
+  /**
+   * Checks if we should show ONLY the decision (hide question/answers count)
+   * Decision message shows when:
+   * 1. We're in PLAYING phase with a decision made
+   * 2. AND the question is hidden
+   */
+  get showDecisionOnly(): boolean {
+    return this.showDecision && !this.questionVisible;
   }
 }

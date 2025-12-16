@@ -34,12 +34,12 @@ import { CommonModule } from '@angular/common';
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
+        gap: 6px;
         width: 100%;
       }
 
       .indicator-area {
-        height: 80px;
+        height: 50px;
         width: 100%;
         display: flex;
         align-items: center;
@@ -53,13 +53,13 @@ import { CommonModule } from '@angular/common';
       }
 
       .buzzer-icon {
-        width: 60px;
-        height: 60px;
+        width: 40px;
+        height: 40px;
         filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
       }
 
       .buzzed-emoji {
-        font-size: 60px;
+        font-size: 40px;
         line-height: 1;
         filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
       }
@@ -83,7 +83,7 @@ import { CommonModule } from '@angular/common';
       }
 
       .team-score {
-        padding: 24px;
+        padding: 16px;
         border-radius: 16px;
         text-align: center;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -111,16 +111,16 @@ import { CommonModule } from '@angular/common';
       }
 
       .team-name {
-        font-size: 1.5rem;
+        font-size: 1.2rem;
         font-weight: 500;
-        margin-bottom: 8px;
+        margin-bottom: 4px;
         text-transform: uppercase;
         letter-spacing: 1px;
         opacity: 0.9;
       }
 
       .team-points {
-        font-size: 4rem;
+        font-size: 3rem;
         font-weight: 700;
         line-height: 1;
         text-shadow: 0 2px 4px rgba(0,0,0,0.2);

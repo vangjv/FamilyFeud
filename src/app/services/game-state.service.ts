@@ -105,6 +105,7 @@ export class GameStateService {
         largeTextMode: false,
         showConnectionStatus: true
       },
+      questionVisible: true,
       lastUpdated: Date.now(),
     };
 
@@ -320,6 +321,7 @@ export class GameStateService {
       ...currentState,
       phase: GamePhase.FACE_OFF,
       currentRound: updatedRound,
+      questionVisible: true, // Auto-show question when starting face-off
       lastUpdated: Date.now(),
     };
 
@@ -737,6 +739,27 @@ export class GameStateService {
       this.updateState(updatedState);
       throw error;
     }
+  }
+
+  /**
+   * Toggles the visibility of the question text on the board
+   * @param visible Whether the question should be visible (optional - if not provided, toggles current state)
+   */
+  toggleQuestionVisibility(visible?: boolean): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) {
+      throw new Error('Game not initialized');
+    }
+
+    const newVisibility = visible !== undefined ? visible : !currentState.questionVisible;
+
+    const updatedState: GameState = {
+      ...currentState,
+      questionVisible: newVisibility,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
   }
 
   /**

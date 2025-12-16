@@ -5,7 +5,6 @@ import { SyncService } from '../../services/sync.service';
 import { QuestionDisplayComponent } from './question-display/question-display.component';
 import { AnswerBoardComponent } from './answer-board/answer-board.component';
 import { StrikeIndicatorComponent } from './strike-indicator/strike-indicator.component';
-import { ScoreDisplayComponent } from './score-display/score-display.component';
 import { TeamScoreComponent } from '../shared/team-score/team-score.component';
 import { ConnectionStatusComponent } from '../shared/connection-status/connection-status.component';
 import { GameState } from '../../models/game-state';
@@ -25,7 +24,6 @@ import { ConnectionInfo } from '../../models/connection-status';
     QuestionDisplayComponent,
     AnswerBoardComponent,
     StrikeIndicatorComponent,
-    ScoreDisplayComponent,
     TeamScoreComponent,
     ConnectionStatusComponent,
   ],
@@ -37,6 +35,7 @@ export class BoardMainComponent implements OnInit, OnDestroy {
   teamB = signal<Team>({ id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' });
   currentRound = signal<Round | null>(null);
   gamePhase = signal<GamePhase | null>(null);
+  questionVisible = signal<boolean>(true);
   connectionInfo = signal<ConnectionInfo>({
     status: 'disconnected',
     lastHeartbeat: null,
@@ -130,11 +129,13 @@ export class BoardMainComponent implements OnInit, OnDestroy {
           this.teamB.set(newState.teamB);
           this.currentRound.set(newState.currentRound);
           this.gamePhase.set(newState.phase);
+          this.questionVisible.set(newState.questionVisible);
           console.log('[BoardMain] State successfully updated:', {
             phase: newState.phase,
             teamA: newState.teamA.name,
             teamB: newState.teamB.name,
-            hasRound: !!newState.currentRound
+            hasRound: !!newState.currentRound,
+            questionVisible: newState.questionVisible
           });
         } else {
           console.warn('[BoardMain] Received null gameState in STATE_UPDATE');

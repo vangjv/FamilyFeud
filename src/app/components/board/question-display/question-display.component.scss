@@ -52,6 +52,24 @@
       }
     }
 
+    .question-hidden {
+      text-align: center;
+      background: linear-gradient(135deg, #555555 0%, #333333 100%);
+      padding: 24px;
+      border-radius: 8px;
+      border: 3px solid #888888;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+      h2 {
+        color: #cccccc;
+        font-size: 2rem;
+        font-weight: 600;
+        margin: 0;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        letter-spacing: 2px;
+      }
+    }
+
     .face-off-indicator {
       background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
       padding: 48px;
