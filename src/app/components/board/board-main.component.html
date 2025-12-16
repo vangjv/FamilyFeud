@@ -1,18 +1,10 @@
 <div class="board-main" [class.high-contrast]="boardSettings().highContrastMode" [class.large-text]="boardSettings().largeTextMode">
-  <!-- Accessibility Controls -->
-  <div class="accessibility-controls">
-    <button (click)="toggleHighContrast()" [class.active]="boardSettings().highContrastMode" title="Toggle High Contrast Mode">
-      <span>🌓</span> High Contrast
-    </button>
-    <button (click)="toggleLargeText()" [class.active]="boardSettings().largeTextMode" title="Toggle Large Text Mode">
-      <span>🔤</span> Large Text
-    </button>
-  </div>
-
   <!-- Connection Status -->
-  <div class="connection-status-container">
-    <app-connection-status [connectionInfo]="connectionInfo()"></app-connection-status>
-  </div>
+  @if (boardSettings().showConnectionStatus) {
+    <div class="connection-status-container">
+      <app-connection-status [connectionInfo]="connectionInfo()"></app-connection-status>
+    </div>
+  }
 
   <div class="board-layout">
     <!-- Left Panel: Team A -->

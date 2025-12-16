@@ -2,7 +2,6 @@ import { Component, OnInit, OnDestroy, computed, signal, Signal } from '@angular
 import { CommonModule } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { SyncService } from '../../services/sync.service';
-import { BoardSettingsService } from '../../services/board-settings.service';
 import { QuestionDisplayComponent } from './question-display/question-display.component';
 import { AnswerBoardComponent } from './answer-board/answer-board.component';
 import { StrikeIndicatorComponent } from './strike-indicator/strike-indicator.component';
@@ -44,18 +43,20 @@ export class BoardMainComponent implements OnInit, OnDestroy {
     latency: null,
   });
 
-  // Board settings for accessibility (injected from service)
-  boardSettings!: Signal<BoardSettings>;
+  // Board settings for accessibility (derived from game state)
+  boardSettings = computed(() => {
+    return this.gameState()?.boardSettings || {
+      highContrastMode: false,
+      largeTextMode: false,
+      showConnectionStatus: true
+    };
+  });
 
   private destroy$ = new Subject<void>();
 
   constructor(
-    private syncService: SyncService,
-    private boardSettingsService: BoardSettingsService
-  ) {
-    // Initialize board settings after injection
-    this.boardSettings = this.boardSettingsService.boardSettings;
-  }
+    private syncService: SyncService
+  ) {}
 
   ngOnInit(): void {
     console.log('[BoardMain] Initializing board component');
@@ -83,20 +84,6 @@ export class BoardMainComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  /**
-   * Toggle high contrast mode
-   */
-  toggleHighContrast(): void {
-    this.boardSettingsService.toggleHighContrast();
-  }
-
-  /**
-   * Toggle large text mode
-   */
-  toggleLargeText(): void {
-    this.boardSettingsService.toggleLargeText();
   }
 
   /**
@@ -212,6 +199,12 @@ export class BoardMainComponent implements OnInit, OnDestroy {
           this.gamePhase.set(GamePhase.PLAYING);
         }
         console.log('[Board] Decision made:', event.payload);
+        break;
+      case SyncEventType.BOARD_SETTINGS_UPDATE:
+        if (this.gameState()) {
+          const settings = event.payload as BoardSettings;
+          this.gameState.update(state => state ? { ...state, boardSettings: settings } : null);
+        }
         break;
 
       case SyncEventType.ANSWER_REVEALED:

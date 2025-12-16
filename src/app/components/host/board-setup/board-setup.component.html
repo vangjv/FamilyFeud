@@ -1,0 +1,41 @@
+<mat-card class="board-setup-card">
+  <mat-card-header>
+    <mat-card-title>
+      <mat-icon>desktop_windows</mat-icon>
+      Board Display Settings
+    </mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="settings-grid" *ngIf="gameState$ | async as state">
+      <div class="setting-item">
+        <mat-slide-toggle
+          [checked]="state.boardSettings.highContrastMode"
+          (change)="toggleHighContrast(state.boardSettings)"
+          color="primary">
+          High Contrast Mode
+        </mat-slide-toggle>
+        <p class="setting-desc">Increases contrast for better visibility</p>
+      </div>
+
+      <div class="setting-item">
+        <mat-slide-toggle
+          [checked]="state.boardSettings.largeTextMode"
+          (change)="toggleLargeText(state.boardSettings)"
+          color="primary">
+          Large Text Mode
+        </mat-slide-toggle>
+        <p class="setting-desc">Increases font size by 50%</p>
+      </div>
+
+      <div class="setting-item">
+        <mat-slide-toggle
+          [checked]="state.boardSettings.showConnectionStatus"
+          (change)="toggleConnectionStatus(state.boardSettings)"
+          color="primary">
+          Show Connection Status
+        </mat-slide-toggle>
+        <p class="setting-desc">Displays connection indicator on board</p>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

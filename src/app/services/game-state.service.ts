@@ -12,6 +12,7 @@ import { detectKeyConflict } from '../utils/key-conflict-detector';
 import { KeyConflictResult } from '../models/key-conflict-result';
 import { SyncService } from './sync.service';
 import { SyncEventType } from '../models/sync-event-type';
+import { BoardSettings } from '../models/board-settings';
 
 /**
  * Service that manages the complete game state.
@@ -64,7 +65,7 @@ export class GameStateService {
 
   // QuestionService is injected to retrieve questions
   private questionService: any = null;
-  
+
   // SyncService for broadcasting events
   private syncService: SyncService | null = null;
 
@@ -99,6 +100,11 @@ export class GameStateService {
       teamB: { ...this.DEFAULT_TEAM_B },
       currentRound: null,
       questionQueue: [],
+      boardSettings: {
+        highContrastMode: false,
+        largeTextMode: false,
+        showConnectionStatus: true
+      },
       lastUpdated: Date.now(),
     };
 
@@ -139,6 +145,27 @@ export class GameStateService {
     };
 
     this.updateState(updatedState);
+  }
+
+  /**
+   * Updates board display settings
+   * @param settings New board settings
+   */
+  updateBoardSettings(settings: BoardSettings): void {
+    const currentState = this.gameStateSubject.value;
+    if (!currentState) return;
+
+    const updatedState: GameState = {
+      ...currentState,
+      boardSettings: settings,
+      lastUpdated: Date.now(),
+    };
+
+    this.updateState(updatedState);
+
+    if (this.syncService) {
+      this.syncService.sendEvent(SyncEventType.BOARD_SETTINGS_UPDATE, settings);
+    }
   }
 
   /**
@@ -645,7 +672,7 @@ export class GameStateService {
     }
 
     const updatedQueue = currentState.questionQueue.filter(id => id !== questionId);
-    
+
     if (updatedQueue.length === currentState.questionQueue.length) {
       console.warn(`[GameStateService] Question ${questionId} not found in queue`);
       return;
@@ -682,13 +709,13 @@ export class GameStateService {
     // Load the question (this will handle the question loading logic)
     try {
       this.loadQuestion(nextQuestionId);
-      
+
       // Get the most recent state after loadQuestion completes
       const stateAfterLoad = this.gameStateSubject.value;
       if (!stateAfterLoad) {
         throw new Error('State became null after loading question');
       }
-      
+
       // Update queue to remove the loaded question
       const updatedState: GameState = {
         ...stateAfterLoad,

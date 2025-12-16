@@ -202,6 +202,7 @@ import { Team } from '../../../models/team';
         gap: 16px;
         justify-content: center;
         margin-top: 16px;
+        flex-wrap: wrap;
       }
 
       .award-buttons button {
@@ -217,6 +218,7 @@ import { Team } from '../../../models/team';
         display: flex;
         gap: 24px;
         justify-content: center;
+        flex-wrap: wrap;
       }
 
       .team-override {

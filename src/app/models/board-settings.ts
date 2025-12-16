@@ -7,4 +7,7 @@ export interface BoardSettings {
 
   /** Enable large text (150% size) */
   largeTextMode: boolean;
+
+  /** Show connection status indicator */
+  showConnectionStatus: boolean;
 }

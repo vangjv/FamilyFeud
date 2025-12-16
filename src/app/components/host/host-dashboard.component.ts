@@ -8,6 +8,7 @@ import { GameStateService } from '../../services/game-state.service';
 import { SyncService } from '../../services/sync.service';
 import { QuestionService } from '../../services/question.service';
 import { TeamSetupComponent } from './team-setup/team-setup.component';
+import { BoardSetupComponent } from './board-setup/board-setup.component';
 import { QuestionLibraryComponent } from './question-library/question-library.component';
 import { QuestionQueueComponent } from './question-queue/question-queue.component';
 import { BuzzerControlPanelComponent } from './buzzer-control-panel/buzzer-control-panel.component';
@@ -28,6 +29,7 @@ import { SyncEventType } from '../../models/sync-event-type';
     MatButtonModule,
     MatIconModule,
     TeamSetupComponent,
+    BoardSetupComponent,
     QuestionLibraryComponent,
     QuestionQueueComponent,
     BuzzerControlPanelComponent,

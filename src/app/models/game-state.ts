@@ -1,6 +1,7 @@
 import { GamePhase } from './game-phase';
 import { Team } from './team';
 import { Round } from './round';
+import { BoardSettings } from './board-settings';
 
 /**
  * The complete state of an active game session.
@@ -24,6 +25,9 @@ export interface GameState {
 
   /** Queue of question IDs for upcoming rounds */
   questionQueue: string[];
+
+  /** Board display settings */
+  boardSettings: BoardSettings;
 
   /** Unix timestamp of last state update (for sync verification) */
   lastUpdated: number;

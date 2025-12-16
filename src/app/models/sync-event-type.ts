@@ -37,4 +37,7 @@ export enum SyncEventType {
 
   /** Heartbeat to verify connection (sent every 5s) */
   HEARTBEAT = 'HEARTBEAT',
+
+  /** Board settings updated */
+  BOARD_SETTINGS_UPDATE = 'BOARD_SETTINGS_UPDATE',
 }
