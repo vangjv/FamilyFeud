@@ -49,7 +49,7 @@ export class QuestionDisplayComponent implements OnChanges {
 
     // Show decision when made
     this.decision = this.currentRound?.decision || null;
-    
+
     // Determine playing team name
     if (this.currentRound?.playingTeam) {
       this.playingTeamName =
