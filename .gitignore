@@ -38,6 +38,11 @@ testem.log
 /typings
 __screenshots__/
 
+# Playwright verification output
+/.artifacts/
+/playwright-report/
+/test-results/
+
 # Environment and secrets
 .env
 .env.*
