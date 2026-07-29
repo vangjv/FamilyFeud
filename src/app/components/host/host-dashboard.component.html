@@ -35,9 +35,12 @@
         <div class="tab-content">
           <div class="game-controls-grid">
             <!-- Next Question Action -->
-            <mat-card class="game-card card-blue next-question-card">
+            <mat-card
+              class="game-card card-blue next-question-card"
+              data-control-order="game-controls"
+            >
               <mat-card-header>
-                <mat-card-title><mat-icon>queue_play_next</mat-icon> Game Flow</mat-card-title>
+                <mat-card-title><mat-icon>queue_play_next</mat-icon> Game Controls</mat-card-title>
               </mat-card-header>
               <mat-card-content>
                 <div class="current-question" *ngIf="currentQuestionText">
@@ -70,8 +73,14 @@
               </mat-card-content>
             </mat-card>
 
+            <!-- Combined face-off, strike, and scoring controls -->
+            <app-buzzer-control-panel data-control-order="face-off-control"></app-buzzer-control-panel>
+
             <!-- Question Visibility Control -->
-            <mat-card class="game-card card-purple question-visibility-card">
+            <mat-card
+              class="game-card card-purple question-visibility-card"
+              data-control-order="board-display"
+            >
               <mat-card-header>
                 <mat-card-title><mat-icon>visibility</mat-icon> Board Display</mat-card-title>
               </mat-card-header>
@@ -98,14 +107,11 @@
               </mat-card-content>
             </mat-card>
 
-            <!-- Buzzer Control -->
-            <app-buzzer-control-panel></app-buzzer-control-panel>
-
             <!-- Answer Control -->
             <app-answer-control-panel></app-answer-control-panel>
 
-            <!-- Score Control -->
-            <app-score-control-panel></app-score-control-panel>
+            <!-- Manual and automatic audio cues -->
+            <app-soundboard></app-soundboard>
           </div>
         </div>
       </mat-tab>

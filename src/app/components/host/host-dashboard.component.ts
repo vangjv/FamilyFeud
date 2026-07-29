@@ -15,7 +15,7 @@ import { QuestionLibraryComponent } from './question-library/question-library.co
 import { QuestionQueueComponent } from './question-queue/question-queue.component';
 import { BuzzerControlPanelComponent } from './buzzer-control-panel/buzzer-control-panel.component';
 import { AnswerControlPanelComponent } from './answer-control-panel/answer-control-panel.component';
-import { ScoreControlPanelComponent } from './score-control-panel/score-control-panel.component';
+import { SoundboardComponent } from './soundboard/soundboard.component';
 import { TeamScoreComponent } from '../shared/team-score/team-score.component';
 import { Team } from '../../models/team';
 import { GameState } from '../../models/game-state';
@@ -38,7 +38,7 @@ import { SyncEventType } from '../../models/sync-event-type';
     QuestionQueueComponent,
     BuzzerControlPanelComponent,
     AnswerControlPanelComponent,
-    ScoreControlPanelComponent,
+    SoundboardComponent,
     TeamScoreComponent,
   ],
   templateUrl: './host-dashboard.component.html',

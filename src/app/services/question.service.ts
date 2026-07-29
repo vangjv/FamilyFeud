@@ -2,6 +2,14 @@ import { Injectable, signal, computed } from '@angular/core';
 import { Question } from '../models/question';
 import { QuestionValidationResult } from '../models/question-validation-result';
 import { ValidationService } from './validation.service';
+import bundledQuestionsJson from '../../../questions-array.json';
+
+interface BundledQuestionEntry {
+  question: string;
+  answers: [string, number][];
+}
+
+const MAX_BOARD_ANSWERS = 8;
 
 /**
  * Service that manages the question library and import functionality
@@ -10,7 +18,7 @@ import { ValidationService } from './validation.service';
   providedIn: 'root',
 })
 export class QuestionService {
-  // All imported questions (using signals for zoneless change detection)
+  // All available questions (using signals for zoneless change detection)
   private readonly allQuestionsSignal = signal<Question[]>([]);
   public readonly allQuestions = this.allQuestionsSignal.asReadonly();
 
@@ -24,7 +32,9 @@ export class QuestionService {
   // GameStateService is set after initialization
   private gameStateService: any = null;
 
-  constructor(private validationService: ValidationService) {}
+  constructor(private validationService: ValidationService) {
+    this.loadBundledQuestions();
+  }
 
   /**
    * Sets the game state service reference (circular dependency workaround)
@@ -43,10 +53,15 @@ export class QuestionService {
     // Validate and parse questions
     const result = this.validationService.importQuestions(json);
 
-    // Add valid questions to the library
+    // Put newly imported questions first and replace bundled duplicates with the
+    // user's version so custom files are immediately available after import.
     if (result.valid.length > 0) {
       const currentQuestions = this.allQuestionsSignal();
-      const updatedQuestions = [...currentQuestions, ...result.valid];
+      const importedIds = new Set(result.valid.map((question) => question.id));
+      const updatedQuestions = [
+        ...result.valid,
+        ...currentQuestions.filter((question) => !importedIds.has(question.id)),
+      ];
 
       // Update question map
       for (const question of result.valid) {
@@ -152,5 +167,38 @@ export class QuestionService {
   clearSearchFilter(): void {
     this.filteredQuestionsSignal.set(this.allQuestionsSignal());
     console.log('[QuestionService] Search filter cleared');
+  }
+
+  /**
+   * Loads the repository question pack into the application bundle. The board
+   * supports up to eight slots, so bundled entries are capped without relaxing
+   * validation for user-provided files.
+   */
+  private loadBundledQuestions(): void {
+    const entries = bundledQuestionsJson as BundledQuestionEntry[];
+    const bundledData = Object.fromEntries(
+      entries.map(({ question, answers }) => [
+        question,
+        answers.slice(0, MAX_BOARD_ANSWERS),
+      ])
+    );
+    const result = this.validationService.importQuestions(bundledData);
+    const bundled = result.valid.map((question) => ({
+      ...question,
+      source: 'bundled' as const,
+    }));
+
+    this.allQuestionsSignal.set(bundled);
+    this.filteredQuestionsSignal.set(bundled);
+    for (const question of bundled) {
+      this.questionMap.set(question.id, question);
+    }
+
+    console.log(`[QuestionService] Loaded ${bundled.length} bundled questions`);
+    if (result.invalid.length > 0) {
+      console.warn(
+        `[QuestionService] Skipped ${result.invalid.length} invalid bundled questions`
+      );
+    }
   }
 }

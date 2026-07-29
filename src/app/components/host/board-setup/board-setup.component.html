@@ -45,7 +45,7 @@
         <label for="cue-volume">Cue volume</label>
         <input id="cue-volume" type="range" min="0" max="1" step="0.05"
           [value]="volume$ | async" (input)="setVolume($event)" />
-        <p class="setting-desc">Original synthesized cues play only after host actions.</p>
+        <p class="setting-desc">Supplied game sounds play after host actions and from the soundboard.</p>
       </div>
     </div>
   </mat-card-content>

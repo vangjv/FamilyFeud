@@ -48,7 +48,7 @@ The project is complete when:
 - [x] **P1-04 Motion:** Buzzer, reveal, strike, scoring, and round transitions are purposeful,
   readable, and not disorienting. Evidence: `.artifacts/playwright/evidence/complete-round-synchronize-072f8-palette-and-finite-feedback-chromium-evidence/`
 - [x] **P1-05 Audio:** Original or properly licensed sounds have working mute/volume behavior,
-  sensible timing, and no autoplay failure that blocks gameplay. Evidence: `.artifacts/playwright/evidence/complete-round-synchronize-77847--cues-without-blocking-play-chromium-evidence/`
+  sensible timing, and no autoplay failure that blocks gameplay. Evidence: `.artifacts/playwright/evidence/complete-round-synchronize-4b35e-s-trigger-the-matching-cues-chromium-evidence/`
 - [x] **P1-06 Accessibility:** Keyboard focus is visible, host controls have usable accessible
   names, color is not the only signal, and high-contrast/large-text modes remain functional. Evidence: `.artifacts/playwright/evidence/complete-round-synchronize-55d94-ibility-modes-remain-usable-chromium-evidence/`
 - [x] **P1-07 Recovery:** Accidental popup closure, board refresh, and host navigation warning
@@ -60,8 +60,8 @@ The project is complete when:
 
 - [ ] **P2-01 Fast Money:** Add a separate timed bonus round with clear host controls and board
   presentation.
-- [ ] **P2-02 Content convenience:** Provide a curated built-in starter pack and smoother game
-  setup without weakening import validation.
+- [x] **P2-02 Content convenience:** Provide a curated built-in starter pack and smoother game
+  setup without weakening import validation. Evidence: `.artifacts/playwright/evidence/complete-round-synchronize-24038--template-remains-available-chromium-evidence/`
 - [ ] **P2-03 Deployment:** Add a documented production/deployment path after local completion.
 
 ## Required Evidence States
@@ -94,3 +94,6 @@ completion. Record one uninterrupted completion video showing the full workflow.
 | 2026-07-28 | P1-03/P1-04/P1-08 Visual quality | Passed focused standard and evidence runs; explicit palette, geometry, milestone, and finite-motion assertions passed after removing delta/full-state races | `.artifacts/playwright/evidence/complete-round-synchronize-072f8-palette-and-finite-feedback-chromium-evidence/` | Run full clean verification twice |
 | 2026-07-28 | Completion verification | Full build/unit/E2E/evidence cycle passed, then `npm run verify` passed twice from clean browser contexts (10 unit + 16 E2E each) | `.artifacts/playwright/evidence/` | Complete |
 | 2026-07-28 | Post-review regression fixes | Queue loading, strike gating, game-over winner correction, multiplied scoring labels, upcoming-round labels, and audio-resume rejection handling were fixed; focused checks, full evidence, and two clean verification passes succeeded | `.artifacts/playwright/evidence/` | Complete |
+| 2026-07-28 | P2-02 Content convenience | All 1,828 bundled questions load without a file; template download and additive validated custom imports pass synchronized host/board QA | `.artifacts/playwright/evidence/complete-round-synchronize-24038--template-remains-available-chromium-evidence/` | P2-01 Fast Money or P2-03 deployment |
+| 2026-07-29 | P1-05 Supplied audio and soundboard | All six supplied MP3s have manual play/pause controls; reveal, strike, award, and missed-steal actions trigger matching cues; full browser suites passed twice | `.artifacts/playwright/evidence/complete-round-synchronize-4b35e-s-trigger-the-matching-cues-chromium-evidence/` | P2-01 Fast Money or P2-03 deployment |
+| 2026-07-29 | P1-02 Host control hierarchy | Game Controls, combined Face-Off/Score/Strike controls, and Board Display now follow the requested order and remain reachable at both host viewports; full suites passed twice | `.artifacts/playwright/evidence/complete-round-synchronize-06ac8--required-desktop-viewports-chromium-evidence/` | P2-01 Fast Money or P2-03 deployment |

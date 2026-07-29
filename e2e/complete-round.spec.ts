@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 function collectUnexpectedErrors(page: Page, label: string, errors: string[]): void {
@@ -27,6 +28,73 @@ async function capture(page: Page, testInfo: TestInfo, name: string): Promise<vo
 }
 
 test.describe('synchronized game quality gate', () => {
+  test('bundled questions are playable without a file and a custom template remains available', async ({
+    context,
+  }, testInfo) => {
+    const host = await context.newPage();
+    const board = await context.newPage();
+    const unexpectedErrors: string[] = [];
+    collectUnexpectedErrors(host, 'host', unexpectedErrors);
+    collectUnexpectedErrors(board, 'board', unexpectedErrors);
+
+    await host.setViewportSize({ width: 1440, height: 900 });
+    await board.setViewportSize({ width: 1920, height: 1080 });
+    await host.goto('/host');
+    await board.goto('/board');
+    await expect(board.getByText('Connected', { exact: true })).toBeVisible({ timeout: 7_000 });
+
+    await host.getByRole('tab', { name: /Questions/i }).click();
+    await expect(host.getByText(/Built-in questions are ready to play/i)).toBeVisible();
+    await expect(host.getByText(/Total Questions:\s*1828/i)).toBeVisible();
+
+    const downloadPromise = host.waitForEvent('download');
+    await host.getByRole('link', { name: /Download questions\.json template/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('questions.json');
+    const downloadPath = await download.path();
+    expect(downloadPath).not.toBeNull();
+    const template = JSON.parse(await readFile(downloadPath!, 'utf8')) as Record<
+      string,
+      [string, number][]
+    >;
+    expect(Object.keys(template).length).toBeGreaterThan(0);
+    expect(Object.values(template)[0][0].length).toBe(2);
+
+    await host.locator('.question-list .load-button').first().click();
+    await expect(
+      board.getByRole('heading', { name: 'Name something you associate with Egypt' })
+    ).toBeVisible();
+    await capture(host, testInfo, 'host-bundled-question-library');
+    await capture(board, testInfo, 'board-bundled-question-loaded');
+
+    await host.setViewportSize({ width: 1280, height: 720 });
+    await expect(
+      host.getByRole('link', { name: /Download questions\.json template/i })
+    ).toBeVisible();
+    await capture(host, testInfo, 'host-bundled-question-library-1280x720');
+
+    await board.setViewportSize({ width: 3840, height: 2160 });
+    const boardDimensions = await board.evaluate(() => ({
+      documentHeight: document.documentElement.scrollHeight,
+      viewportHeight: window.innerHeight,
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    }));
+    expect(boardDimensions.documentHeight).toBeLessThanOrEqual(boardDimensions.viewportHeight);
+    expect(boardDimensions.documentWidth).toBeLessThanOrEqual(boardDimensions.viewportWidth);
+    await capture(board, testInfo, 'board-bundled-question-loaded-4k');
+
+    const questionFile = path.resolve(process.cwd(), 'public', 'sample-questions.json');
+    await host.locator('input[type="file"]').setInputFiles(questionFile);
+    await expect(host.getByText(/Imported:\s*5 questions/i)).toBeVisible();
+    await expect(host.getByText(/Total Questions:\s*1833/i)).toBeVisible();
+    await expect(host.locator('.question-list .question-text').first()).toHaveText(
+      'Name something you find in a kitchen'
+    );
+
+    expect(unexpectedErrors, unexpectedErrors.join('\n')).toEqual([]);
+  });
+
   test('board popup can recover after closure and host warns before active-game navigation', async ({ context }) => {
     test.setTimeout(90_000);
     const host = await context.newPage();
@@ -91,7 +159,25 @@ test.describe('synchronized game quality gate', () => {
     expect(unexpectedErrors, unexpectedErrors.join('\n')).toEqual([]);
   });
 
-  test('sound controls mute and adjust original action cues without blocking play', async ({ context }) => {
+  test('soundboard plays supplied tracks and game actions trigger the matching cues', async ({
+    context,
+  }, testInfo) => {
+    test.setTimeout(90_000);
+    await context.addInitScript(() => {
+      const audioEvents: Array<{ type: 'play' | 'pause'; path: string }> = [];
+      Object.defineProperty(window, '__audioEvents', {
+        configurable: true,
+        value: audioEvents,
+      });
+      HTMLMediaElement.prototype.play = function () {
+        audioEvents.push({ type: 'play', path: new URL(this.src).pathname });
+        return Promise.resolve();
+      };
+      HTMLMediaElement.prototype.pause = function () {
+        audioEvents.push({ type: 'pause', path: new URL(this.src).pathname });
+      };
+    });
+
     const host = await context.newPage();
     const board = await context.newPage();
     const unexpectedErrors: string[] = [];
@@ -102,23 +188,109 @@ test.describe('synchronized game quality gate', () => {
     await host.goto('/host');
     await board.goto('/board');
     await expect(board.getByText('Connected', { exact: true })).toBeVisible({ timeout: 7_000 });
-    await host.getByRole('tab', { name: /Setup/i }).click();
-    await host.getByRole('button', { name: /Mute sound cues/i }).click();
+
+    const soundPaths = [
+      '/sounds/theme.mp3',
+      '/sounds/good-answer.mp3',
+      '/sounds/strike.mp3',
+      '/sounds/try-again.mp3',
+      '/sounds/applause.mp3',
+      '/sounds/fast-money-answer-reveal.mp3',
+    ];
+    const soundResponses = await host.evaluate(async (paths) => {
+      return Promise.all(
+        paths.map(async (soundPath) => {
+          const response = await fetch(soundPath);
+          return {
+            path: soundPath,
+            ok: response.ok,
+            contentType: response.headers.get('content-type'),
+          };
+        }),
+      );
+    }, soundPaths);
+    expect(soundResponses).toEqual(
+      soundPaths.map((soundPath) => ({
+        path: soundPath,
+        ok: true,
+        contentType: 'audio/mpeg',
+      })),
+    );
+
+    const soundboard = host.locator('.soundboard');
+    await soundboard.scrollIntoViewIfNeeded();
+    await expect(soundboard).toBeVisible();
+
+    for (const label of [
+      'Theme',
+      'Good Answer',
+      'Strike',
+      'Try Again',
+      'Applause',
+      'Fast Money Reveal',
+    ]) {
+      await soundboard.getByRole('button', { name: `Play ${label}`, exact: true }).click();
+      await expect(
+        soundboard.getByRole('button', { name: `Pause ${label}`, exact: true }),
+      ).toBeVisible();
+      await soundboard.getByRole('button', { name: `Pause ${label}`, exact: true }).click();
+    }
+
+    await soundboard.getByRole('button', { name: 'Play Theme', exact: true }).click();
+    await capture(host, testInfo, 'host-soundboard-theme-playing-1440x900');
+    await soundboard.getByRole('button', { name: /Stop soundboard playback/i }).click();
+    await expect(
+      soundboard.getByRole('button', { name: 'Play Theme', exact: true }),
+    ).toBeVisible();
+
+    await soundboard.getByRole('button', { name: /Mute sound cues/i }).click();
     await expect(host.getByRole('button', { name: /Unmute sound cues/i })).toBeVisible();
-    const volume = host.getByLabel(/Cue volume/i);
+    const volume = soundboard.getByLabel('Volume', { exact: true });
     await volume.fill('0.2');
     await expect(volume).toHaveValue('0.2');
-    await host.getByRole('button', { name: /Unmute sound cues/i }).click();
+    await soundboard.getByRole('button', { name: /Unmute sound cues/i }).click();
     await expect(host.getByRole('button', { name: /Mute sound cues/i })).toBeVisible();
+    await capture(host, testInfo, 'host-soundboard-1440x900');
+
+    await host.setViewportSize({ width: 1280, height: 720 });
+    await soundboard.scrollIntoViewIfNeeded();
+    await expect(
+      soundboard.getByRole('button', { name: 'Play Fast Money Reveal', exact: true }),
+    ).toBeVisible();
+    await capture(host, testInfo, 'host-soundboard-1280x720');
+    await host.evaluate(() => {
+      (
+        window as Window & {
+          __audioEvents: Array<{ type: 'play' | 'pause'; path: string }>;
+        }
+      ).__audioEvents.length = 0;
+    });
 
     await host.getByRole('tab', { name: /Questions/i }).click();
-    const questionFile = path.resolve(process.cwd(), 'public', 'sample-questions.json');
-    await host.locator('input[type="file"]').setInputFiles(questionFile);
     await host.locator('.question-list .load-button').first().click();
     await host.getByRole('tab', { name: /Game Control/i }).click();
+
     await host.getByRole('button', { name: /Start Face-off/i }).click();
     await host.keyboard.press('a');
     await expect(host.getByText(/Team A won the face-off/i)).toBeVisible();
+    await host.getByRole('button', { name: /^PLAY$/i }).click();
+    await host
+      .locator('app-answer-control-panel')
+      .getByRole('button', { name: 'Reveal', exact: true })
+      .first()
+      .click();
+    await host.getByRole('button', { name: /Add Strike/i }).click();
+
+    const audioEvents = await host.evaluate(
+      () =>
+        (
+          window as Window & {
+            __audioEvents: Array<{ type: 'play' | 'pause'; path: string }>;
+          }
+        ).__audioEvents,
+    );
+    expect(audioEvents).toContainEqual({ type: 'play', path: '/sounds/good-answer.mp3' });
+    expect(audioEvents).toContainEqual({ type: 'play', path: '/sounds/strike.mp3' });
     expect(unexpectedErrors, unexpectedErrors.join('\n')).toEqual([]);
   });
 
@@ -188,6 +360,26 @@ test.describe('synchronized game quality gate', () => {
     await host.locator('input[type="file"]').setInputFiles(questionFile);
     await host.locator('.question-list .load-button').first().click();
     await host.getByRole('tab', { name: /Game Control/i }).click();
+
+    const orderedControls = host.locator('[data-control-order]');
+    await expect(orderedControls).toHaveCount(3);
+    await expect.poll(() =>
+      orderedControls.evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute('data-control-order')),
+      ),
+    ).toEqual(['game-controls', 'face-off-control', 'board-display']);
+    await expect(
+      host
+        .locator('[data-control-order="game-controls"]')
+        .locator('mat-card-title'),
+    ).toContainText('Game Controls');
+    const combinedControl = host.locator('[data-control-order="face-off-control"]');
+    await expect(
+      combinedControl.locator('mat-card-title').first(),
+    ).toContainText('Face-Off, Score & Strike Control');
+    await expect(combinedControl.locator('app-score-control-panel')).toHaveCount(1);
+    await expect(host.locator('.game-controls-grid > app-score-control-panel')).toHaveCount(0);
+
     await host.getByRole('button', { name: /Start Face-off/i }).click();
     await host.keyboard.press('a');
     await host.getByRole('button', { name: /^PLAY$/i }).click();
@@ -198,6 +390,12 @@ test.describe('synchronized game quality gate', () => {
       await host.setViewportSize(viewport);
       await expect(host.getByRole('heading', { name: /Family Feud Host/i })).toBeVisible();
       await expect(host.getByRole('tab', { name: /Game Control/i })).toBeVisible();
+      await host
+        .locator('[data-control-order="game-controls"]')
+        .scrollIntoViewIfNeeded();
+      await host.screenshot({
+        path: testInfo.outputPath(`host-control-order-${viewport.width}x${viewport.height}.png`),
+      });
       await reveal.scrollIntoViewIfNeeded();
       await expect(reveal).toBeVisible();
       await addStrike.scrollIntoViewIfNeeded();
@@ -211,6 +409,13 @@ test.describe('synchronized game quality gate', () => {
       });
       expect(focusVisible).toBeTruthy();
       await host.screenshot({ path: testInfo.outputPath(`host-active-${viewport.width}x${viewport.height}.png`) });
+
+      const boardDisplay = host.locator('[data-control-order="board-display"]');
+      await boardDisplay.scrollIntoViewIfNeeded();
+      await expect(boardDisplay.locator('mat-card-title')).toContainText('Board Display');
+      await host.screenshot({
+        path: testInfo.outputPath(`host-board-display-after-combined-${viewport.width}x${viewport.height}.png`),
+      });
     }
     expect(unexpectedErrors, unexpectedErrors.join('\n')).toEqual([]);
   });

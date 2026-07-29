@@ -10,6 +10,7 @@ import { GameState } from '../../../models/game-state';
 import { GamePhase } from '../../../models/game-phase';
 import { RoundPhase } from '../../../models/round-phase';
 import { AudioService } from '../../../services/audio.service';
+import { ScoreControlPanelComponent } from '../score-control-panel/score-control-panel.component';
 
 /**
  * Component for controlling face-off buzzer functionality.
@@ -23,6 +24,7 @@ import { AudioService } from '../../../services/audio.service';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
+    ScoreControlPanelComponent,
   ],
   templateUrl: './buzzer-control-panel.component.html',
   styleUrl: './buzzer-control-panel.component.scss',

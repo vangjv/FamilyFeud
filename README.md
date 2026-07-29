@@ -14,7 +14,8 @@ account, or internet service is required after the application has been served.
 The complete three-round game flow is implemented:
 
 - team names and distinct, configurable buzzer keys
-- JSON question import, search, preview, direct loading, and queue management
+- 1,828 preloaded questions plus optional JSON import and template download
+- question search, preview, direct loading, and queue management
 - synchronized face-off with first-buzz locking and reset
 - explicit play/pass decision and playing-team display
 - answer reveals, round totals, and three-strike tracking
@@ -23,12 +24,12 @@ The complete three-round game flow is implemented:
 - ×1, ×2, and ×3 round multipliers
 - synchronized final score, winner, or draw after round three
 - board refresh/reopen recovery and visible host connection status
-- original synthesized sound cues with mute and volume controls
+- supplied MP3 game cues plus a play/pause soundboard with mute and volume controls
 - high-contrast and large-text board modes
 - keyboard focus, responsive host controls, and projector layouts verified at 1080p and 4K
 
-All P0 and P1 criteria in [PLAN.md](PLAN.md) pass. Fast Money, a guided built-in starter pack,
-and deployment automation remain optional P2 work.
+All P0 and P1 criteria in [PLAN.md](PLAN.md) pass. Fast Money and deployment automation remain
+optional P2 work.
 
 ## Requirements
 
@@ -90,15 +91,30 @@ The **Setup** tab also provides:
 - **Mute/Unmute sound cues**
 - **Cue volume**
 
-These settings are controlled by the host and synchronized to the board. The sound cues are
-original Web Audio tones and never block gameplay if audio is unavailable.
+These settings are controlled by the host. Audio playback never blocks gameplay if sound is
+unavailable.
 
-### 3. Import questions
+The **Game Control** tab includes a soundboard for all files in `public/sounds`. Click a sound to
+play it, click it again to pause, or use **Stop** to reset the current manual track. The theme and
+Fast Money reveal are available as manual cues. These sounds also run automatically at the
+relevant game moments:
 
-Open the **Questions** tab, choose **Import Questions from JSON**, and select a question file.
-For a quick game, use [public/sample-questions.json](public/sample-questions.json).
+- **Good Answer** when the host reveals an answer
+- **Strike** when the host adds a strike
+- **Applause** when round points are awarded or a steal succeeds
+- **Try Again** when a steal misses
 
-Import at least three questions for a complete game. Each library item can be:
+The soundboard and automatic cues share the same mute and volume settings. Sound plays from the
+host device, so connect the host computer to the room speakers.
+
+### 3. Choose questions
+
+Open the **Questions** tab to browse the preloaded library and start playing immediately. No
+question file is required.
+
+To create a custom pack, choose **Download questions.json template**, edit the downloaded file,
+then choose **Import your questions.json**. Imported questions are added to the library and shown
+first. Each library item can be:
 
 - **Previewed** without loading it onto the board
 - **Queued** for later rounds

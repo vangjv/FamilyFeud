@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,7 +26,10 @@ import { AudioService } from '../../../services/audio.service';
     MatFormFieldModule,
   ],
   template: `
-    <mat-card class="score-control-panel game-card card-red">
+    <mat-card
+      class="score-control-panel game-card card-red"
+      [class.embedded]="embedded"
+    >
       <mat-card-header>
         <mat-card-title>Score & Strike Control</mat-card-title>
       </mat-card-header>
@@ -154,6 +157,41 @@ import { AudioService } from '../../../services/audio.service';
         flex-direction: column;
       }
 
+      .score-control-panel.embedded {
+        height: auto;
+        border: 0 !important;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none !important;
+      }
+
+      .score-control-panel.embedded:hover {
+        transform: none;
+        box-shadow: none !important;
+      }
+
+      .score-control-panel.embedded mat-card-header {
+        display: none;
+      }
+
+      .score-control-panel.embedded mat-card-content {
+        padding: 0;
+        gap: 20px;
+      }
+
+      .score-control-panel.embedded .strike-display {
+        margin: 10px 0;
+      }
+
+      .score-control-panel.embedded .strike-indicator {
+        width: 64px;
+        height: 64px;
+      }
+
+      .score-control-panel.embedded .manual-override-section {
+        padding-top: 18px;
+      }
+
       mat-card-content {
         flex: 1;
         display: flex;
@@ -262,6 +300,7 @@ import { AudioService } from '../../../services/audio.service';
   ],
 })
 export class ScoreControlPanelComponent implements OnInit, OnDestroy {
+  @Input() embedded = false;
   protected readonly GamePhase = GamePhase;
   currentRound: Round | null = null;
   strikeCount: number = 0;
@@ -373,7 +412,7 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
   resolveSteal(success: boolean): void {
     try {
       this.gameStateService.resolveSteal(success);
-      this.audioService.play('award');
+      this.audioService.play(success ? 'award' : 'miss');
     } catch (error) {
       console.error('Error resolving steal:', error);
       alert(error instanceof Error ? error.message : 'Failed to resolve steal');

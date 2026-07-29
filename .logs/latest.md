@@ -1,5 +1,140 @@
 # Latest Iteration
 
+## 2026-07-29 — Host Game-Control Hierarchy
+
+- Criterion: P1-02 Host fit refinement requested by the user.
+- Baseline reproduction: the focused host-viewport test passed, but the visible order was Game
+  Flow, Board Display, Soundboard, separate Face-Off and Answer cards, then a separate Score &
+  Strike card.
+- Implementation:
+  - renamed Game Flow to Game Controls and kept it as the first full-width section
+  - moved a full-width Face-Off, Score & Strike Control panel directly after Game Controls
+  - embedded the existing score, strike, steal, award, and manual-correction controls inside the
+    face-off card without changing their state or synchronization services
+  - placed Board Display immediately after the combined panel, followed by Answer Control and
+    the Soundboard
+  - added explicit browser assertions for the three-section order and for the absence of a
+    separate top-level score card
+- Files changed: `e2e/complete-round.spec.ts`,
+  `src/app/components/host/buzzer-control-panel/buzzer-control-panel.component.html`,
+  `src/app/components/host/buzzer-control-panel/buzzer-control-panel.component.scss`,
+  `src/app/components/host/buzzer-control-panel/buzzer-control-panel.component.ts`,
+  `src/app/components/host/host-dashboard.component.html`,
+  `src/app/components/host/host-dashboard.component.ts`, and
+  `src/app/components/host/score-control-panel/score-control-panel.component.ts`.
+- Commands and exact outcomes:
+  - baseline focused host-viewport test: 1 passed
+  - `npm run build`: passed; three pre-existing component-style budget warnings remain
+  - `npm run test:unit`: 19 passed
+  - first focused layout run exposed a test-only Material title selector mismatch; the assertion
+    was corrected to target the actual card-title element
+  - final focused host-viewport test: 1 passed
+  - focused host/scoring/steal/soundboard regression run: 4 passed
+  - `npm run test:e2e`: 17 passed
+  - `npm run test:evidence`: 17 passed
+- Browser QA: host and board ran together in the same context. The browser asserted the exact
+  Game Controls → Face-Off Control → Board Display DOM order, exercised face-off and Play,
+  reached Reveal and Add Strike, and confirmed scoring, manual correction, steal resolution,
+  soundboard playback, and host/board synchronization remained functional.
+- Visual review: idle and active combined controls plus the following Board Display/Answer row
+  were inspected at 1440×900 and 1280×720. The two-column combined panel has a clear divider,
+  becomes one column below its breakpoint, and remains reachable through the intended host scroll
+  region. No overlap, horizontal overflow, illegible labels, clipped controls, unexpected console
+  or page errors, board scrolling, synchronization failures, or keyboard regression was found.
+- Evidence:
+  `.artifacts/playwright/evidence/complete-round-synchronize-06ac8--required-desktop-viewports-chromium-evidence/`
+  contains six hierarchy/active-control screenshots, two WebM videos, and `trace.zip`.
+- Next action: P2-01 Fast Money or P2-03 deployment, when requested.
+
+## 2026-07-29 — Supplied Audio Cues and Host Soundboard
+
+- Criterion: P1-05 Audio refinement requested by the user.
+- Baseline reproduction: the focused audio browser test passed, but the host exposed only mute
+  and volume controls and game actions generated oscillator tones rather than playing the six
+  files in `public/sounds`.
+- Implementation:
+  - added a host Game Control soundboard containing Theme, Good Answer, Strike, Try Again,
+    Applause, and Fast Money Reveal with accessible play/pause buttons, Stop, mute, and volume
+  - mapped answer reveals to `good-answer.mp3`, strikes to `strike.mp3`, successful awards to
+    `applause.mp3`, and missed steals to `try-again.mp3`
+  - kept manual playback independent from action effects so a short cue can play over theme music
+  - retained the synthesized face-off feedback because no supplied buzzer recording exists
+  - made media playback rejection non-blocking and documented host-speaker behavior
+- Files changed: `README.md`, `PLAN.md`, `e2e/complete-round.spec.ts`,
+  `src/app/components/host/board-setup/board-setup.component.html`,
+  `src/app/components/host/host-dashboard.component.html`,
+  `src/app/components/host/host-dashboard.component.ts`,
+  `src/app/components/host/score-control-panel/score-control-panel.component.ts`,
+  `src/app/components/host/soundboard/soundboard.component.html`,
+  `src/app/components/host/soundboard/soundboard.component.scss`,
+  `src/app/components/host/soundboard/soundboard.component.ts`,
+  `src/app/services/audio.service.spec.ts`, and `src/app/services/audio.service.ts`.
+- Commands and exact outcomes:
+  - baseline focused Playwright test: 1 passed
+  - `npm run build`: passed; three pre-existing component-style budget warnings remain
+  - `npm run test:unit`: 19 passed
+  - initial focused browser attempts exposed only test issues (Material card-title semantics,
+    exact uppercase Play label, and object matcher choice); assertions were corrected without
+    weakening product checks
+  - final focused Playwright test: 1 passed
+  - `npm run test:e2e`: 17 passed
+  - `npm run test:evidence`: 17 passed
+- Browser QA: host and board were open in the same browser context. All six MP3 endpoints returned
+  `audio/mpeg`; every sound button completed a play/pause cycle; Stop, mute/unmute, and volume
+  completed full state cycles; real Reveal and Add Strike clicks emitted the expected MP3 paths.
+  The full suites also covered synchronized gameplay at board 1920×1080 and 3840×2160.
+- Visual review: the soundboard, idle controls, and active Theme state were inspected at host
+  1440×900 and 1280×720. Labels, Auto badges, pause state, volume, and Stop remain legible and
+  reachable with no control overlap, horizontal overflow, or clipping. No unexpected console or
+  page errors, board scrolling, synchronization failures, or keyboard regressions were found.
+- Evidence:
+  `.artifacts/playwright/evidence/complete-round-synchronize-4b35e-s-trigger-the-matching-cues-chromium-evidence/`
+  contains three soundboard screenshots, two WebM videos, and `trace.zip`.
+- Next action: P2-01 Fast Money or P2-03 deployment, when requested.
+
+## 2026-07-28 — P2-02 Bundled Questions and Custom Template
+
+- Criterion: P2-02 Content convenience.
+- Baseline reproduction: the Questions tab showed `Total Questions: 0` and required a JSON
+  upload before any round could be loaded.
+- Implementation:
+  - compiled all 1,828 entries from `questions-array.json` into the host question library
+  - capped bundled entries at the board's established eight-answer limit while retaining strict
+    rejection of custom files with more than eight answers
+  - added an accessible `questions.json` template download and kept validated file import
+    optional, additive, and prioritized at the top of the library
+  - lazy-loaded host and board routes so host-only question data does not inflate the initial or
+    projector bundle; production initial size is 440.23 kB
+- Files changed: `README.md`, `PLAN.md`, `e2e/complete-round.spec.ts`, `src/app/app.routes.ts`,
+  `src/app/components/host/question-library/question-library.component.ts`,
+  `src/app/models/question.ts`, `src/app/services/question.service.ts`,
+  `src/app/services/question.service.spec.ts`, and `tsconfig.json`.
+- Commands and exact outcomes:
+  - first `npm run build`: failed because the eager bundle was 1.11 MB; route lazy loading fixed it
+  - first `npm run test:unit`: 12 passed and 3 new count assertions failed due to the pack
+    containing 1,828 case-distinct valid questions; corrected expectations retain every entry
+  - final `npm run build`: passed (440.23 kB initial bundle)
+  - final `npm run test:unit`: 15 passed
+  - focused standard Playwright run: 1 passed
+  - `npm run test:e2e`: 17 passed
+  - `npm run test:evidence`: 17 passed with traces, videos, and screenshots
+  - focused evidence rerun after adding required-viewport checkpoints: 1 passed
+- Browser QA: a fresh host displayed 1,828 questions without selecting a file; the downloaded
+  file was named `questions.json` and parsed with the documented `[answer, points]` pairs; the
+  first bundled question loaded onto the synchronized board; importing the five-question sample
+  then produced 1,833 total questions with imported content first. No unexpected console or page
+  errors were collected.
+- Visual review: the question-file actions, count, search, and first library entries are clear at
+  1440×900 and 1280×720. The bundled eight-slot question fits without document scrolling at
+  1920×1080 and 3840×2160. No clipping, overflow, focus, disabled-state, or synchronization defect
+  was found.
+- Evidence:
+  `.artifacts/playwright/evidence/complete-round-synchronize-24038--template-remains-available-chromium-evidence/`
+  contains four viewport screenshots, two WebM videos, and `trace.zip`.
+- Remaining warnings: three pre-existing component-style budget warnings remain; there are no
+  build, unit, browser assertion, console, or page-error failures.
+- Next action: P2-01 Fast Money or P2-03 deployment, when requested.
+
 ## 2026-07-28 — Reveal Answers Before Play/Pass
 
 - Criteria: P0-04 Play/pass and P0-05 Round play regression.

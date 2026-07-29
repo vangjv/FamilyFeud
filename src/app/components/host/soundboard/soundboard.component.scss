@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+.soundboard {
+  border-left: 4px solid #7e57c2;
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+mat-card-subtitle {
+  margin-top: 4px;
+}
+
+.soundboard-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.soundboard-toolbar button {
+  min-height: 40px;
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  flex: 1;
+  font-weight: 500;
+}
+
+.volume-control input {
+  width: 100%;
+  accent-color: #5e35b1;
+}
+
+.sound-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sound-button {
+  min-height: 68px;
+  padding: 10px 12px;
+  text-align: left;
+  border-color: #d5c6ea;
+}
+
+.sound-button.playing {
+  color: #4527a0;
+  border-color: #7e57c2;
+  background: #f1ebfb;
+  box-shadow: inset 0 0 0 1px #7e57c2;
+}
+
+.sound-button .mdc-button__label {
+  width: 100%;
+}
+
+.sound-copy {
+  display: inline-flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.sound-name {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.sound-description {
+  margin-top: 2px;
+  color: #616161;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.automatic-badge {
+  display: inline-block;
+  margin-left: 8px;
+  border-radius: 999px;
+  padding: 2px 7px;
+  color: #4527a0;
+  background: #e8def8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 1000px) {
+  .sound-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sound-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .soundboard-toolbar,
+  .volume-control {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
