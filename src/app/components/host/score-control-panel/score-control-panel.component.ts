@@ -10,6 +10,8 @@ import { Subject, takeUntil } from 'rxjs';
 import { GameStateService } from '../../../services/game-state.service';
 import { Round } from '../../../models/round';
 import { Team } from '../../../models/team';
+import { GamePhase } from '../../../models/game-phase';
+import { AudioService } from '../../../services/audio.service';
 
 @Component({
   selector: 'app-score-control-panel',
@@ -44,7 +46,7 @@ import { Team } from '../../../models/team';
           <button
             mat-raised-button
             color="warn"
-            [disabled]="!currentRound || strikeCount >= 3"
+            [disabled]="gamePhase !== GamePhase.PLAYING || !currentRound || strikeCount >= 3"
             (click)="addStrike()"
           >
             <mat-icon>close</mat-icon>
@@ -53,25 +55,43 @@ import { Team } from '../../../models/team';
         </div>
 
         <!-- Award Points Section -->
-        <div class="award-section">
+        <div class="steal-section" *ngIf="isStealPending()">
+          <h3>Steal Opportunity</h3>
+          <p>
+            <strong>{{ stealTeamName() }}</strong> may steal
+            {{ roundPoints }} × {{ roundMultiplier }} = <strong>{{ effectiveRoundPoints }}</strong> points.
+          </p>
+          <div class="award-buttons">
+            <button mat-raised-button color="accent" (click)="resolveSteal(true)">
+              Confirm steal for {{ stealTeamName() }}
+            </button>
+            <button mat-raised-button color="primary" (click)="resolveSteal(false)">
+              Missed steal — award {{ playingTeamName() }}
+            </button>
+          </div>
+        </div>
+
+        <div class="award-section" *ngIf="gamePhase === GamePhase.PLAYING">
           <h3>Award Round Points</h3>
           <p class="round-points-info">
-            Points to Award: <strong>{{ roundPoints }}</strong>
+            Points to Award:
+            {{ roundPoints }} × {{ roundMultiplier }} =
+            <strong>{{ effectiveRoundPoints }}</strong>
           </p>
           <div class="award-buttons">
             <button
+              *ngIf="currentRound?.playingTeam === 'A'"
               mat-raised-button
               color="primary"
-              [disabled]="!currentRound"
               (click)="awardPoints('A')"
             >
               <mat-icon>emoji_events</mat-icon>
               Award to {{ teamA?.name || 'Team A' }}
             </button>
             <button
+              *ngIf="currentRound?.playingTeam === 'B'"
               mat-raised-button
               color="accent"
-              [disabled]="!currentRound"
               (click)="awardPoints('B')"
             >
               <mat-icon>emoji_events</mat-icon>
@@ -242,18 +262,21 @@ import { Team } from '../../../models/team';
   ],
 })
 export class ScoreControlPanelComponent implements OnInit, OnDestroy {
+  protected readonly GamePhase = GamePhase;
   currentRound: Round | null = null;
   strikeCount: number = 0;
   roundPoints: number = 0;
+  roundMultiplier: number = 1;
   teamA: Team | null = null;
   teamB: Team | null = null;
 
   teamAScoreOverride: number = 0;
   teamBScoreOverride: number = 0;
+  gamePhase: GamePhase | null = null;
 
   private destroy$ = new Subject<void>();
 
-  constructor(private gameStateService: GameStateService) {}
+  constructor(private gameStateService: GameStateService, private audioService: AudioService) {}
 
   ngOnInit(): void {
     // Subscribe to current round changes
@@ -263,6 +286,7 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
         this.currentRound = round;
         this.strikeCount = round?.strikeCount || 0;
         this.roundPoints = round?.roundPoints || 0;
+        this.roundMultiplier = round?.multiplier || 1;
       });
 
     // Subscribe to team changes
@@ -279,6 +303,10 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
         this.teamB = team;
         this.teamBScoreOverride = team.totalScore;
       });
+
+    this.gameStateService.currentPhase$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((phase) => (this.gamePhase = phase));
   }
 
   ngOnDestroy(): void {
@@ -292,6 +320,7 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
   addStrike(): void {
     try {
       this.gameStateService.addStrike();
+      this.audioService.play('strike');
     } catch (error) {
       console.error('Error adding strike:', error);
       alert(error instanceof Error ? error.message : 'Failed to add strike');
@@ -304,6 +333,7 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
   awardPoints(teamId: 'A' | 'B'): void {
     try {
       this.gameStateService.awardPoints(teamId);
+      this.audioService.play('award');
     } catch (error) {
       console.error('Error awarding points:', error);
       alert(error instanceof Error ? error.message : 'Failed to award points');
@@ -321,6 +351,32 @@ export class ScoreControlPanelComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Error updating score:', error);
       alert(error instanceof Error ? error.message : 'Failed to update score');
+    }
+  }
+
+  isStealPending(): boolean {
+    return this.gamePhase === GamePhase.STEAL && !!this.currentRound?.stealTeam;
+  }
+
+  get effectiveRoundPoints(): number {
+    return this.roundPoints * this.roundMultiplier;
+  }
+
+  stealTeamName(): string {
+    return this.currentRound?.stealTeam === 'A' ? this.teamA?.name || 'Team A' : this.teamB?.name || 'Team B';
+  }
+
+  playingTeamName(): string {
+    return this.currentRound?.playingTeam === 'A' ? this.teamA?.name || 'Team A' : this.teamB?.name || 'Team B';
+  }
+
+  resolveSteal(success: boolean): void {
+    try {
+      this.gameStateService.resolveSteal(success);
+      this.audioService.play('award');
+    } catch (error) {
+      console.error('Error resolving steal:', error);
+      alert(error instanceof Error ? error.message : 'Failed to resolve steal');
     }
   }
 }

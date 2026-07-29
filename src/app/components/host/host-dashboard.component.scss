@@ -170,6 +170,24 @@
     }
   }
 
+  .round-rules,
+  .game-over-message {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .round-rules {
+    color: #4a148c;
+    background: #f3e5f5;
+  }
+
+  .game-over-message {
+    color: #1b5e20;
+    background: #e8f5e9;
+  }
+
   .next-question-btn {
     padding: 8px 24px;
     font-size: 1.1rem;

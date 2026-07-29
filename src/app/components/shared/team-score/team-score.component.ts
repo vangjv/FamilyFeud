@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 /**
@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
       </div>
 
       <!-- Score Box -->
-      <div class="team-score" [class.team-a]="teamId === 'A'" [class.team-b]="teamId === 'B'">
+      <div class="team-score" [class.team-a]="teamId === 'A'" [class.team-b]="teamId === 'B'" [class.score-updated]="scoreUpdated">
         <div class="team-name">{{ teamName }}</div>
         <div class="team-points">{{ score }}</div>
       </div>
@@ -120,17 +120,50 @@ import { CommonModule } from '@angular/common';
       }
 
       .team-points {
+        display: inline-block;
         font-size: 3rem;
         font-weight: 700;
         line-height: 1;
         text-shadow: 0 2px 4px rgba(0,0,0,0.2);
       }
+
+      .team-score.score-updated .team-points {
+        animation: score-award 1200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      @keyframes score-award {
+        0% { transform: scale(1); color: white; }
+        45% { transform: scale(1.24); color: #ffd700; }
+        100% { transform: scale(1); color: white; }
+      }
     `,
   ],
 })
-export class TeamScoreComponent {
+export class TeamScoreComponent implements OnChanges, OnDestroy {
   @Input() teamId: 'A' | 'B' = 'A';
   @Input() teamName = '';
   @Input() score = 0;
   @Input() buzzerState: 'idle' | 'ready' | 'buzzed' = 'idle';
+
+  scoreUpdated = false;
+  private scoreAnimationTimer: ReturnType<typeof setTimeout> | null = null;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const scoreChange = changes['score'];
+    if (!scoreChange || scoreChange.firstChange || scoreChange.previousValue === scoreChange.currentValue) return;
+
+    this.scoreUpdated = false;
+    requestAnimationFrame(() => {
+      this.scoreUpdated = true;
+      if (this.scoreAnimationTimer) clearTimeout(this.scoreAnimationTimer);
+      this.scoreAnimationTimer = setTimeout(() => {
+        this.scoreUpdated = false;
+        this.scoreAnimationTimer = null;
+      }, 1200);
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.scoreAnimationTimer) clearTimeout(this.scoreAnimationTimer);
+  }
 }

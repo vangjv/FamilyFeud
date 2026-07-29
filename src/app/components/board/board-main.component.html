@@ -27,7 +27,7 @@
       <!-- Round Points -->
       @if (currentRound()) {
         <div class="round-score-display">
-          <span class="label">ROUND</span>
+          <span class="label">ROUND {{ gameState()?.roundNumber }} ×{{ currentRound()?.multiplier }}</span>
           <span class="value">{{ currentRound()?.roundPoints || 0 }}</span>
         </div>
       }
@@ -41,7 +41,7 @@
         }
 
         <!-- Question Display -->
-        @if (gameState()) {
+        @if (gameState() && gamePhase() !== 'GAME_OVER') {
           <app-question-display
             [currentRound]="currentRound()"
             [gamePhase]="gamePhase()"
@@ -49,6 +49,13 @@
             [teamBName]="teamB().name"
             [questionVisible]="questionVisible()">
           </app-question-display>
+        }
+
+        @if (gamePhase() === 'GAME_OVER') {
+          <div class="game-over-board">
+            <h2>{{ gameState()?.gameWinner === 'DRAW' ? 'GAME ENDS IN A DRAW' : (gameState()?.gameWinner === 'A' ? teamA().name : teamB().name) + ' WINS THE GAME!' }}</h2>
+            <p>Final score {{ teamA().totalScore }} – {{ teamB().totalScore }}</p>
+          </div>
         }
 
         <!-- Answer Board -->

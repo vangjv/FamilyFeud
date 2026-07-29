@@ -9,12 +9,12 @@
   <!-- Question Loaded -->
   <div class="question-container" *ngIf="hasQuestion">
     <!-- Question Text (visible when questionVisible is true) -->
-    <div class="question-text" *ngIf="questionVisible && !showDecisionOnly">
+    <div class="question-text animate-slide-in" *ngIf="questionVisible && !showDecisionOnly && !showSteal">
       <h1>{{ questionText }}</h1>
     </div>
 
     <!-- Hidden Question Placeholder (when question is hidden but no decision to show) -->
-    <div class="question-hidden" *ngIf="!questionVisible && !showDecisionOnly">
+    <div class="question-hidden animate-slide-in" *ngIf="!questionVisible && !showDecisionOnly && !showSteal">
       <h2>{{ answerCount }} answers on the board</h2>
     </div>
 
@@ -22,6 +22,12 @@
     <div class="decision-display animate-slide-in" *ngIf="showDecisionOnly">
       <div class="decision-content" [class.play]="decision === 'PLAY'" [class.pass]="decision === 'PASS'">
         <h2>{{ decisionText }}</h2>
+      </div>
+    </div>
+
+    <div class="decision-display steal-display animate-slide-in" *ngIf="showSteal">
+      <div class="decision-content steal">
+        <h2>{{ stealTeamName }} has a chance to STEAL!</h2>
       </div>
     </div>
   </div>

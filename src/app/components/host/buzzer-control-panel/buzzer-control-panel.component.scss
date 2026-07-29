@@ -107,6 +107,26 @@
       }
     }
   }
+
+  .decision-confirmation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 4px;
+    background: #e8f5e9;
+    color: #155724;
+
+    mat-icon {
+      color: #2e7d32;
+    }
+
+    div {
+      display: grid;
+      gap: 2px;
+    }
+  }
 }
 
 @keyframes pulse {

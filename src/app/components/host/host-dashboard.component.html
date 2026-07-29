@@ -47,11 +47,17 @@
                   </div>
                   <div class="question-text">{{ currentQuestionText }}</div>
                 </div>
+                <div class="round-rules" *ngIf="gamePhase !== 'GAME_OVER'">
+                  Round {{ displayedRoundNumber }} of {{ maxRounds }} · points ×{{ roundMultiplier }}
+                </div>
+                <div class="game-over-message" *ngIf="gamePhase === 'GAME_OVER'">
+                  {{ getGameWinnerName() }} — final score {{ teamA.totalScore }} to {{ teamB.totalScore }}
+                </div>
                 <button
                   mat-raised-button
                   color="primary"
                   class="next-question-btn"
-                  [disabled]="queueLength === 0"
+                  [disabled]="!canLoadNextQuestion"
                   (click)="loadNextQuestion()"
                 >
                   <mat-icon>play_arrow</mat-icon>

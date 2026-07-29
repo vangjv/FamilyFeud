@@ -28,6 +28,12 @@ export interface Round {
   /** Number of strikes accumulated (0-3) */
   strikeCount: number;
 
+  /** Team with the current steal opportunity after three strikes */
+  stealTeam: 'A' | 'B' | null;
+
   /** Total points accumulated in this round */
   roundPoints: number;
+
+  /** Multiplier applied when this round is awarded */
+  multiplier: number;
 }

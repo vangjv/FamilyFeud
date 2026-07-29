@@ -76,5 +76,13 @@
         </button>
       </div>
     </div>
+
+    <div class="decision-confirmation" *ngIf="currentPhase() === GamePhase.PLAYING">
+      <mat-icon>campaign</mat-icon>
+      <div>
+        <strong>{{ getWinnerName() }} chose {{ gameState()?.currentRound?.decision }}</strong>
+        <span>{{ getPlayingTeamName() }} is playing this round.</span>
+      </div>
+    </div>
   </mat-card-content>
 </mat-card>

@@ -1,26 +1,10 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { trigger, state, style, transition, animate } from '@angular/animations';
 
 @Component({
   selector: 'app-strike-indicator',
   standalone: true,
   imports: [CommonModule],
-  animations: [
-    trigger('strikeAnimation', [
-      state('inactive', style({
-        transform: 'scale(1)',
-        opacity: 0.3,
-      })),
-      state('active', style({
-        transform: 'scale(1.2)',
-        opacity: 1,
-      })),
-      transition('inactive => active', [
-        animate('300ms ease-out')
-      ]),
-    ]),
-  ],
   template: `
     <div class="strike-indicator">
       <h2 class="strike-label">STRIKES</h2>
@@ -29,7 +13,6 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
           *ngFor="let strike of [1, 2, 3]"
           class="strike-symbol"
           [class.active]="strike <= strikeCount"
-          [@strikeAnimation]="strike <= strikeCount ? 'active' : 'inactive'"
         >
           <span class="x-symbol">X</span>
         </div>
@@ -81,6 +64,13 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
         background-color: #f44336;
         border-color: #d32f2f;
         box-shadow: 0 0 20px rgba(244, 67, 54, 0.8);
+        transform: scale(1.2);
+        animation: strike-hit 300ms ease-out;
+      }
+
+      @keyframes strike-hit {
+        from { transform: scale(1); opacity: 0.3; }
+        to { transform: scale(1.2); opacity: 1; }
       }
 
       .x-symbol {

@@ -52,6 +52,23 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
   questionVisible: boolean = true;
   hasQuestionLoaded: boolean = false;
   currentQuestionText: string | null = null;
+  roundNumber = 0;
+  maxRounds = 3;
+  roundMultiplier = 1;
+  gameWinner: 'A' | 'B' | 'DRAW' | null = null;
+  gamePhase: GamePhase = GamePhase.SETUP;
+
+  get canLoadNextQuestion(): boolean {
+    return this.queueLength > 0 && !this.hasQuestionLoaded && this.gamePhase !== GamePhase.GAME_OVER;
+  }
+
+  get displayedRoundNumber(): number {
+    if (this.hasQuestionLoaded) {
+      return this.roundNumber || 1;
+    }
+
+    return Math.min(this.roundNumber + 1, this.maxRounds);
+  }
 
   private destroy$ = new Subject<void>();
   private boardWindow: Window | null = null;
@@ -105,6 +122,11 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
           this.questionVisible = state.questionVisible;
           this.hasQuestionLoaded = state.currentRound !== null;
           this.currentQuestionText = state.currentRound?.question.questionText || null;
+          this.roundNumber = state.roundNumber;
+          this.maxRounds = state.maxRounds;
+          this.roundMultiplier = state.currentRound?.multiplier || Math.min(state.roundNumber + 1, state.maxRounds);
+          this.gameWinner = state.gameWinner;
+          this.gamePhase = state.phase;
         }
       });
 
@@ -179,10 +201,18 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
   }
 
   loadNextQuestion(): void {
+    if (!this.canLoadNextQuestion) return;
     this.gameStateService.loadNextFromQueue();
   }
 
   toggleQuestionVisibility(): void {
     this.gameStateService.toggleQuestionVisibility();
+  }
+
+  getGameWinnerName(): string {
+    if (this.gameWinner === 'DRAW') return 'The game is a draw';
+    if (this.gameWinner === 'A') return `${this.teamA.name} wins`;
+    if (this.gameWinner === 'B') return `${this.teamB.name} wins`;
+    return '';
   }
 }

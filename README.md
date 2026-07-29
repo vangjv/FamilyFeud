@@ -1,210 +1,345 @@
-# Family Feud Game Application
+# Family Feud Game
 
-A dual-window Family Feud game built with **Angular 19+** where a Host window controls gameplay and syncs in real-time to a read-only Board window using the BroadcastChannel API. Perfect for hosting game nights, events, or just having fun with family and friends!
+An original, browser-based survey game built with Angular 20. The game uses two synchronized
+windows:
 
-## ✨ Features
+- `/host` is the interactive control console and the source of truth.
+- `/board` is the read-only display intended for a second screen or projector.
 
-- **🎮 Dual-Window Architecture**: Host controls + Board display for separate screens/projector
-- **⚡ Real-time Synchronization**: Sub-100ms sync between Host and Board via BroadcastChannel API
-- **🔊 Buzzer Competition**: Keyboard-based buzzer system with configurable keys and conflict detection
-- **🎯 Answer Reveals**: Smooth animations for revealing answers with point tracking
-- **📊 Score Management**: Automatic and manual scoring with strike tracking (up to 3)
-- **📚 Question Library**: Import questions from JSON, search, queue, and preview
-- **♿ Accessibility**: High contrast mode and large text mode for different displays
-- **🔌 Offline Capable**: Fully functional after initial page load (no backend required)
+The windows synchronize in real time through the browser's `BroadcastChannel` API. No backend,
+account, or internet service is required after the application has been served.
 
-## 🚀 Quick Start
+## Current state
 
-### Prerequisites
+The complete three-round game flow is implemented:
 
-- **Node.js** 18+ and **npm** 9+ installed
-- Modern browser: Chrome 54+, Firefox 38+, Edge 79+, or Safari 15.4+
+- team names and distinct, configurable buzzer keys
+- JSON question import, search, preview, direct loading, and queue management
+- synchronized face-off with first-buzz locking and reset
+- explicit play/pass decision and playing-team display
+- answer reveals, round totals, and three-strike tracking
+- one explicit steal opportunity after the third strike
+- unambiguous round awards and manual score correction
+- ×1, ×2, and ×3 round multipliers
+- synchronized final score, winner, or draw after round three
+- board refresh/reopen recovery and visible host connection status
+- original synthesized sound cues with mute and volume controls
+- high-contrast and large-text board modes
+- keyboard focus, responsive host controls, and projector layouts verified at 1080p and 4K
 
-### Installation
+All P0 and P1 criteria in [PLAN.md](PLAN.md) pass. Fast Money, a guided built-in starter pack,
+and deployment automation remain optional P2 work.
+
+## Requirements
+
+- Node.js `^20.19.0`, `^22.12.0`, or `>=24.0.0`
+- npm 8 or newer
+- a modern browser with `BroadcastChannel` support
+
+A current Chromium-based browser is recommended for hosting. The host and board must run on the
+same device, browser profile, and origin; `BroadcastChannel` is not a network connection between
+separate computers.
+
+## Start the game
+
+Install dependencies:
 
 ```bash
-# Clone the repository
-git clone <repository-url>
-cd FamilyFeud
-
-# Install dependencies
 npm install
+```
 
-# Start development server
+Start the Angular development server:
+
+```bash
 npm start
 ```
 
-### Running the Game
+The command serves the application at `http://localhost:4200`. It does not open a browser
+automatically.
 
-1. **Start the server**: `npm start` (opens at `http://localhost:4200/host`)
-2. **Open Host Dashboard**: Automatically opens, or navigate to `/host`
-3. **Configure Teams**: Set team names and buzzer keys (default: `a` for Team A, `l` for Team B)
-4. **Load Questions**: Import `allQuestions.json` or your own question file
-5. **Open Board Window**: Click "🖥️ Open Board Window" button (opens popup at `/board`)
-6. **Position Board**: Move Board window to second screen/projector
-7. **Play Game**: Use Host controls to run face-offs, reveal answers, track strikes, award points!
+1. Open `http://localhost:4200/host`.
+2. Click **Open Board Window** on the host.
+3. Allow popups if the browser blocks the board window.
+4. Move the board window to the second display or projector and make it full screen.
+5. Confirm that the board shows **Connected**.
 
-### Sample Question Format
+You can also open `http://localhost:4200/board` manually in another window in the same browser
+profile.
 
-Questions are stored in JSON format (see `allQuestions.json`):
+## Set up a game
+
+### 1. Configure teams
+
+Open the host's **Setup** tab.
+
+- Enter a name for Team A and Team B.
+- Click each buzzer-key field and press the desired key.
+- Use two distinct keys. The defaults are `a` for Team A and `l` for Team B.
+- Function keys F1–F12 and duplicate keys are rejected.
+
+The keyboard connected to the host computer is the contestant buzzer. Keep the host window
+focused during each face-off.
+
+### 2. Configure the board and sound
+
+The **Setup** tab also provides:
+
+- **High Contrast Mode**
+- **Large Text Mode**
+- **Show Connection Status**
+- **Mute/Unmute sound cues**
+- **Cue volume**
+
+These settings are controlled by the host and synchronized to the board. The sound cues are
+original Web Audio tones and never block gameplay if audio is unavailable.
+
+### 3. Import questions
+
+Open the **Questions** tab, choose **Import Questions from JSON**, and select a question file.
+For a quick game, use [public/sample-questions.json](public/sample-questions.json).
+
+Import at least three questions for a complete game. Each library item can be:
+
+- **Previewed** without loading it onto the board
+- **Queued** for later rounds
+- **Loaded** immediately when no round is active
+
+The **Next Question** queue action is intentionally disabled during an active round and after
+game over.
+
+## How to play
+
+### 1. Load the round
+
+Load a question directly from the library or select **Next Question** from the queue. The board
+shows the question and numbered answer slots without rendering hidden answer text or points.
+
+The game has three rounds:
+
+| Round | Multiplier |
+| --- | ---: |
+| 1 | ×1 |
+| 2 | ×2 |
+| 3 | ×3 |
+
+### 2. Run the face-off
+
+1. On **Game Control**, click **Start Face-off**.
+2. The first team to press its configured key wins the face-off.
+3. Later keypresses are ignored.
+4. Use **Reset Buzzers** if the face-off needs to be rerun.
+5. Ask the winning team whether it wants to play or pass, then click **PLAY** or **PASS**.
+
+Both host and board identify the face-off winner, the decision, and which team is playing.
+
+### 3. Reveal answers and record misses
+
+- For a correct response, click **Reveal** beside the matching answer.
+- An answer can be revealed only once.
+- Revealed points are added to the round total.
+- For an incorrect response, click **Add Strike**.
+
+Strike controls become active only after play/pass is decided. The third strike automatically
+moves the round into the steal phase.
+
+### 4. Resolve the round
+
+If the playing team completes the round before three strikes, use **Award to _Team Name_**.
+
+After three strikes, the opposing team receives one steal attempt:
+
+- Click **Confirm steal for _Team Name_** if the steal succeeds.
+- Click **Missed steal — award _Team Name_** if it fails.
+
+The host shows the exact calculation before awarding:
+
+```text
+revealed round points × round multiplier = awarded points
+```
+
+An award ends the round and can be applied only once. Manual score overrides remain available
+for corrections and stay synchronized with the board.
+
+### 5. Continue and finish
+
+After rounds one and two:
+
+1. Open **Questions**.
+2. Load another question directly or use **Next Question**.
+3. Repeat the face-off, play/pass, reveal, strike, and award flow.
+
+After round three, the host and board show the final score and the winner or draw. Further
+question loading is disabled for that game.
+
+To start a completely new session, refresh the host and accept the active-game navigation
+warning. Refresh or reopen the board if it does not immediately show the new setup state.
+Refreshing the host resets the in-memory game state.
+
+## Question file format
+
+Question files are JSON objects. Each key is a question, and its value is an array containing
+one to eight `[answer, points]` pairs:
 
 ```json
 {
-  "Name something you'd find in a kitchen": [
+  "Name something you find in a kitchen": [
     ["Refrigerator", 45],
     ["Stove", 32],
     ["Sink", 18],
     ["Microwave", 5]
+  ],
+  "Name a popular pet": [
+    ["Dog", 65],
+    ["Cat", 28],
+    ["Fish", 4],
+    ["Bird", 3]
   ]
 }
 ```
 
-Each answer is `[text, points]` - answers are automatically sorted by points (highest first).
+Import rules:
 
-## 🎯 Project Constitution
+- question and answer text must be non-empty
+- each point value must be a positive, finite number
+- a question can contain at most eight answers
+- duplicate questions are rejected after the first occurrence
+- HTML entities are decoded
+- valid answers are sorted from highest to lowest points
 
-This project follows a set of **core principles** documented in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). All contributors must review and comply with these principles:
+The import result reports accepted questions and any validation warnings.
 
-- **Component-Based Architecture**: Single responsibility, service-managed state
-- **Synchronization-First Design**: Host = source of truth, Board = read-only display
-- **Data Quality & Validation**: Validates and decodes HTML entities in questions
-- **Keyboard Accessibility**: Conflict detection, configurable keys, no F1-F12
-- **Progressive Enhancement**: MVP-first, offline-capable
-- **Responsive Display**: 1080p and 4K support with accessibility modes
+## Host and board responsibilities
 
-See the constitution for detailed requirements and rationale.
+### Host
 
-## 🎮 Gameplay Guide
+The host changes game state and contains all controls:
 
-### Host Controls
+- team and buzzer setup
+- question library and queue
+- face-off and play/pass controls
+- question visibility
+- answer reveals
+- strikes and steals
+- scoring and manual correction
+- board accessibility, connection-status, and sound settings
 
-1. **Team Setup**: Configure team names and buzzer keys (avoid conflicts!)
-2. **Question Management**: Search, preview, and queue questions
-3. **Face-Off**: Start buzzer competition - first team to press wins
-4. **Decision**: Winner chooses Play or Pass
-5. **Answer Reveal**: Click answers to reveal and add points to round total
-6. **Strike Management**: Add strikes (max 3) for incorrect guesses
-7. **Award Points**: Give round points to winning team
+### Board
 
-### Board Display
+The board is read-only. It displays:
 
-The Board window is **read-only** and shows:
-- Question text
-- Answer slots (revealed as host clicks them)
-- Current round points
-- Team scores
-- Strike indicators (0-3)
-- Face-off winner and Play/Pass decisions
+- connection health
+- round number, multiplier, and round total
+- team names and scores
+- question or current decision
+- hidden/revealed answer slots
+- face-off state and winner
+- play/pass and steal messaging
+- strikes
+- final winner or draw
 
-### Accessibility Features
+If the host closes, the board retains the last state and reports that the host window is
+required. Reopening the board requests and restores the host's current state.
 
-On the **Board window**, toggle:
-- **🌓 High Contrast**: Black background, white text for better visibility
-- **🔤 Large Text**: Increases font sizes by 50%+ for distance viewing
+## Troubleshooting
 
-Settings are saved in localStorage and persist across sessions.
+### The board window does not open
 
-## 🏗️ Architecture
+Allow popups for `localhost`, or open `http://localhost:4200/board` manually in another window.
 
-### Tech Stack
+### The board does not connect
 
-- **Angular 19+** with standalone components (no NgModules)
-- **TypeScript** (strict mode)
-- **Angular Material** (Host UI)
-- **@ngbracket/ngx-layout** (responsive layouts)
-- **RxJS** (reactive state management)
-- **BroadcastChannel API** (window synchronization)
+- Keep the host window open.
+- Confirm both windows use the same origin and browser profile.
+- Do not use a private window for only one side.
+- Refresh or reopen the board to request the current host state.
 
-### Project Structure
+### A buzzer key does not respond
 
-```
-src/app/
-├── components/
-│   ├── host/          # Host dashboard and controls
-│   ├── board/         # Board display components
-│   └── shared/        # Shared components (scores, status)
-├── services/          # Business logic and state management
-├── models/            # TypeScript interfaces
-└── utils/             # Helper functions
-```
+- Confirm **Start Face-off** shows that the buzzers are active.
+- Keep focus on the host window.
+- Verify that the two teams have different, non-function keys.
+- Use **Reset Buzzers** before rerunning a face-off.
 
-### Key Services
+### Next Question is disabled
 
-- **GameStateService**: Single source of truth for game state
-- **SyncService**: BroadcastChannel messaging between Host/Board
-- **BuzzerService**: Keyboard event handling for face-offs
-- **QuestionService**: Question import, validation, search
-- **ValidationService**: HTML entity decoding, data validation
-- **BoardSettingsService**: Accessibility settings (high contrast, large text)
+Finish the current round first. It also remains disabled after the third round because the game
+is over.
 
-## 🛠️ Development
+### Sound is silent
 
-### Development Server
+Check the mute and volume controls under **Setup**. Browsers may require a host interaction before
+starting Web Audio; cue failures are non-blocking.
 
-```bash
-npm start
-# Opens http://localhost:4200/host
-```
+## Development and verification
 
-The app will automatically reload when you modify source files.
-
-### Building for Production
+Build the production application:
 
 ```bash
 npm run build
-# Output: dist/family-feud/browser/
 ```
 
-Optimized for performance with production builds.
+Build output is written to `dist/AngularSpecKitTemplate/browser/`.
 
-### Code Scaffolding
-
-Generate new components using Angular CLI:
+Run the maintained unit suite:
 
 ```bash
-ng generate component component-name
-ng generate service service-name
-ng generate --help  # See all options
+npm run test:unit
 ```
 
-### Testing
+Run the synchronized host/board Playwright suite:
 
-This is a hobby project without formal testing requirements. The `npm test` command exists but tests are not maintained.
+```bash
+npm run test:e2e
+```
 
-## 🌐 Browser Requirements
+Run evidence mode with screenshots, traces, and page videos:
 
-| Browser | Minimum Version | Notes |
-|---------|----------------|-------|
-| Chrome  | 54+ | ✅ Recommended |
-| Firefox | 38+ | ✅ Supported |
-| Edge    | 79+ | ✅ Supported |
-| Safari  | 15.4+ | ⚠️ BroadcastChannel support varies |
+```bash
+npm run test:evidence
+```
 
-**Required APIs**:
-- BroadcastChannel (cross-window messaging)
-- localStorage (settings persistence)
-- CSS Grid (responsive layouts)
-- ES6+ (Arrow functions, async/await)
+Run the standard completion gate:
 
-## 📚 Documentation
+```bash
+npm run verify
+```
 
-- **Spec**: [`specs/001-family-feud-game/spec.md`](specs/001-family-feud-game/spec.md) - Feature requirements
-- **Data Model**: [`specs/001-family-feud-game/data-model.md`](specs/001-family-feud-game/data-model.md) - All interfaces
-- **Sync Events**: [`specs/001-family-feud-game/contracts/sync-events.md`](specs/001-family-feud-game/contracts/sync-events.md) - Event definitions
-- **Quickstart**: [`specs/001-family-feud-game/quickstart.md`](specs/001-family-feud-game/quickstart.md) - Integration guide
+The current verified baseline is 10 unit tests and 16 synchronized browser scenarios. Evidence
+is written under `.artifacts/playwright/evidence/`.
 
-## 🤝 Contributing
+## Architecture
 
-1. Review the **constitution** in `.specify/memory/constitution.md`
-2. Follow **Angular best practices** (standalone components, signals, strict TypeScript)
-3. Maintain **single source of truth** pattern (Host → Board)
-4. Validate **all external data** (questions, localStorage)
-5. Test with **dual windows** (Host + Board popup)
+- Angular 20 standalone components with zoneless change detection
+- TypeScript and RxJS state management
+- Angular Material host controls
+- `GameStateService` as the host-owned source of truth
+- `BroadcastChannel` synchronization through `SyncService`
+- full-state snapshots rendered by the read-only board
+- synthesized Web Audio feedback with non-blocking error handling
+- no backend or production database
 
-## 📝 License
+Project structure:
 
-This is a hobby project. See LICENSE file for details.
+```text
+src/app/
+├── components/
+│   ├── host/       # Interactive host dashboard and controls
+│   ├── board/      # Read-only projector display
+│   └── shared/     # Scores and connection status
+├── models/         # Game, round, question, and synchronization types
+├── services/       # State, sync, questions, buzzer, validation, and audio
+└── utils/          # Key-conflict and text helpers
+```
 
-## 🙏 Acknowledgments
+Additional design and acceptance details are available in:
 
-Built with Angular 19+ and inspired by the classic Family Feud game show. Question data sourced from public question banks.
+- [PLAN.md](PLAN.md)
+- [Game specification](specs/001-family-feud-game/spec.md)
+- [Data model](specs/001-family-feud-game/data-model.md)
+- [Synchronization contract](specs/001-family-feud-game/contracts/sync-events.md)
+- [Project constitution](.specify/memory/constitution.md)
+
+## Visual and content direction
+
+The game uses an original deep-blue and gold television quiz-show style. It does not include
+third-party logos, exact television sets, copyrighted theme music, or branded visual assets.

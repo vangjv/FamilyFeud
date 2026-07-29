@@ -162,6 +162,12 @@
           background: linear-gradient(135deg, #9c27b0 0%, #ba68c8 100%);
         }
 
+        &.steal {
+          background: linear-gradient(135deg, #d32f2f 0%, #ff7043 100%);
+          border: 3px solid #ffd700;
+          animation: pulse 1.2s ease-in-out infinite;
+        }
+
         h2 {
           font-size: 2.5rem;
           font-weight: bold;

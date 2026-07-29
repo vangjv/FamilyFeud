@@ -14,6 +14,9 @@ export enum RoundPhase {
   /** Answers being revealed, strikes accumulating */
   PLAYING = 'PLAYING',
 
+  /** Opposing team may steal after the third strike */
+  STEAL = 'STEAL',
+
   /** Round complete */
   ENDED = 'ENDED',
 }

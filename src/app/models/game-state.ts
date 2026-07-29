@@ -26,6 +26,15 @@ export interface GameState {
   /** Queue of question IDs for upcoming rounds */
   questionQueue: string[];
 
+  /** Number of the currently loaded or most recently completed round */
+  roundNumber: number;
+
+  /** Total number of rounds in the standard game */
+  maxRounds: number;
+
+  /** Winner after the final round, or DRAW for a tie */
+  gameWinner: 'A' | 'B' | 'DRAW' | null;
+
   /** Board display settings */
   boardSettings: BoardSettings;
 
