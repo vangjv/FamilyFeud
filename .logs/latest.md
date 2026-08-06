@@ -1,5 +1,38 @@
 # Latest Iteration
 
+## 2026-08-06 — Recorded Full-Game Playthrough and UX Audit
+
+- Scope: user-requested synchronized real-game playthrough, continuous host/board video capture,
+  visual review, error-mode exploration, and UX report. No application behavior was changed.
+- Game: Anderson Family defeated Bennett Family 486–77 over three rounds. The flow covered Play,
+  Pass, named answer reveals, three strikes, a successful steal, a missed steal, ×1/×2/×3 scoring,
+  late-buzzer rejection, board refresh recovery, and the terminal winner state.
+- Files added: `e2e/review-playthrough.spec.ts` and `PLAYTHROUGH-UX-REPORT.md`.
+- Baseline commands and outcomes:
+  - `npm run build`: passed; the three existing component-style budget warnings remain.
+  - focused existing three-round evidence run: 1 passed.
+  - dedicated recorded playthrough evidence run: 1 passed in 1.5 minutes.
+  - `npm run test:unit`: 19 passed.
+  - `npm run test:e2e`: 18 passed in 5.2 minutes.
+  - `npm run test:evidence`: 18 passed in 5.7 minutes with regenerated videos and traces.
+- Browser assertions: host and board ran in one context at 1440×900 and 1920×1080 respectively;
+  synchronization, exact scores, multiplier math, winner, disabled states, refresh recovery,
+  required board bounds, no board scroll, and zero collected console/page errors passed.
+- Video validation: both final named WebM files loaded in Chromium and were successfully sought at
+  four timeline positions after the full evidence regeneration. Host duration is 64.320 seconds;
+  board duration is 62.440 seconds.
+- Evidence:
+  `.artifacts/playwright/evidence/review-playthrough-records-73650-ound-family-game-for-review-chromium-evidence/`
+  contains `host-complete-game.webm`, `board-complete-game.webm`, `trace.zip`, milestone
+  screenshots, and sampled video frames.
+- Visual/UX findings: no critical functional defect; highest-priority opportunities are reversible
+  high-impact host actions, a more explicit board face-off winner, stable accessible naming for
+  question visibility, a sticky phase-action area, unique answer-reveal labels, serialized reveal
+  motion, and richer idle/between-round staging. Full analysis: `PLAYTHROUGH-UX-REPORT.md`.
+- Remaining warnings: the three pre-existing component-style budget warnings remain; there were
+  no build, unit, browser assertion, console, or page-error failures.
+- Next action: hand off the recordings and report.
+
 ## 2026-07-29 — Host Game-Control Hierarchy
 
 - Criterion: P1-02 Host fit refinement requested by the user.
