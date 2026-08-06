@@ -14,5 +14,5 @@ export interface Question {
   answers: Answer[];
 
   /** Source of question (for debugging/tracking) */
-  source: 'imported' | 'custom';
+  source: 'bundled' | 'imported' | 'custom';
 }

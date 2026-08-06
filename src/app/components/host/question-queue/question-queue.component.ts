@@ -5,7 +5,7 @@ import { Subject, takeUntil, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { GameStateService } from '../../../services/game-state.service';
 import { QuestionService } from '../../../services/question.service';
-import { Question } from '../../../models/question';
+import { GamePhase } from '../../../models/game-phase';
 
 interface QueuedQuestion {
   id: string;
@@ -30,7 +30,7 @@ interface QueuedQuestion {
       <div class="queue-header">
         <button
           class="next-question-button"
-          [disabled]="queuedQuestions.length === 0"
+          [disabled]="!canLoadNextQuestion"
           (click)="loadNextQuestion()"
         >
           ▶️ Next Question
@@ -242,6 +242,7 @@ interface QueuedQuestion {
 })
 export class QuestionQueueComponent implements OnInit, OnDestroy {
   queuedQuestions: QueuedQuestion[] = [];
+  canLoadNextQuestion = false;
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -253,26 +254,34 @@ export class QuestionQueueComponent implements OnInit, OnDestroy {
     // Combine queue and current round to determine which question is loaded
     combineLatest([
       this.gameStateService.questionQueue$,
-      this.gameStateService.currentRound$
+      this.gameStateService.currentRound$,
+      this.gameStateService.currentPhase$
     ])
       .pipe(
         takeUntil(this.destroy$),
-        map(([queueIds, currentRound]) => {
+        map(([queueIds, currentRound, phase]) => {
           const currentQuestionId = currentRound?.question?.id || null;
 
-          return queueIds.map(id => {
-            const question = this.questionService.getQuestionById(id);
-            return {
-              id,
-              questionText: question?.questionText || 'Unknown Question',
-              answerCount: question?.answers.length || 0,
-              isCurrentlyLoaded: id === currentQuestionId
-            };
-          });
+          return {
+            questions: queueIds.map(id => {
+              const question = this.questionService.getQuestionById(id);
+              return {
+                id,
+                questionText: question?.questionText || 'Unknown Question',
+                answerCount: question?.answers.length || 0,
+                isCurrentlyLoaded: id === currentQuestionId
+              };
+            }),
+            canLoadNextQuestion:
+              queueIds.length > 0 &&
+              currentRound === null &&
+              phase !== GamePhase.GAME_OVER
+          };
         })
       )
-      .subscribe(questions => {
+      .subscribe(({ questions, canLoadNextQuestion }) => {
         this.queuedQuestions = questions;
+        this.canLoadNextQuestion = canLoadNextQuestion;
       });
   }
 
@@ -285,6 +294,8 @@ export class QuestionQueueComponent implements OnInit, OnDestroy {
    * Loads the next question from the queue
    */
   loadNextQuestion(): void {
+    if (!this.canLoadNextQuestion) return;
+
     try {
       const success = this.gameStateService.loadNextFromQueue();
       if (!success) {

@@ -118,4 +118,12 @@ export class QuestionDisplayComponent implements OnChanges {
   get showDecisionOnly(): boolean {
     return this.showDecision && !this.questionVisible;
   }
+
+  get showSteal(): boolean {
+    return this.gamePhase === GamePhase.STEAL && !!this.currentRound?.stealTeam;
+  }
+
+  get stealTeamName(): string {
+    return this.currentRound?.stealTeam === 'A' ? this.teamAName : this.teamBName;
+  }
 }

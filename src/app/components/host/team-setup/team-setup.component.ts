@@ -245,16 +245,19 @@ export class TeamSetupComponent implements OnInit, OnDestroy {
 
     const key = event.key;
 
-    // Update the input field immediately for visual feedback
-    if (teamId === 'A') {
-      this.teamAKey = key;
-    } else {
-      this.teamBKey = key;
-    }
-
-    // Update via service and check for conflicts
+    // Update via service before changing the displayed value. A duplicate key is
+    // rejected by the game state, so keeping the prior display makes it clear
+    // which distinct keys are actually armed for face-off.
     const result = this.gameStateService.updateBuzzerKey(teamId, key);
     this.conflictResult = result;
+
+    if (!result.hasConflict) {
+      if (teamId === 'A') {
+        this.teamAKey = key;
+      } else {
+        this.teamBKey = key;
+      }
+    }
 
     // Clear any existing timeout
     if (this.clearWarningTimeout) {

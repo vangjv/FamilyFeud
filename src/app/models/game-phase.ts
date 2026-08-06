@@ -17,6 +17,12 @@ export enum GamePhase {
   /** Round in play, answers being revealed */
   PLAYING = 'PLAYING',
 
+  /** Opposing team has one opportunity to steal the round */
+  STEAL = 'STEAL',
+
   /** Round ended, points awarded */
   ROUND_ENDED = 'ROUND_ENDED',
+
+  /** All scheduled rounds are complete and the winner is announced */
+  GAME_OVER = 'GAME_OVER',
 }

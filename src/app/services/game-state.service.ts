@@ -100,6 +100,9 @@ export class GameStateService {
       teamB: { ...this.DEFAULT_TEAM_B },
       currentRound: null,
       questionQueue: [],
+      roundNumber: 0,
+      maxRounds: 3,
+      gameWinner: null,
       boardSettings: {
         highContrastMode: false,
         largeTextMode: false,
@@ -259,6 +262,19 @@ export class GameStateService {
       throw new Error('QuestionService not set');
     }
 
+    if (currentState.phase === GamePhase.GAME_OVER) {
+      throw new Error('The game is over. Start a new game before loading another question.');
+    }
+
+    if (currentState.currentRound) {
+      throw new Error('Finish the current round before loading another question.');
+    }
+
+    const roundNumber = currentState.roundNumber + 1;
+    if (roundNumber > currentState.maxRounds) {
+      throw new Error('All scheduled rounds have already been played.');
+    }
+
     const question = this.questionService.getQuestionById(questionId);
     if (!question) {
       throw new Error(`Question with ID ${questionId} not found`);
@@ -279,13 +295,16 @@ export class GameStateService {
       decision: null,
       playingTeam: null,
       strikeCount: 0,
+      stealTeam: null,
       roundPoints: 0,
+      multiplier: roundNumber,
     };
 
     const updatedState: GameState = {
       ...currentState,
       phase: GamePhase.QUESTION_LOADED,
       currentRound: newRound,
+      roundNumber,
       lastUpdated: Date.now(),
     };
 
@@ -342,6 +361,13 @@ export class GameStateService {
 
     if (!currentState.currentRound) {
       throw new Error('No question loaded');
+    }
+
+    // The buzzer service locks after the first keypress, but preserve the
+    // first winner at the source of truth as well in case an input event is
+    // delivered more than once.
+    if (currentState.phase !== GamePhase.FACE_OFF || currentState.currentRound.faceOff) {
+      return;
     }
 
     const faceOffResult: FaceOffResult = {
@@ -434,6 +460,7 @@ export class GameStateService {
       ...currentState,
       phase: GamePhase.PLAYING,
       currentRound: updatedRound,
+      questionVisible: false,
       lastUpdated: Date.now(),
     };
 
@@ -460,6 +487,13 @@ export class GameStateService {
 
     if (!currentState.currentRound) {
       throw new Error('No question loaded');
+    }
+
+    if (
+      currentState.phase !== GamePhase.DECISION &&
+      currentState.phase !== GamePhase.PLAYING
+    ) {
+      throw new Error('Answers can only be revealed after the face-off has a winner');
     }
 
     // Find the answer state
@@ -531,18 +565,33 @@ export class GameStateService {
       throw new Error('No question loaded');
     }
 
+    if (
+      currentState.phase !== GamePhase.PLAYING ||
+      !currentState.currentRound.playingTeam
+    ) {
+      throw new Error('Strikes can only be added while a team is playing');
+    }
+
     if (currentState.currentRound.strikeCount >= 3) {
       throw new Error('Maximum strikes (3) already reached');
     }
 
+    const nextStrikeCount = currentState.currentRound.strikeCount + 1;
+    const stealTeam = nextStrikeCount === 3 && currentState.currentRound.playingTeam
+      ? currentState.currentRound.playingTeam === 'A' ? 'B' : 'A'
+      : null;
     const updatedRound: Round = {
       ...currentState.currentRound,
-      strikeCount: currentState.currentRound.strikeCount + 1,
+      strikeCount: nextStrikeCount,
+      phase: stealTeam ? RoundPhase.STEAL : currentState.currentRound.phase,
+      stealTeam,
     };
 
     const updatedState: GameState = {
       ...currentState,
+      phase: stealTeam ? GamePhase.STEAL : currentState.phase,
       currentRound: updatedRound,
+      questionVisible: stealTeam ? false : currentState.questionVisible,
       lastUpdated: Date.now(),
     };
 
@@ -570,7 +619,22 @@ export class GameStateService {
       throw new Error('No question loaded');
     }
 
-    const pointsToAward = currentState.currentRound.roundPoints;
+    if (currentState.phase !== GamePhase.PLAYING && currentState.phase !== GamePhase.STEAL) {
+      throw new Error('Round points can only be awarded during play or a steal resolution');
+    }
+
+    if (currentState.phase === GamePhase.PLAYING && teamId !== currentState.currentRound.playingTeam) {
+      throw new Error('Round points must be awarded to the team playing the round');
+    }
+
+    if (currentState.phase === GamePhase.STEAL) {
+      const validRecipients = [currentState.currentRound.playingTeam, currentState.currentRound.stealTeam];
+      if (!validRecipients.includes(teamId)) {
+        throw new Error('Round points must be awarded through the steal resolution');
+      }
+    }
+
+    const pointsToAward = currentState.currentRound.roundPoints * currentState.currentRound.multiplier;
     const teamKey = teamId === 'A' ? 'teamA' : 'teamB';
 
     const updatedTeam: Team = {
@@ -578,11 +642,21 @@ export class GameStateService {
       totalScore: currentState[teamKey].totalScore + pointsToAward,
     };
 
+    const provisionalTeamA = teamId === 'A' ? updatedTeam : currentState.teamA;
+    const provisionalTeamB = teamId === 'B' ? updatedTeam : currentState.teamB;
+    const gameOver = currentState.roundNumber >= currentState.maxRounds;
+    const gameWinner: GameState['gameWinner'] = !gameOver
+      ? null
+      : provisionalTeamA.totalScore === provisionalTeamB.totalScore
+        ? 'DRAW'
+        : provisionalTeamA.totalScore > provisionalTeamB.totalScore ? 'A' : 'B';
+
     const updatedState: GameState = {
       ...currentState,
       [teamKey]: updatedTeam,
-      phase: GamePhase.ROUND_ENDED,
+      phase: gameOver ? GamePhase.GAME_OVER : GamePhase.ROUND_ENDED,
       currentRound: null, // Clear current round
+      gameWinner,
       lastUpdated: Date.now(),
     };
 
@@ -596,6 +670,20 @@ export class GameStateService {
         newScore: updatedTeam.totalScore,
       });
     }
+  }
+
+  /** Resolves the opposing team's single steal opportunity after three strikes. */
+  resolveSteal(success: boolean): void {
+    const currentState = this.gameStateSubject.value;
+    const round = currentState?.currentRound;
+    if (!currentState || !round) {
+      throw new Error('No active round to resolve');
+    }
+    if (currentState.phase !== GamePhase.STEAL || !round.stealTeam || !round.playingTeam) {
+      throw new Error('No steal opportunity is active');
+    }
+
+    this.awardPoints(success ? round.stealTeam : round.playingTeam);
   }
 
   /**
@@ -618,10 +706,21 @@ export class GameStateService {
       ...currentState[teamKey],
       totalScore: score,
     };
+    const updatedTeamA = teamId === 'A' ? updatedTeam : currentState.teamA;
+    const updatedTeamB = teamId === 'B' ? updatedTeam : currentState.teamB;
+    const gameWinner: GameState['gameWinner'] =
+      currentState.phase !== GamePhase.GAME_OVER
+        ? currentState.gameWinner
+        : updatedTeamA.totalScore === updatedTeamB.totalScore
+          ? 'DRAW'
+          : updatedTeamA.totalScore > updatedTeamB.totalScore
+            ? 'A'
+            : 'B';
 
     const updatedState: GameState = {
       ...currentState,
       [teamKey]: updatedTeam,
+      gameWinner,
       lastUpdated: Date.now(),
     };
 
@@ -730,13 +829,8 @@ export class GameStateService {
       return true;
     } catch (error) {
       console.error('[GameStateService] Failed to load question from queue:', error);
-      // Remove the failed question from queue
-      const updatedState: GameState = {
-        ...currentState,
-        questionQueue: remainingQueue,
-        lastUpdated: Date.now(),
-      };
-      this.updateState(updatedState);
+      // Loading is transactional: preserve the queue when validation or lookup
+      // fails so the host can retry once the blocking condition is resolved.
       throw error;
     }
   }

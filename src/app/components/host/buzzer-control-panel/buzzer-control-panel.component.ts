@@ -9,6 +9,8 @@ import { BuzzerService } from '../../../services/buzzer.service';
 import { GameState } from '../../../models/game-state';
 import { GamePhase } from '../../../models/game-phase';
 import { RoundPhase } from '../../../models/round-phase';
+import { AudioService } from '../../../services/audio.service';
+import { ScoreControlPanelComponent } from '../score-control-panel/score-control-panel.component';
 
 /**
  * Component for controlling face-off buzzer functionality.
@@ -22,6 +24,7 @@ import { RoundPhase } from '../../../models/round-phase';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
+    ScoreControlPanelComponent,
   ],
   templateUrl: './buzzer-control-panel.component.html',
   styleUrl: './buzzer-control-panel.component.scss',
@@ -37,7 +40,8 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
 
   constructor(
     private gameStateService: GameStateService,
-    private buzzerService: BuzzerService
+    private buzzerService: BuzzerService,
+    private audioService: AudioService
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +68,7 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
           buzzerEvent.timestamp,
           buzzerEvent.keyPressed
         );
+        this.audioService.play('buzzer');
       })
     );
   }
@@ -188,6 +193,15 @@ export class BuzzerControlPanelComponent implements OnInit, OnDestroy {
     return winner === 'A'
       ? state.teamA.name
       : state.teamB.name;
+  }
+
+  getPlayingTeamName(): string {
+    const state = this.gameState();
+    if (!state?.currentRound?.playingTeam) {
+      return '';
+    }
+
+    return state.currentRound.playingTeam === 'A' ? state.teamA.name : state.teamB.name;
   }
 
 

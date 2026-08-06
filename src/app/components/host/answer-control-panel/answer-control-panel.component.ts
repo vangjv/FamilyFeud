@@ -8,6 +8,8 @@ import { GameStateService } from '../../../services/game-state.service';
 import { Round } from '../../../models/round';
 import { Answer } from '../../../models/answer';
 import { AnswerState } from '../../../models/answer-state';
+import { GamePhase } from '../../../models/game-phase';
+import { AudioService } from '../../../services/audio.service';
 
 interface AnswerDisplay {
   answer: Answer;
@@ -49,7 +51,7 @@ interface AnswerDisplay {
               <button
                 mat-raised-button
                 [color]="item.revealed ? 'default' : 'primary'"
-                [disabled]="item.revealed"
+                [disabled]="item.revealed || !canReveal"
                 (click)="revealAnswer(item.answer.id)"
               >
                 <mat-icon>{{ item.revealed ? 'check' : 'visibility' }}</mat-icon>
@@ -185,10 +187,11 @@ export class AnswerControlPanelComponent implements OnInit, OnDestroy {
   currentRound: Round | null = null;
   answerDisplays: AnswerDisplay[] = [];
   roundPoints: number = 0;
+  canReveal = false;
 
   private destroy$ = new Subject<void>();
 
-  constructor(private gameStateService: GameStateService) {}
+  constructor(private gameStateService: GameStateService, private audioService: AudioService) {}
 
   ngOnInit(): void {
     // Subscribe to current round changes
@@ -197,6 +200,13 @@ export class AnswerControlPanelComponent implements OnInit, OnDestroy {
       .subscribe((round) => {
         this.currentRound = round;
         this.updateAnswerDisplays();
+      });
+
+    this.gameStateService.currentPhase$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((phase) => {
+        this.canReveal =
+          phase === GamePhase.DECISION || phase === GamePhase.PLAYING;
       });
   }
 
@@ -240,6 +250,7 @@ export class AnswerControlPanelComponent implements OnInit, OnDestroy {
   revealAnswer(answerId: string): void {
     try {
       this.gameStateService.revealAnswer(answerId);
+      this.audioService.play('reveal');
     } catch (error) {
       console.error('Error revealing answer:', error);
       alert(error instanceof Error ? error.message : 'Failed to reveal answer');

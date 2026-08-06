@@ -8,7 +8,6 @@ import { StrikeIndicatorComponent } from './strike-indicator/strike-indicator.co
 import { TeamScoreComponent } from '../shared/team-score/team-score.component';
 import { ConnectionStatusComponent } from '../shared/connection-status/connection-status.component';
 import { GameState } from '../../models/game-state';
-import { BoardSettings } from '../../models/board-settings';
 import { Team } from '../../models/team';
 import { Round } from '../../models/round';
 import { GamePhase } from '../../models/game-phase';
@@ -115,180 +114,24 @@ export class BoardMainComponent implements OnInit, OnDestroy {
    */
   private handleSyncEvent(event: any): void {
     console.log('[BoardMain] Handling sync event:', event.type, event);
-    switch (event.type) {
-      case SyncEventType.STATE_UPDATE:
-        // Full state update - replace entire state
-        // Animation reset: Angular's change detection will automatically
-        // re-render components with new state, effectively resetting any
-        // in-progress animations when the state is replaced
-        console.log('[BoardMain] Processing STATE_UPDATE:', event.payload);
-        const newState = event.payload as GameState;
-        this.gameState.set(newState);
-        if (newState) {
-          this.teamA.set(newState.teamA);
-          this.teamB.set(newState.teamB);
-          this.currentRound.set(newState.currentRound);
-          this.gamePhase.set(newState.phase);
-          this.questionVisible.set(newState.questionVisible);
-          console.log('[BoardMain] State successfully updated:', {
-            phase: newState.phase,
-            teamA: newState.teamA.name,
-            teamB: newState.teamB.name,
-            hasRound: !!newState.currentRound,
-            questionVisible: newState.questionVisible
-          });
-        } else {
-          console.warn('[BoardMain] Received null gameState in STATE_UPDATE');
-        }
-        break;
-
-      case SyncEventType.TEAM_NAME_CHANGED:
-        // Handle team name change
-        if (this.gameState()) {
-          const { teamId, name } = event.payload;
-          if (teamId === 'A') {
-            this.teamA.update(team => ({ ...team, name }));
-          } else {
-            this.teamB.update(team => ({ ...team, name }));
-          }
-        }
-        break;
-
-      case SyncEventType.QUESTION_LOADED:
-        // Question loaded - update current round
-        const state = this.gameState();
-        if (state) {
-          this.currentRound.set(state.currentRound);
-          this.gamePhase.set(state.phase);
-        }
-        console.log('[Board] Question loaded');
-        break;
-
-      case SyncEventType.FACE_OFF_STARTED:
-        // Face-off started
-        if (this.gameState()) {
-          this.gamePhase.set(GamePhase.FACE_OFF);
-        }
-        console.log('[Board] Face-off started');
-        break;
-
-      case SyncEventType.FACE_OFF_WINNER:
-        // Face-off winner determined
-        if (this.gameState() && event.payload) {
-          // Update current round with face-off result
-          if (this.currentRound()) {
-            this.currentRound.update(round => ({
-              ...round!,
-              faceOff: event.payload.faceOffResult,
-            }));
-          }
-          this.gamePhase.set(GamePhase.DECISION);
-        }
-        console.log('[Board] Face-off winner:', event.payload);
-        break;
-
-      case SyncEventType.DECISION_MADE:
-        // Decision made (Play/Pass)
-        if (this.gameState() && event.payload) {
-          if (this.currentRound()) {
-            this.currentRound.update(round => ({
-              ...round!,
-              decision: event.payload.decision,
-              playingTeam: event.payload.playingTeam,
-            }));
-          }
-          this.gamePhase.set(GamePhase.PLAYING);
-        }
-        console.log('[Board] Decision made:', event.payload);
-        break;
-      case SyncEventType.BOARD_SETTINGS_UPDATE:
-        if (this.gameState()) {
-          const settings = event.payload as BoardSettings;
-          this.gameState.update(state => state ? { ...state, boardSettings: settings } : null);
-        }
-        break;
-
-      case SyncEventType.ANSWER_REVEALED:
-        // Answer revealed
-        const round = this.currentRound();
-        if (round && event.payload) {
-          const answerStateIndex = round.answerStates.findIndex(
-            (state) => state.answerId === event.payload.answerId
-          );
-          if (answerStateIndex !== -1) {
-            const updatedAnswerStates = [...round.answerStates];
-            updatedAnswerStates[answerStateIndex] = {
-              ...updatedAnswerStates[answerStateIndex],
-              revealed: true,
-            };
-            this.currentRound.set({
-              ...round,
-              answerStates: updatedAnswerStates,
-              roundPoints: event.payload.roundPoints,
-            });
-          }
-        }
-        console.log('[Board] Answer revealed:', event.payload);
-        break;
-
-      case SyncEventType.STRIKE_ADDED:
-        // Strike added
-        if (this.currentRound() && event.payload) {
-          this.currentRound.update(round => ({
-            ...round!,
-            strikeCount: event.payload.strikeCount,
-          }));
-        }
-        console.log('[Board] Strike added:', event.payload);
-        break;
-
-      case SyncEventType.POINTS_AWARDED:
-        // Points awarded to team
-        if (this.gameState() && event.payload) {
-          const teamId = event.payload.teamId;
-          if (teamId === 'A') {
-            this.teamA.update(team => ({
-              ...team,
-              totalScore: event.payload.newScore,
-            }));
-          } else {
-            this.teamB.update(team => ({
-              ...team,
-              totalScore: event.payload.newScore,
-            }));
-          }
-          // Clear current round
-          this.currentRound.set(null);
-          this.gamePhase.set(GamePhase.ROUND_ENDED);
-        }
-        console.log('[Board] Points awarded:', event.payload);
-        break;
-
-      case SyncEventType.TEAM_SCORE_CHANGED:
-        // Manual team score update
-        if (this.gameState() && event.payload) {
-          const teamId = event.payload.teamId;
-          if (teamId === 'A') {
-            this.teamA.update(team => ({
-              ...team,
-              totalScore: event.payload.newScore,
-            }));
-          } else {
-            this.teamB.update(team => ({
-              ...team,
-              totalScore: event.payload.newScore,
-            }));
-          }
-        }
-        console.log('[Board] Team score changed:', event.payload);
-        break;
-
-      case SyncEventType.HEARTBEAT:
-        // Heartbeat already handled by connection status
-        break;
-
-      default:
-        console.log('[Board] Unhandled event type:', event.type);
+    if (event.type !== SyncEventType.STATE_UPDATE) {
+      // State updates are sent for every host mutation. Delta messages are retained
+      // for diagnostics, but applying both made a late delta overwrite a newer,
+      // complete round snapshot (for example, showing STEAL with only one strike).
+      return;
     }
+
+    const newState = event.payload as GameState;
+    if (!newState) {
+      console.warn('[BoardMain] Received null gameState in STATE_UPDATE');
+      return;
+    }
+
+    this.gameState.set(newState);
+    this.teamA.set(newState.teamA);
+    this.teamB.set(newState.teamB);
+    this.currentRound.set(newState.currentRound);
+    this.gamePhase.set(newState.phase);
+    this.questionVisible.set(newState.questionVisible);
   }
 }

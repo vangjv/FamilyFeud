@@ -1,0 +1,4 @@
+interface:
+  display_name: "Family Feud Iteration"
+  short_description: "Develop, play-test, and visually verify the game"
+  default_prompt: "Use $family-feud-iterate to implement and verify the next incomplete Family Feud milestone."

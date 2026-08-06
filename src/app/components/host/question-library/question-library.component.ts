@@ -22,11 +22,25 @@ import { Answer } from '../../../models/answer';
       </mat-card-header>
       <mat-card-content>
 
-      <!-- File Upload Section -->
+      <p class="library-intro">
+        Built-in questions are ready to play. Importing your own file is optional and adds
+        its questions to this library.
+      </p>
+
+      <!-- Question File Actions -->
       <div class="upload-section">
-        <label for="fileInput" class="upload-label">
-          <span class="upload-button">📁 Import Questions from JSON</span>
-        </label>
+        <div class="question-file-actions">
+          <label for="fileInput" class="upload-label">
+            <span class="upload-button">📁 Import your questions.json</span>
+          </label>
+          <a
+            class="template-button"
+            href="sample-questions.json"
+            download="questions.json"
+          >
+            ⬇ Download questions.json template
+          </a>
+        </div>
         <input
           id="fileInput"
           type="file"
@@ -121,7 +135,7 @@ import { Answer } from '../../../models/answer';
       </div>
 
       <div class="no-questions" *ngIf="questions().length === 0 && totalQuestions() === 0">
-        <p>No questions loaded. Import a JSON file to get started.</p>
+        <p>No questions are available. Import a questions.json file to continue.</p>
       </div>
 
       <div class="no-results" *ngIf="questions().length === 0 && totalQuestions() > 0">
@@ -182,22 +196,59 @@ import { Answer } from '../../../models/answer';
         margin: 20px 0;
       }
 
+      .library-intro {
+        margin: 16px 0 0;
+        color: #42526e;
+        line-height: 1.5;
+      }
+
+      .question-file-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
       .upload-label {
         cursor: pointer;
       }
 
-      .upload-button {
+      .upload-button,
+      .template-button {
         display: inline-block;
         padding: 12px 24px;
-        background-color: #4caf50;
         color: white;
         border-radius: 4px;
         font-weight: bold;
-        transition: background-color 0.3s;
+        text-decoration: none;
+        transition: background-color 0.3s, transform 0.15s;
+      }
+
+      .upload-button {
+        background-color: #4caf50;
       }
 
       .upload-button:hover {
         background-color: #45a049;
+      }
+
+      .template-button {
+        background-color: #1565c0;
+      }
+
+      .template-button:hover {
+        background-color: #0d47a1;
+      }
+
+      .upload-button:active,
+      .template-button:active {
+        transform: scale(0.98);
+      }
+
+      .upload-label:focus-within .upload-button,
+      .template-button:focus-visible {
+        outline: 3px solid #ffbf47;
+        outline-offset: 3px;
       }
 
       .import-status {

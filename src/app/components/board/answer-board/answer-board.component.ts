@@ -1,6 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { trigger, state, style, transition, animate } from '@angular/animations';
 import { Round } from '../../../models/round';
 import { Answer } from '../../../models/answer';
 
@@ -14,19 +13,6 @@ interface AnswerSlot {
   selector: 'app-answer-board',
   standalone: true,
   imports: [CommonModule],
-  animations: [
-    trigger('revealAnimation', [
-      state('hidden', style({
-        transform: 'rotateX(0deg)',
-      })),
-      state('revealed', style({
-        transform: 'rotateX(180deg)',
-      })),
-      transition('hidden => revealed', [
-        animate('600ms cubic-bezier(0.4, 0.0, 0.2, 1)')
-      ]),
-    ]),
-  ],
   template: `
     <div class="answer-board">
       <div class="answer-grid">
@@ -34,7 +20,7 @@ interface AnswerSlot {
           *ngFor="let slot of answerSlots"
           class="answer-slot-container"
         >
-          <div class="flipper" [@revealAnimation]="slot.revealed ? 'revealed' : 'hidden'">
+          <div class="flipper" [class.revealed]="slot.revealed">
             <!-- Front (Hidden/Number) -->
             <div class="front" [class.empty]="!slot.slotNumber">
               <div class="slot-number" *ngIf="slot.slotNumber">{{ slot.slotNumber }}</div>
@@ -42,7 +28,7 @@ interface AnswerSlot {
 
             <!-- Back (Revealed Answer) -->
             <div class="back">
-              <ng-container *ngIf="slot.answer">
+              <ng-container *ngIf="slot.revealed && slot.answer">
                 <div class="answer-text">{{ slot.answer.text }}</div>
                 <div class="answer-points-container">
                   <div class="answer-points">{{ slot.answer.points }}</div>
@@ -90,7 +76,17 @@ interface AnswerSlot {
         width: 100%;
         height: 100%;
         transform-style: preserve-3d;
-        /* transition handled by angular animation */
+        transform: rotateX(0deg);
+      }
+
+      .flipper.revealed {
+        transform: rotateX(180deg);
+        animation: answer-reveal 600ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes answer-reveal {
+        from { transform: rotateX(0deg); }
+        to { transform: rotateX(180deg); }
       }
 
       .front, .back {

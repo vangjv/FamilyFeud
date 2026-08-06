@@ -5,6 +5,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { GameStateService } from '../../../services/game-state.service';
 import { BoardSettings } from '../../../models/board-settings';
+import { AudioService } from '../../../services/audio.service';
 
 @Component({
   selector: 'app-board-setup',
@@ -15,8 +16,11 @@ import { BoardSettings } from '../../../models/board-settings';
 })
 export class BoardSetupComponent {
   private gameStateService = inject(GameStateService);
+  private audioService = inject(AudioService);
 
   gameState$ = this.gameStateService.gameState$;
+  muted$ = this.audioService.muted$;
+  volume$ = this.audioService.volume$;
 
   toggleHighContrast(currentSettings: BoardSettings) {
     this.gameStateService.updateBoardSettings({
@@ -38,4 +42,7 @@ export class BoardSetupComponent {
       showConnectionStatus: !currentSettings.showConnectionStatus
     });
   }
+
+  toggleMuted(): void { this.audioService.toggleMuted(); }
+  setVolume(event: Event): void { this.audioService.setVolume(Number((event.target as HTMLInputElement).value)); }
 }
