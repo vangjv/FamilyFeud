@@ -28,8 +28,8 @@ The complete three-round game flow is implemented:
 - high-contrast and large-text board modes
 - keyboard focus, responsive host controls, and projector layouts verified at 1080p and 4K
 
-All P0 and P1 criteria in [PLAN.md](PLAN.md) pass. Fast Money and deployment automation remain
-optional P2 work.
+All P0 and P1 criteria in [PLAN.md](PLAN.md) pass. Cloudflare deployment automation is available;
+Fast Money remains optional P2 work.
 
 ## Requirements
 
@@ -190,6 +190,98 @@ question loading is disabled for that game.
 To start a completely new session, refresh the host and accept the active-game navigation
 warning. Refresh or reopen the board if it does not immediately show the new setup state.
 Refreshing the host resets the in-memory game state.
+
+## Deploy to Cloudflare
+
+The app uses **Cloudflare Workers static assets**, following the deployment pattern in
+WhoWantsToBeARich: a Node deployment script, local Wrangler CLI, and `wrangler.toml`.
+Cloudflare Pages can also host an Angular SPA, but Workers matches the existing reference
+project and needs no Worker source file, SSR adapter, database, or runtime backend.
+
+### Configuration and prerequisites
+
+- Use Node.js **22.12+ (22.x) or 24+** for deployment; Wrangler requires Node 22 or newer.
+- Run `npm ci` to install the locked development tools, including Wrangler.
+- Create a Cloudflare account with Workers enabled.
+- The default Worker name is `family-feud`. Change `name` in [wrangler.toml](wrangler.toml)
+  before deploying if you need a different name.
+
+The dependency lock aligns Angular framework/compiler packages on the same patch and uses
+ngx-layout 20, whose peer requirements match Angular/CDK 20. This avoids the previous
+animations/core and ngx-layout/CDK peer conflicts during a clean `npm ci`.
+
+Angular's production output is `dist/AngularSpecKitTemplate/browser`; this casing must match
+`assets.directory` in [wrangler.toml](wrangler.toml), especially on Linux/CI.
+`not_found_handling = "single-page-application"` serves `index.html` for unmatched navigation
+requests, allowing direct visits and refreshes at `/host` and `/board`. Deploy the `browser`
+directory, not its parent. Assets such as questions, fonts, and sounds are included by Angular.
+
+### Local deployment
+
+```powershell
+# One-time authentication; opens a browser
+npx wrangler login
+
+# Build production assets and publish
+npm run deploy
+
+# Build and upload a public version URL without changing production traffic
+npm run deploy:preview
+
+# Build and validate locally; no upload, account, or login required
+npm run deploy:dry-run
+
+# Optional: reuse a previously verified production build
+npm run deploy -- --skip-build
+```
+
+The script runs from the repository root even when invoked from another directory, stops on
+build/CLI errors, checks for `index.html`, and invokes installed CLIs directly through Node
+(including on Windows). Angular cleans its output during a normal build. `--skip-build`
+deliberately trusts the existing output; it does not verify its age or production settings.
+`--preview` and `--dry-run` are mutually exclusive; unknown flags are rejected.
+Wrangler handles authentication and reports permission/account errors. A dry run validates
+the local configuration and build, not account permissions or a live deployment.
+
+Wrangler prints the production URL, normally `https://family-feud.<subdomain>.workers.dev`.
+Preview uploads return a separate version URL; they are **public**, not private staging.
+Use `npm run deploy` for the first deployment to establish the Worker, then use preview
+uploads for later changes. For a custom domain, use **Workers & Pages > family-feud >
+Settings > Domains & Routes** in the Cloudflare dashboard.
+
+### CI and Cloudflare Workers Builds
+
+Store `CLOUDFLARE_API_TOKEN` (Cloudflare's **Edit Cloudflare Workers** token template,
+scoped to the target account) and `CLOUDFLARE_ACCOUNT_ID` in the CI secret store. Never
+commit them or embed them in Angular code; client-side bundles are public.
+
+```powershell
+npm ci
+npm run deploy
+```
+
+For Cloudflare Workers Builds, select a supported Node version, use `npm run build` as the
+build command and `npm run deploy -- --skip-build` as the deploy command. Local/other CI
+deployments use Wrangler's OAuth login or the API token environment variables above.
+
+### Verify the deployed game
+
+1. Open the printed production or version URL at `/host`, then use **Open Board Window**.
+2. Confirm **Connected**, load a question, run a face-off, choose Play/Pass, reveal an
+   answer, and check that both windows show the same points and strikes.
+3. Refresh `/board` directly and confirm it reconnects to the host without a 404.
+4. Check browser errors and that questions, fonts, and sounds load successfully.
+
+Both windows must use the **same origin and browser profile on the same device**.
+Do not mix production, preview, and custom-domain URLs. Cloudflare hosting does not turn
+`BroadcastChannel` into multiplayer networking or persist the host's in-memory game.
+
+Sources:
+
+- [Cloudflare static assets: get started](https://developers.cloudflare.com/workers/static-assets/get-started/)
+- [Cloudflare SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)
+- [Wrangler commands](https://developers.cloudflare.com/workers/wrangler/commands/)
+- [Version URLs and public preview access](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
 
 ## Question file format
 

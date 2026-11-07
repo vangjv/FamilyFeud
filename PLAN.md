@@ -62,7 +62,10 @@ The project is complete when:
   presentation.
 - [x] **P2-02 Content convenience:** Provide a curated built-in starter pack and smoother game
   setup without weakening import validation. Evidence: `.artifacts/playwright/evidence/complete-round-synchronize-24038--template-remains-available-chromium-evidence/`
-- [ ] **P2-03 Deployment:** Add a documented production/deployment path after local completion.
+- [x] **P2-03 Deployment:** Add a documented production/deployment path after local completion.
+  Evidence: `.logs/latest.md` (2026-11-06), `.artifacts/cloudflare-*.png`, and
+  `.artifacts/playwright/evidence/`. Build, production/preview dry runs, local Wrangler
+  gameplay, and regression gates pass; no live deployment was requested or performed.
 
 ## Required Evidence States
 
@@ -97,3 +100,4 @@ completion. Record one uninterrupted completion video showing the full workflow.
 | 2026-07-28 | P2-02 Content convenience | All 1,828 bundled questions load without a file; template download and additive validated custom imports pass synchronized host/board QA | `.artifacts/playwright/evidence/complete-round-synchronize-24038--template-remains-available-chromium-evidence/` | P2-01 Fast Money or P2-03 deployment |
 | 2026-07-29 | P1-05 Supplied audio and soundboard | All six supplied MP3s have manual play/pause controls; reveal, strike, award, and missed-steal actions trigger matching cues; full browser suites passed twice | `.artifacts/playwright/evidence/complete-round-synchronize-4b35e-s-trigger-the-matching-cues-chromium-evidence/` | P2-01 Fast Money or P2-03 deployment |
 | 2026-07-29 | P1-02 Host control hierarchy | Game Controls, combined Face-Off/Score/Strike controls, and Board Display now follow the requested order and remain reachable at both host viewports; full suites passed twice | `.artifacts/playwright/evidence/complete-round-synchronize-06ac8--required-desktop-viewports-chromium-evidence/` | P2-01 Fast Money or P2-03 deployment |
+| 2026-11-06 | P2-03 Deployment automation | Added reference-pattern Cloudflare Workers SPA configuration and production/preview/dry-run commands; clean install, production build, unit/E2E/evidence gates, local Wrangler gameplay, and four viewport captures pass. Nothing uploaded. | `.logs/latest.md`, `.artifacts/cloudflare-*.png`, `.artifacts/playwright/evidence/` | Authenticate and explicitly run production deployment when ready |

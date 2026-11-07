@@ -1,5 +1,83 @@
 # Latest Iteration
 
+## 2026-11-06 - P2-03 Cloudflare Deployment Automation
+
+- Scope: research Cloudflare hosting and adapt the WhoWantsToBeARich deployment pattern.
+  Initial working tree was clean. FamilyFeud had no Wrangler configuration or deploy script;
+  the reference uses a static-asset-only Worker, SPA fallback, and a Node build/deploy wrapper.
+- Research: Cloudflare's static-assets get-started guide, SPA routing guide, Wrangler command
+  reference, and version-URL documentation. Sources are linked in `README.md`.
+- Files changed: `scripts/deploy.mjs`, `wrangler.toml`, `package.json`, `package-lock.json`,
+  `.gitignore`, `README.md`, `PLAN.md`, and this ledger. Application code and tests unchanged.
+- Implementation:
+  - Worker name `family-feud`; assets `dist/AngularSpecKitTemplate/browser`; SPA fallback
+    supports direct host/board navigation and refresh.
+  - Production, public preview-version upload, and offline dry-run commands; optional
+    skip-build; strict flag validation and exit-code propagation.
+  - Invoke installed Angular/Wrangler entrypoints directly with Node, avoiding Windows shell
+    quoting and implicit npx downloads. Resolve paths from the script, not the caller's cwd.
+  - Disable Wrangler telemetry in script subprocesses; ignore Wrangler cache and local
+    development secret files. No credentials added.
+  - Document Node requirements, OAuth/CI authentication, Workers Builds, domains, preview
+    visibility, deployment checks, and same-origin/same-device synchronization limitations.
+- Dependency prerequisite:
+  - Initial `npm install --package-lock-only` and targeted update attempts failed on existing
+    Angular animations 20.3.26 versus framework/compiler 20.3.15 peers.
+  - Raised framework/compiler minimums to match animations. An intermediate lock refresh
+    with `--force` exposed ngx-layout 21 requiring CDK 21, while this app uses CDK 20.
+  - Selected ngx-layout 20.0.1 with matching Angular/CDK peer requirements; normal
+    `npm install --package-lock-only` and **plain `npm ci` passed**, without force or
+    legacy-peer-deps. Final framework/compiler lock is consistently 20.3.35.
+  - `npm ls --depth=0`: passed, no invalid top-level dependencies.
+- Commands and outcomes:
+  - `node --check scripts/deploy.mjs`: passed.
+  - Help command: passed. Conflicting preview/dry-run and unknown options: both rejected
+    with exit 1 before building or uploading.
+  - `npm run deploy:dry-run`: production build passed, Wrangler read 51 asset files and
+    exited without uploading or requiring authentication.
+  - `npm run deploy:dry-run -- --skip-build`: passed after final script edits.
+  - Absolute-script dry-run/skip-build invoked with WhoWantsToBeARich as cwd: passed;
+    Wrangler used FamilyFeud's configuration and assets, not the caller's.
+  - `wrangler versions upload --config .\wrangler.toml --dry-run`: passed locally,
+    confirming the preview upload command accepts this static-only configuration.
+  - `npm run test:unit`: 19 passed.
+  - `npm run test:e2e`: 18 passed (4.0 minutes); includes `npm run build`.
+  - First `npm run test:evidence`: 17 passed, one transient animation-poll failure at
+    `e2e/complete-round.spec.ts:330` (strike animation was no longer running).
+  - `npm run test:evidence -- --grep 'visual and motion milestone'`: 1 passed.
+  - Final full `npm run test:evidence`: **18 passed (4.0 minutes)**.
+  - `git diff --check` and editor diagnostics for script/config/manifest: passed.
+- Cloudflare-local browser verification:
+  - Ran Wrangler local assets server on 127.0.0.1:8787 and verified HTTP 200 plus Angular
+    entrypoint for `/host` and `/board` navigation requests.
+  - Exercised host and board in one Chromium context: load bundled question, keyboard
+    face-off, Play, reveal Pyramids (77), add strike, refresh board, and recover the revealed
+    answer and playing-team decision. No collected console/page errors.
+  - Board scroll bounds passed at 1920x1080 and 3840x2160. Screenshots reviewed for both board
+    sizes and host 1440x900/1280x720; no new overflow or clipping observed. Host retains its
+    intended internal scrolling; board retains its existing centered 4K layout.
+  - Initial ad hoc smoke attempts needed host-readiness waiting and correction of an
+    assertion that incorrectly expected the intentionally hidden question after Play.
+    Corrected smoke passed; no product behavior was changed to satisfy the smoke.
+  - Integrated-browser clicks stalled waiting for stability; the direct Playwright browser
+    run against the same Wrangler server supplied the successful functional/visual evidence.
+  - Wrangler local server was stopped after verification.
+- Artifacts:
+  - `.artifacts/cloudflare-host-1440.png`
+  - `.artifacts/cloudflare-host-1280.png`
+  - `.artifacts/cloudflare-board-1920.png`
+  - `.artifacts/cloudflare-board-3840.png`
+  - `.artifacts/playwright/evidence/`: regenerated full-game screenshots, WebM recordings,
+    and Playwright traces from the final passing suite.
+- Remaining warnings: three existing component-style budget warnings. npm reports 42
+  dependency advisories (1 low, 23 moderate, 16 high, 2 critical); no broad audit fix attempted.
+- Deployment boundary: no login flow, preview upload, production upload, commit, push, or
+  custom-domain change performed. Dry runs do not establish account permissions or prove
+  live service availability. P2-03's documented and locally validated deployment path is
+  complete; actual publishing remains an explicit operator action.
+- Next action: use a Cloudflare account with suitable permissions, run `npx wrangler login`,
+  then `npm run deploy`, and perform the documented live-origin smoke checks.
+
 ## 2026-08-06 — Recorded Full-Game Playthrough and UX Audit
 
 - Scope: user-requested synchronized real-game playthrough, continuous host/board video capture,

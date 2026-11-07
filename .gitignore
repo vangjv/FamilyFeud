@@ -30,6 +30,7 @@ yarn-error.log
 
 # Miscellaneous
 /.angular/cache
+/.wrangler/
 .sass-cache/
 /connect.lock
 /coverage
@@ -46,6 +47,8 @@ __screenshots__/
 # Environment and secrets
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 *.log
 
 # System files
