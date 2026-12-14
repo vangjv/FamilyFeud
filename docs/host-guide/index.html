@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host Guide</title>
+<style>
+  :root {
+    --navy-950: #070d1f;
+    --navy-900: #0b1530;
+    --navy-800: #101d3f;
+    --navy-700: #16295a;
+    --blue-500: #1f6fd6;
+    --gold: #f5c518;
+    --gold-soft: #c9a227;
+    --red: #e5383b;
+    --text: #f2f5ff;
+    --text-muted: #a9b4d0;
+    --line: rgba(245, 197, 24, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 50% -200px, #16295a 0%, var(--navy-950) 70%) fixed, var(--navy-950);
+    color: var(--text);
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  .page { max-width: 1040px; margin: 0 auto; padding: 0 20px 64px; }
+  header.cover {
+    padding: 56px 0 28px;
+    border-bottom: 3px solid var(--gold);
+    margin-bottom: 28px;
+  }
+  .kicker {
+    color: var(--gold); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+    font-size: 0.8rem; margin: 0 0 8px;
+  }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: 0.01em; }
+  h1 span { color: var(--gold); }
+  .lede { font-size: 1.15rem; color: var(--text); max-width: 46em; margin: 0; }
+  h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem); color: var(--gold); margin: 56px 0 6px; padding-top: 18px;
+    border-top: 1px solid var(--line); line-height: 1.2;
+  }
+  h2 .num {
+    display: inline-block; min-width: 1.9em; height: 1.9em; line-height: 1.9em; text-align: center;
+    background: var(--gold); color: var(--navy-950); border-radius: 50%; margin-right: 10px;
+    font-size: 0.7em; vertical-align: 0.15em; font-weight: 800;
+  }
+  h3 { font-size: 1.2rem; margin: 36px 0 6px; color: var(--text); }
+  h3::before { content: ''; display: inline-block; width: 10px; height: 10px; background: var(--gold); margin-right: 10px; border-radius: 2px; }
+  p { margin: 10px 0; }
+  a { color: var(--gold); }
+  .intro { color: var(--text-muted); margin-top: 0; }
+
+  nav.toc {
+    background: var(--navy-800); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin: 24px 0;
+  }
+  nav.toc h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 1.1rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  nav.toc ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 32px; }
+  nav.toc li { margin: 4px 0; break-inside: avoid; }
+  nav.toc a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+  nav.toc a:hover, nav.toc a:focus { color: var(--gold); }
+
+  .box {
+    background: var(--navy-800); border-left: 5px solid var(--gold); border-radius: 0 12px 12px 0;
+    padding: 12px 18px; margin: 18px 0;
+  }
+  .box.warn { border-left-color: var(--red); }
+  .box strong.title { color: var(--gold); display: block; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.82rem; }
+  .box.warn strong.title { color: #ff8a8c; }
+  .box ul { margin: 6px 0; padding-left: 1.2em; }
+
+  ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 14px 0; }
+  ol.steps > li {
+    counter-increment: step; position: relative; padding: 4px 0 4px 54px; margin: 22px 0;
+  }
+  ol.steps > li::before {
+    content: counter(step); position: absolute; left: 0; top: 2px; width: 38px; height: 38px; line-height: 38px;
+    text-align: center; border-radius: 50%; background: var(--navy-700); border: 2px solid var(--gold);
+    color: var(--gold); font-weight: 800;
+  }
+  ol.steps > li > p:first-child { margin-top: 0; font-size: 1.06rem; }
+  .note { color: var(--text-muted); font-size: 0.96rem; }
+
+  b.ui {
+    font-weight: 700; color: var(--navy-950); background: var(--gold); border-radius: 5px; padding: 1px 7px;
+    white-space: nowrap; font-size: 0.94em;
+  }
+  b.ui.long { white-space: normal; }
+  b.tab { font-weight: 700; color: var(--gold); border-bottom: 2px solid var(--gold); padding: 0 2px; white-space: nowrap; }
+  q.screen { quotes: '“' '”'; font-style: italic; color: var(--text); }
+  kbd {
+    font-family: Consolas, 'Courier New', monospace; font-size: 0.9em; background: var(--navy-950); color: var(--text);
+    border: 1px solid var(--text-muted); border-bottom-width: 3px; border-radius: 5px; padding: 0 6px; white-space: nowrap;
+  }
+
+  figure { margin: 14px 0 6px; break-inside: avoid; page-break-inside: avoid; }
+  figure a { display: block; }
+  figure img {
+    display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px;
+    border: 1px solid rgba(169, 180, 208, 0.35); background: var(--navy-900);
+  }
+  figure.crop img { width: auto; }
+  figcaption { font-size: 0.88rem; color: var(--text-muted); margin-top: 6px; }
+  figcaption .where {
+    display: inline-block; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    border-radius: 4px; padding: 1px 7px; margin-right: 6px; color: var(--navy-950); background: var(--text-muted);
+  }
+  figcaption .where.board { background: var(--blue-500); color: #fff; }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid rgba(169, 180, 208, 0.25); }
+  th { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+  td:first-child { white-space: nowrap; }
+  #quick td:first-child { white-space: normal; }
+  .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+  .qr-grid section { min-width: 0; }
+  .qr-grid h3 { margin-top: 14px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-muted); font-size: 0.88rem; }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .page { padding: 0 14px 48px; }
+    nav.toc ol { columns: 1; }
+    ol.steps > li { padding-left: 0; padding-top: 46px; }
+    ol.steps > li::before { top: 0; }
+    .qr-grid { grid-template-columns: 1fr; }
+    td:first-child { white-space: normal; }
+    td b.ui { white-space: normal; }
+    th, td { padding: 7px 6px; }
+  }
+
+  @media print {
+    @page { margin: 14mm; }
+    html { scroll-behavior: auto; }
+    body { background: #fff; color: #111; font-size: 11pt; }
+    .page { max-width: none; padding: 0; }
+    header.cover { padding-top: 0; border-bottom-color: #b8860b; }
+    h1, h3, .lede { color: #0b1530; }
+    h1 span, .kicker, h2, th { color: #7a5a00; }
+    h2 { border-top-color: #bbb; break-after: avoid; page-break-after: avoid; margin-top: 28px; }
+    h3 { break-after: avoid; page-break-after: avoid; }
+    h3::before { background: #7a5a00; }
+    a { color: #0b1530; }
+    .intro, .note, figcaption { color: #444; }
+    nav.toc, .box { background: #f4f1e6; border-color: #b8860b; }
+    nav.toc a { color: #0b1530; border-bottom: 0; }
+    .box strong.title { color: #7a5a00; }
+    .box.warn strong.title { color: #a11; }
+    ol.steps > li { break-inside: avoid-page; }
+    ol.steps > li > p { break-after: avoid; page-break-after: avoid; }
+    ol.steps > li::before { background: #fff; color: #0b1530; border-color: #7a5a00; }
+    b.ui { background: #fff; color: #000; border: 1px solid #7a5a00; }
+    b.tab { color: #000; border-bottom-color: #7a5a00; }
+    q.screen { color: #000; }
+    kbd { background: #fff; color: #000; border-color: #555; }
+    figure, figure img, tr, .box { break-inside: avoid; page-break-inside: avoid; }
+    figure img { border-color: #999; max-height: 105mm; width: auto; max-width: 100%; margin: 0 auto; }
+    figcaption .where { border: 1px solid #555; background: #fff; color: #000; }
+    figcaption .where.board { background: #0b1530; color: #fff; }
+    th, td { border-bottom-color: #bbb; padding: 4px 8px; }
+    #quick { break-before: page; page-break-before: always; }
+    #quick h2 { border-top: 0; margin-top: 0; padding-top: 0; }
+    #quick { font-size: 9.5pt; }
+    #quick h3 { margin: 8px 0 2px; font-size: 11pt; }
+    #quick table { font-size: 9pt; }
+    .qr-grid { gap: 2px 18px; }
+    footer { color: #444; border-top-color: #bbb; }
+    .screen-only { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <p class="kicker">Survey game &middot; for first-time hosts</p>
+  <h1>Host <span>Guide</span></h1>
+  <p class="lede">Everything you need to run a game night with the survey game: getting the board onto the big
+  screen, setting up teams and questions, running each round, and fixing things when someone (probably you)
+  clicks the wrong button. Read it once before the event; keep the last page open during it.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#windows">The two windows</a></li>
+    <li><a href="#setup">Set up the game</a></li>
+    <li><a href="#questions">Choose your questions</a></li>
+    <li><a href="#round">Run a round</a></li>
+    <li><a href="#ending">End the game</a></li>
+    <li><a href="#mistakes">Fix a mistake</a></li>
+    <li><a href="#trouble">If something goes wrong</a></li>
+    <li><a href="#quick">Quick reference and keyboard shortcuts</a></li>
+  </ol>
+</nav>
+
+<div class="box" id="b0-before">
+  <strong class="title">Before the event</strong>
+  <ul>
+    <li>You need <strong>one computer</strong> (your laptop) connected to a projector or TV. Set the second screen
+      to <em>extend</em> your desktop rather than mirror it, so the audience sees the board and only you see the
+      host console &mdash; the host console shows every answer.</li>
+    <li>Both windows must be open in the <strong>same browser on that one computer</strong>. A board opened on a
+      different device, or in a different browser, stays on <q class="screen">Waiting for the host</q> and never updates.</li>
+    <li>The players buzz in on <strong>your laptop's keyboard</strong>, so put the laptop where one player from each
+      team can reach it.</li>
+    <li>Sound comes from the laptop. Plug it into the room speakers if you want the audience to hear it.</li>
+  </ul>
+  <p class="note screen-only">Tap or click any picture in this guide to open it full size.</p>
+</div>
+
+<!-- ───────────────────────────────────────────────────────────── 1 -->
+<section id="windows">
+<h2><span class="num">1</span>The two windows</h2>
+<p class="intro">The game has two windows. The <strong>host console</strong> is yours: every button is there, and it shows
+all the answers. The <strong>board</strong> is what the audience sees. Nothing on the board can be clicked; it simply
+follows whatever you do on the host console.</p>
+
+<ol class="steps">
+  <li id="s1-1">
+    <p>On the laptop, open the game's host address in your browser. It is the game's web address ending in
+    <strong>/host</strong> (whoever set the game up for you will have the exact address).</p>
+    <p>You will see the <b class="ui">Host Console</b> title with a green <b class="ui">Live host</b> badge, the two team
+    scores, and three tabs: <b class="tab">Game Control</b>, <b class="tab">Questions</b> and <b class="tab">Setup</b>.</p>
+    <figure>
+      <a href="screenshots/host-01-first-open.png"><img src="screenshots/host-01-first-open.png" width="1440" height="900"
+        alt="Host console when first opened: Host Console title, Team A and Team B at zero, the three tabs, and the Open Board Window button circled at the top right."></a>
+      <figcaption><span class="where">Host console</span>First open. The <b class="ui">Open Board Window</b> button is circled.</figcaption>
+    </figure>
+  </li>
+  <li id="s1-2">
+    <p>Click <b class="ui">Open Board Window</b> at the top right. The board opens in a second window and shows the
+    two team names, their scores, and <q class="screen">Get ready to play</q>.</p>
+    <p class="note">If no window appears, your browser blocked the pop-up. The host console shows
+    <q class="screen">The board window could not be opened. Allow pop-ups for this site and try again.</q>
+    Allow pop-ups for the game's address, then click the button again.</p>
+    <figure>
+      <a href="screenshots/board-01-waiting.png"><img src="screenshots/board-01-waiting.png" width="1920" height="1080"
+        alt="Board window before the game: the game title, blue Team A and red Team B score panels at zero, and the message Get ready to play."></a>
+      <figcaption><span class="where board">Board</span>The board as soon as it opens.</figcaption>
+    </figure>
+  </li>
+  <li id="s1-3">
+    <p>Drag the board window onto the projector or TV screen and make it full screen
+    (<kbd>F11</kbd> in most browsers on Windows; on a Mac use the browser's View menu). Then click back on the
+    host console window on your laptop.</p>
+    <p class="note">Keep the host console as the window you are working in. Buzzer keys and shortcuts only
+    work while the host console is the active window.</p>
+  </li>
+</ol>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 2 -->
+<section id="setup">
+<h2><span class="num">2</span>Set up the game</h2>
+<p class="intro">Everything in this section is on the <b class="tab">Setup</b> tab. Changes are saved as you make them;
+there is no Save button.</p>
+
+<ol class="steps">
+  <li id="s2-1">
+    <p>Click the <b class="tab">Setup</b> tab. Under <b class="ui">Teams and buzzers</b>, type a name for each team
+    in its <b class="ui">Team name</b> box (up to 50 characters). The names change on the board as you type.
+    This guide uses <em>Early Birds</em> and <em>Night Owls</em>.</p>
+    <figure>
+      <a href="screenshots/host-03-team-names.png"><img src="screenshots/host-03-team-names.png" width="1440" height="900"
+        alt="Setup tab with the Teams and buzzers panel: Team A named Early Birds with buzzer key A, Team B named Night Owls with buzzer key L. Board display, Sound and Game settings panels are below."></a>
+      <figcaption><span class="where">Host console</span>Team names typed in. The buzzer keys still show the starting keys, A and L.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-02-team-names.png"><img src="screenshots/board-02-team-names.png" width="1920" height="1080"
+        alt="Board showing the new team names Early Birds and Night Owls, both on zero, with Get ready to play."></a>
+      <figcaption><span class="where board">Board</span>The board picks the names up straight away.</figcaption>
+    </figure>
+  </li>
+  <li id="s2-2">
+    <p>Choose the buzzer keys. Each team buzzes in by pressing one key on your laptop's keyboard. The game starts
+    with <kbd>A</kbd> for Team A and <kbd>L</kbd> for Team B. To change one, click that team's
+    <b class="ui">Buzzer key</b> box and press the key you want. A line underneath confirms it, for example
+    <q class="screen">Team B buzzes with "P".</q> Press <kbd>Esc</kbd> to leave the box.</p>
+    <p class="note">You can use a letter, a digit or a symbol. The two teams must have different keys, and keys such as
+    Space and Enter are refused with a message. Pick keys far apart on the keyboard (this guide uses
+    <kbd>Q</kbd> and <kbd>P</kbd>). Avoid <kbd>S</kbd>, <kbd>X</kbd>, <kbd>Z</kbd> and the digits
+    <kbd>1</kbd>&ndash;<kbd>8</kbd>: those are your own shortcuts, and a shortcut stops working if you give its key to a team.</p>
+    <figure>
+      <a href="screenshots/host-04-buzzer-keys.png"><img src="screenshots/host-04-buzzer-keys.png" width="1440" height="900"
+        alt="Setup tab after changing the buzzer keys: Team A's key box shows Q, Team B's shows P, and a green line reads Team B buzzes with P."></a>
+      <figcaption><span class="where">Host console</span>Buzzer keys changed to Q and P.</figcaption>
+    </figure>
+  </li>
+  <li id="s2-3">
+    <p>Scroll down to <b class="ui">Board display</b> and <b class="ui">Sound</b>. The three switches on the left
+    change how the board looks: <b class="ui">High Contrast Mode</b> for bright rooms or weak projectors,
+    <b class="ui">Large Text Mode</b> for a big room, and <b class="ui">Show Connection Status</b>, which adds a small
+    indicator to the corner of the board (see <a href="#trouble">section 7</a>). On the right,
+    <b class="ui">Sound cues</b> turns all game sound on or off and <b class="ui">Volume</b> sets how loud it is.</p>
+    <figure>
+      <a href="screenshots/host-05-board-and-sound.png"><img src="screenshots/host-05-board-and-sound.png" width="1440" height="900"
+        alt="Setup tab scrolled down: Board display panel with High Contrast Mode, Large Text Mode and Show Connection Status switches all off; Sound panel with Sound cues switched on and Volume at 45 percent; Game settings below."></a>
+      <figcaption><span class="where">Host console</span>Board display and Sound settings.</figcaption>
+    </figure>
+    <p>The same sound controls are also at the bottom of the <b class="tab">Game Control</b> tab, in the
+    <b class="ui">Sound</b> bar: a mute button, a volume slider, a stop button, and a button for each sound so you can
+    play one by hand. Sounds marked <b class="ui">AUTO</b> also play by themselves during the game.</p>
+    <figure class="crop">
+      <a href="screenshots/host-80-soundboard.png"><img src="screenshots/host-80-soundboard.png" width="1432" height="68"
+        alt="Close-up of the Sound bar at the bottom of the Game Control tab: mute button, Volume slider, stop button, then sound buttons, four of them marked AUTO."></a>
+      <figcaption><span class="where">Host console</span>Close-up of the Sound bar at the bottom of the Game Control tab.</figcaption>
+    </figure>
+  </li>
+  <li id="s2-4">
+    <p>Under <b class="ui">Game settings</b>, choose <b class="ui">Rounds per game</b>, from 1 to 10. It starts at 3.
+    The boxes beside it show what each round is worth: points count &times;1 in round 1, &times;2 in round 2 and
+    &times;3 from round 3 onwards.</p>
+    <figure>
+      <a href="screenshots/host-06-game-settings.png"><img src="screenshots/host-06-game-settings.png" width="1440" height="900"
+        alt="Setup tab scrolled to Game settings: Rounds per game set to 3 with Round 1 times 1, Round 2 times 2, Round 3 times 3. Below it is the red Game danger zone with New game, End game now and Reset everything buttons."></a>
+      <figcaption><span class="where">Host console</span>Rounds per game, with the danger zone underneath (used in <a href="#ending">section 5</a>).</figcaption>
+    </figure>
+  </li>
+</ol>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 3 -->
+<section id="questions">
+<h2><span class="num">3</span>Choose your questions</h2>
+<p class="intro">The game comes with 1,828 questions, so you can start without preparing anything. You pick the ones you
+want and line them up in a queue, one per round.</p>
+
+<ol class="steps">
+  <li id="s3-1">
+    <p>Click the <b class="tab">Questions</b> tab. The <b class="ui">Question library</b> is on the right and your
+    <b class="ui">Queue</b> is on the left. Each library row shows the question, its category, how many answers it has
+    and the points of its top answer.</p>
+    <figure>
+      <a href="screenshots/host-07-questions-tab.png"><img src="screenshots/host-07-questions-tab.png" width="1440" height="900"
+        alt="Questions tab: an empty Queue panel on the left and the Question library on the right listing 1,828 questions, each row with Load now, an eye icon and a yellow Queue button."></a>
+      <figcaption><span class="where">Host console</span>The Questions tab before anything is queued.</figcaption>
+    </figure>
+  </li>
+  <li id="s3-2">
+    <p>To search, type in the <b class="ui">Search questions and answers</b> box. The search looks in the answers as
+    well as the questions, so typing <em>picnic</em> also finds questions where &ldquo;picnic&rdquo; is one of the answers.
+    The line under the box tells you how many questions match.</p>
+    <figure>
+      <a href="screenshots/host-08-search.png"><img src="screenshots/host-08-search.png" width="1440" height="900"
+        alt="Question library with picnic typed in the search box. The line below reads Showing 9 of 1,828 questions with a Clear filters link."></a>
+      <figcaption><span class="where">Host console</span>Searching for &ldquo;picnic&rdquo;.</figcaption>
+    </figure>
+  </li>
+  <li id="s3-3">
+    <p>To browse by topic, clear the search box, then open the category list beside it (it starts on
+    <b class="ui">All categories</b>) and pick one, such as <b class="ui">Food &amp; Drink</b>. Click
+    <b class="ui">Clear filters</b> to see the whole library again.</p>
+    <figure>
+      <a href="screenshots/host-09-category.png"><img src="screenshots/host-09-category.png" width="1440" height="900"
+        alt="Question library filtered to the Food and Drink category, showing 142 of 1,828 questions."></a>
+      <figcaption><span class="where">Host console</span>Filtered to one category.</figcaption>
+    </figure>
+  </li>
+  <li id="s3-4">
+    <p>To check a question before using it, click the eye icon on its row (its tooltip is
+    <q class="screen">Preview answers</q>). The preview lists every answer with its points. Click
+    <b class="ui">Add to queue</b> to use the question, or the &times; in the corner to close the preview.</p>
+    <figure>
+      <a href="screenshots/host-10-preview.png"><img src="screenshots/host-10-preview.png" width="1440" height="900"
+        alt="Preview window for Name a food you pack for the beach: five answers, Sandwiches 41, Chips 25, Chicken 15, Hot Dogs 10, Fruit 5, with Load now and Add to queue buttons."></a>
+      <figcaption><span class="where">Host console</span>Previewing a question. Only you see this; nothing changes on the board.</figcaption>
+    </figure>
+  </li>
+  <li id="s3-5">
+    <p>Click the yellow <b class="ui">Queue</b> button on each question you want. The question joins the
+    <b class="ui">Queue</b> panel on the left, labelled with the round it will be played in and what that round is worth.
+    If you queue more questions than there are rounds, the extra ones are marked <b class="ui">Spare</b>.</p>
+    <figure>
+      <a href="screenshots/host-11-queue-built.png"><img src="screenshots/host-11-queue-built.png" width="1440" height="900"
+        alt="Queue with four questions: Round 1 times 1, Round 2 times 2, Round 3 times 3 and a fourth marked Spare, with a warning that only 3 rounds are left so the last queued question is a spare."></a>
+      <figcaption><span class="where">Host console</span>Four questions queued for a three-round game: the fourth is a spare.</figcaption>
+    </figure>
+  </li>
+  <li id="s3-6">
+    <p>Put the queue in the order you want. Each queued question has three small buttons on its right: an up arrow
+    (<q class="screen">Move up</q>), a down arrow (<q class="screen">Move down</q>) and an &times;
+    (<q class="screen">Remove from queue</q>). You can also drag a question by the dotted handle on its left.</p>
+    <figure>
+      <a href="screenshots/host-12-queue-reordered.png"><img src="screenshots/host-12-queue-reordered.png" width="1440" height="900"
+        alt="Queue after reordering, now three questions for rounds 1, 2 and 3. The up arrow, down arrow and remove buttons on the first question are circled."></a>
+      <figcaption><span class="where">Host console</span>The move and remove buttons (circled). The spare has been removed and round 2 and round 3 swapped.</figcaption>
+    </figure>
+  </li>
+  <li id="s3-7">
+    <p><strong>Optional: add your own questions.</strong> Click <b class="ui">Template</b> to download an example
+    file called <em>questions.json</em>. Open it in a plain text editor (Notepad, for example), replace the example
+    questions with your own in exactly the same pattern &mdash; a question, then each answer with its points &mdash; and save it.
+    Then click <b class="ui">Import JSON</b> and choose your file.</p>
+    <p>A green line confirms what came in, for example <q class="screen">Imported: 5 questions</q>. Your questions
+    appear at the top of the library with the label <q class="screen">Imported</q>; queue them like any other.
+    Anything the game could not read is listed under <q class="screen">Not imported</q> with the reason.</p>
+    <p class="note">The board has room for eight answers per question. Imported questions stay in this browser, so you can import
+    them the day before on the same laptop.</p>
+    <figure>
+      <a href="screenshots/host-13-import.png"><img src="screenshots/host-13-import.png" width="1440" height="900"
+        alt="Question library after an import: a green line reads Imported: 5 questions from sample-questions.json, and the five imported questions are listed first, each labelled Imported."></a>
+      <figcaption><span class="where">Host console</span>After importing the template file unchanged.</figcaption>
+    </figure>
+  </li>
+</ol>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 4 -->
+<section id="round">
+<h2><span class="num">4</span>Run a round</h2>
+<p class="intro">Everything in this section happens on the <b class="tab">Game Control</b> tab. The bar across the top,
+labelled <b class="ui">Now</b>, always tells you what stage you are at and offers the next button. When in doubt, read
+that bar. The pictures follow one example game: three rounds, Early Birds against Night Owls.</p>
+
+<h3>Load the question and run the face-off</h3>
+<ol class="steps">
+  <li id="s4-1">
+    <p>Click the <b class="tab">Game Control</b> tab, then click <b class="ui">Load next question</b>. It takes the
+    first question from your queue.</p>
+    <figure>
+      <a href="screenshots/host-14-load-next.png"><img src="screenshots/host-14-load-next.png" width="1440" height="900"
+        alt="Game Control tab before the first round. The Now bar reads Ready to start and the Load next question button, showing 3 queued, is circled."></a>
+      <figcaption><span class="where">Host console</span>Ready to start. <b class="ui">Load next question</b> is circled.</figcaption>
+    </figure>
+    <p>You now see the question and every answer with its points. The audience does not: the board shows only
+    numbered blanks and <q class="screen">Question coming up</q>.</p>
+    <figure>
+      <a href="screenshots/host-15-question-loaded.png"><img src="screenshots/host-15-question-loaded.png" width="1440" height="900"
+        alt="Game Control with a question loaded: the Now bar reads Question loaded with Show question and Open buzzers buttons; the question and its five answers with points are listed; the Question on board switch reads Hidden."></a>
+      <figcaption><span class="where">Host console</span>Question loaded. Only you can see the answers.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-15-question-hidden.png"><img src="screenshots/board-15-question-hidden.png" width="1920" height="1080"
+        alt="Board with a question loaded but hidden: 5 answers on the board, Question coming up, five numbered blank answer slots and three empty strike boxes."></a>
+      <figcaption><span class="where board">Board</span>The question is still hidden from the audience.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-2">
+    <p>Read the question aloud, then click <b class="ui">Show question</b> to put it on the board. It stays there for
+    the whole round.</p>
+    <figure>
+      <a href="screenshots/host-16-question-shown.png"><img src="screenshots/host-16-question-shown.png" width="1440" height="900"
+        alt="Game Control after Show question: the Now bar reads The question is on the board with one Open buzzers button; the Question on board switch reads Shown."></a>
+      <figcaption><span class="where">Host console</span>The <b class="ui">Question on board</b> switch now reads <q class="screen">Shown</q>.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-16-question-shown.png"><img src="screenshots/board-16-question-shown.png" width="1920" height="1080"
+        alt="Board showing the question Name a food you pack for the beach above five numbered blank answer slots."></a>
+      <figcaption><span class="where board">Board</span>The question is on the board.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-3">
+    <p>Bring one player from each team to the laptop and click <b class="ui">Open buzzers</b>. The <b class="ui">Now</b>
+    bar shows a green <b class="ui">Buzzers open</b> badge and reminds you of each team's key; the board shows
+    <q class="screen">Face-off &middot; Buzzers open</q>.</p>
+    <figure>
+      <a href="screenshots/host-17-buzzers-open.png"><img src="screenshots/host-17-buzzers-open.png" width="1440" height="900"
+        alt="Game Control during the face-off: the Now bar reads Face-off with a green Buzzers open badge and Waiting for the first buzz, Early Birds Q, Night Owls P. The Control panel on the right has Give control to buttons, Wrong answer (no strike) and Reset buzzers."></a>
+      <figcaption><span class="where">Host console</span>Buzzers open, waiting for the first key press.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-17-buzzers-open.png"><img src="screenshots/board-17-buzzers-open.png" width="1920" height="1080"
+        alt="Board during the face-off: the question, the strip Face-off Buzzers open, and an unlit lamp in the corner of each team panel."></a>
+      <figcaption><span class="where board">Board</span>Buzzers open.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-4">
+    <p>The players buzz by pressing their team's key on your keyboard. The first press wins and every later press is
+    ignored. The winner is marked <b class="ui">Buzzed first</b> on both screens, and the <b class="ui">Now</b> bar changes
+    to <q class="screen">Play or pass</q>.</p>
+    <figure>
+      <a href="screenshots/host-18-buzzed.png"><img src="screenshots/host-18-buzzed.png" width="1440" height="900"
+        alt="Game Control after Early Birds buzzed: the Now bar reads Play or pass, Buzzed first: Early Birds, with Play and Pass buttons. The Reveal buttons on the answers are now active."></a>
+      <figcaption><span class="where">Host console</span>Early Birds buzzed first. The <b class="ui">Reveal</b> buttons are now switched on.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-18-buzzed.png"><img src="screenshots/board-18-buzzed.png" width="1920" height="1080"
+        alt="Board after the buzz: the Early Birds panel is lit and tagged Buzzed first, the Night Owls panel is dimmed, and the strip reads Buzzed first: Early Birds, Play or pass?"></a>
+      <figcaption><span class="where board">Board</span>The audience sees who buzzed first.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-5">
+    <p>Take the face-off answers. If an answer is on the list, click <b class="ui">Reveal</b> on its row. Then settle
+    who won the face-off using the <b class="ui">Control</b> panel on the right if you need to:</p>
+    <div class="table-wrap"><table>
+      <tr><td><b class="ui">Wrong answer (no strike)</b></td><td>Flashes a big X on the board for a wrong face-off answer. It does not count as one of the round's three strikes.</td></tr>
+      <tr><td><b class="ui">Give control to</b></td><td>Hands the face-off to the team you click, with no buzz needed. Use it when the other team gave the better answer, when nobody buzzes, or when a key will not work. The board then says <q class="screen">In control</q> instead of <q class="screen">Buzzed first</q>.</td></tr>
+      <tr><td><b class="ui">Reset buzzers</b></td><td>Clears the buzz and opens the buzzers again, to run the face-off a second time.</td></tr>
+    </table></div>
+    <figure>
+      <a href="screenshots/host-69-faceoff-controls.png"><img src="screenshots/host-69-faceoff-controls.png" width="1440" height="900"
+        alt="Game Control during a face-off with the Control panel circled: Give control to Early Birds and Night Owls buttons, Wrong answer (no strike) with Misses: 1 beside it, and Reset buzzers."></a>
+      <figcaption><span class="where">Host console</span>The face-off controls (circled), after one wrong face-off answer.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-69-in-control.png"><img src="screenshots/board-69-in-control.png" width="1920" height="1080"
+        alt="Board after control was given by hand: the Night Owls panel is lit and the strip reads In control: Night Owls, Play or pass?"></a>
+      <figcaption><span class="where board">Board</span>What the board shows when you give control by hand.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-6">
+    <p>Ask the team that won the face-off whether they want to play or pass, then click <b class="ui">Play</b> or
+    <b class="ui">Pass</b>. With Play, that team plays the round. With Pass, the other team plays it.</p>
+    <figure>
+      <a href="screenshots/host-19-playing.png"><img src="screenshots/host-19-playing.png" width="1440" height="900"
+        alt="Game Control after Play: the Now bar reads Round in play, Playing: Early Birds. Chips is already revealed from the face-off and the Bank shows 25. The Add strike button is active."></a>
+      <figcaption><span class="where">Host console</span>Early Birds chose to play. Their face-off answer, Chips, is already in the bank.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-19-playing.png"><img src="screenshots/board-19-playing.png" width="1920" height="1080"
+        alt="Board in play: Early Birds panel tagged Playing, the strip reads Playing: Early Birds, Chips 25 is revealed in slot 2 and the round total shows 25."></a>
+      <figcaption><span class="where board">Board</span>After Play.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-24-passed.png"><img src="screenshots/host-24-passed.png" width="1440" height="900"
+        alt="Game Control in round 2 after Pass: the Now bar reads Playing: Early Birds, and the Control panel notes Face-off: Night Owls, chose to pass. The bank is 0, so the award button reads Award 0 to Early Birds with three dots."></a>
+      <figcaption><span class="where">Host console</span>After <b class="ui">Pass</b> (round 2 of the example: Night Owls buzzed first and passed, so Early Birds play).</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-24-passed.png"><img src="screenshots/board-24-passed.png" width="1920" height="1080"
+        alt="Board in round 2 after a pass: Round 2 Double points, the strip reads Passed, now playing: Early Birds."></a>
+      <figcaption><span class="where board">Board</span>After Pass (from round 2 of the example, where Night Owls buzzed first and passed).</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>Reveal answers and count strikes</h3>
+<ol class="steps">
+  <li id="s4-7">
+    <p>For each correct answer, click <b class="ui">Reveal</b> on that answer's row, or press the row's number on the
+    keyboard (<kbd>1</kbd> for the top answer, <kbd>2</kbd> for the next, and so on). The answer flips over on the board and
+    its points are added to the <b class="ui">Bank</b>.</p>
+    <figure>
+      <a href="screenshots/host-20-revealed.png"><img src="screenshots/host-20-revealed.png" width="1440" height="900"
+        alt="Game Control with three answers revealed, Sandwiches 41, Chips 25 and Chicken 15, each marked Revealed with a Hide button. The Bank shows 81 and the button in the Now bar reads Award 81 to Early Birds."></a>
+      <figcaption><span class="where">Host console</span>Three answers revealed; the bank is 81.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-20-revealed.png"><img src="screenshots/board-20-revealed.png" width="1920" height="1080"
+        alt="Board with Sandwiches 41, Chips 25 and Chicken 15 revealed, slots 4 and 5 still blank, and the round total at 81."></a>
+      <figcaption><span class="where board">Board</span>The same moment on the board.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-8">
+    <p>For each wrong answer, click <b class="ui">Add strike</b>, or press <kbd>S</kbd>. A big X flashes on the board
+    and one of the three strike boxes lights up.</p>
+    <figure>
+      <a href="screenshots/host-21-strike.png"><img src="screenshots/host-21-strike.png" width="1440" height="900"
+        alt="Game Control after one strike: the Strikes panel shows one red X lit and reads 1 of 3, next to the Add strike button."></a>
+      <figcaption><span class="where">Host console</span>One strike.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-21-strike.png"><img src="screenshots/board-21-strike.png" width="1920" height="1080"
+        alt="Board with one red X lit in the Strikes row at the bottom."></a>
+      <figcaption><span class="where board">Board</span>The first strike box is lit.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-9">
+    <p>When the team has found every answer, the <b class="ui">Now</b> bar says
+    <q class="screen">Every answer is revealed</q>. Click the <b class="ui">Award</b> button; it names the points and the
+    team, here <b class="ui">Award 96 to Early Birds</b>. The bank, multiplied by what the round is worth, is added to that
+    team's score.</p>
+    <p class="note">You can click the Award button earlier if you want to end a round before every answer is found.
+    If the bank is empty, or it is the final round and answers are still hidden, the game asks you to confirm first.</p>
+    <figure>
+      <a href="screenshots/host-22-all-revealed.png"><img src="screenshots/host-22-all-revealed.png" width="1440" height="900"
+        alt="Game Control with all five answers revealed and the Bank at 96. The Now bar reads Every answer is revealed and the Award 96 to Early Birds button is circled."></a>
+      <figcaption><span class="where">Host console</span>Every answer found. The Award button is circled.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-23-round-over.png"><img src="screenshots/host-23-round-over.png" width="1440" height="900"
+        alt="Game Control after the award: the Now bar reads Round over, Points to Early Birds: 96, with Load next question (2 queued) and Clear board buttons. Early Birds' score is 96."></a>
+      <figcaption><span class="where">Host console</span>Round over. Early Birds have 96.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-23-round-over.png"><img src="screenshots/board-23-round-over.png" width="1920" height="1080"
+        alt="Board after the award: a gold banner reads 96 points to Early Birds, their score shows 96 with a plus 96 tag, and all five answers are revealed."></a>
+      <figcaption><span class="where board">Board</span>The result stays on the board until you move on.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>Three strikes: the steal</h3>
+<ol class="steps">
+  <li id="s4-10">
+    <p>The third strike stops the playing team and gives the other team one chance to steal. The <b class="ui">Now</b>
+    bar reads <q class="screen">Steal attempt</q> and the board shows <q class="screen">Chance to steal</q>.
+    Ask the stealing team for <strong>one</strong> answer.</p>
+    <figure>
+      <a href="screenshots/host-26-steal.png"><img src="screenshots/host-26-steal.png" width="1440" height="900"
+        alt="Game Control during a steal in round 2: the Now bar reads Steal attempt, Stealing: Night Owls, one answer for 134 points, with a Steal missed — Early Birds: 134 button. Each hidden answer has a Steal with this button, and the Control panel has a Steal succeeded — Night Owls: 134 button. Three strikes are lit."></a>
+      <figcaption><span class="where">Host console</span>Round 2 of the example: Early Birds struck out with 67 in the bank (worth 134 at &times;2). Night Owls can steal.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-26-steal.png"><img src="screenshots/board-26-steal.png" width="1920" height="1080"
+        alt="Board during the steal: three red strikes lit, Night Owls panel tagged Steal, the strip reads Chance to steal: Night Owls."></a>
+      <figcaption><span class="where board">Board</span>Chance to steal.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-11">
+    <p>Settle the steal with one click:</p>
+    <div class="table-wrap"><table>
+      <tr><td><b class="ui">Steal with this</b></td><td>Their answer is on the list. Click the button on that answer's row. The answer is revealed and the stealing team wins the whole bank, including that answer.</td></tr>
+      <tr><td><b class="ui">Steal missed</b></td><td>Their answer is wrong. Click this button in the <b class="ui">Now</b> bar. The team that was playing keeps the bank.</td></tr>
+      <tr><td><b class="ui">Steal succeeded</b></td><td>You accept their answer but it is not one of the listed answers. Click this button in the <b class="ui">Control</b> panel. The stealing team wins the bank as it stands.</td></tr>
+    </table></div>
+    <p class="note">Each of those buttons also shows the team and the points at stake, for example
+    <q class="screen">Steal missed &mdash; Early Birds: 134</q>.</p>
+    <figure>
+      <a href="screenshots/host-27-steal-won.png"><img src="screenshots/host-27-steal-won.png" width="1440" height="900"
+        alt="Game Control after a successful steal: the Now bar reads Round over, Points to Night Owls: 174 (87 times 2), stolen, with Reveal remaining, Load next question and Clear board buttons. Night Owls' score is 174."></a>
+      <figcaption><span class="where">Host console</span>Night Owls stole with &ldquo;Cocoa&rdquo; (20): the bank became 87, doubled to 174.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-27-steal-won.png"><img src="screenshots/board-27-steal-won.png" width="1920" height="1080"
+        alt="Board after the steal: a gold banner reads Steal! 174 points to Night Owls, 87 times 2. Cereal, Coffee and Cocoa are revealed; three answers are still hidden."></a>
+      <figcaption><span class="where board">Board</span>A successful steal.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-30-steal-missed.png"><img src="screenshots/board-30-steal-missed.png" width="1920" height="1080"
+        alt="Board in round 3 after a missed steal: a gold banner reads No steal, 120 points to Night Owls, 40 times 3."></a>
+      <figcaption><span class="where board">Board</span>A missed steal (from round 3 of the example): the playing team keeps the points.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>Show the missed answers and move on</h3>
+<ol class="steps">
+  <li id="s4-12">
+    <p>Once the round is scored, show the audience what they missed. Click <b class="ui">Reveal remaining</b> to turn
+    over all the hidden answers at once, or click <b class="ui">Reveal</b> on individual rows to do it one at a time.
+    The score does not change: the host console says
+    <q class="screen">Round scored &mdash; reveals no longer change any score.</q></p>
+    <figure>
+      <a href="screenshots/host-28-remaining-revealed.png"><img src="screenshots/host-28-remaining-revealed.png" width="1440" height="900"
+        alt="Game Control after Reveal remaining: all six answers are marked Revealed, the scores are unchanged at 96 and 174, and the Now bar offers Load next question (1 queued) and Clear board."></a>
+      <figcaption><span class="where">Host console</span>All answers revealed after the round; scores unchanged.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-28-remaining-revealed.png"><img src="screenshots/board-28-remaining-revealed.png" width="1920" height="1080"
+        alt="Board with all six answers revealed under the gold Steal! banner."></a>
+      <figcaption><span class="where board">Board</span>The full answer list for the audience.</figcaption>
+    </figure>
+  </li>
+  <li id="s4-13">
+    <p>Click <b class="ui">Load next question</b> to start the next round, and repeat from step 2 of this section.
+    The scores carry over and the round number and multiplier move up by themselves.</p>
+    <p class="note"><b class="ui">Clear board</b> takes the finished question off the board without loading the next
+    one, if you want a pause; the board then shows which round is coming up. If the queue is empty the bar offers
+    <b class="ui">Open Questions</b> instead, which takes you to the <b class="tab">Questions</b> tab to add one.</p>
+  </li>
+</ol>
+
+<div class="box" id="b4-questions">
+  <strong class="title">Adding questions during the game</strong>
+  <p>You can go to the <b class="tab">Questions</b> tab at any time, even in the middle of a round, and queue more
+  questions. The queue shows what is <q class="screen">On the board now</q>, and questions already played are marked
+  <q class="screen">Used</q>. While a round is in progress <b class="ui">Load now</b> is switched off.</p>
+  <p>Between rounds, <b class="ui">Load now</b> on a library row and <b class="ui">Next Question</b> above the queue
+  both load a question straight away &mdash; but they leave you on the Questions tab. Click
+  <b class="tab">Game Control</b> to carry on.</p>
+  <figure>
+    <a href="screenshots/host-37-questions-mid-game.png"><img src="screenshots/host-37-questions-mid-game.png" width="1440" height="900"
+      alt="Questions tab during round 2: the queue shows Round 2 On the board now and one question waiting for round 3. In the library a searched question is marked Used, and a note reads Load now is off. A round is in progress."></a>
+    <figcaption><span class="where">Host console</span>The Questions tab in the middle of round 2.</figcaption>
+  </figure>
+</div>
+
+<div class="box" id="b4-confirm">
+  <strong class="title">When the game asks &ldquo;are you sure?&rdquo;</strong>
+  <p>A few actions turn the <b class="ui">Now</b> bar red and ask you to confirm: awarding an empty bank, discarding a
+  question, and ending the <em>final</em> round while answers are still hidden. Click the red button to go ahead, or
+  <b class="ui">Cancel</b> (or press <kbd>Esc</kbd>) to back out. The red button ignores a click in the first instant
+  after it appears, so an accidental double-click cannot confirm it.</p>
+  <figure>
+    <a href="screenshots/host-29-final-confirm.png"><img src="screenshots/host-29-final-confirm.png" width="1440" height="900"
+      alt="Game Control in the final round with the Now bar turned red: Final round, and 4 answers are still hidden. Steal missed — Night Owls keeps 120 points? with a red Steal missed button and a Cancel button."></a>
+    <figcaption><span class="where">Host console</span>Final round with answers still hidden: confirm with the red button.</figcaption>
+  </figure>
+  <figure>
+    <a href="screenshots/host-44-empty-bank-confirm.png"><img src="screenshots/host-44-empty-bank-confirm.png" width="1440" height="900"
+      alt="Game Control with the Now bar turned red: The bank is empty. End the round and award 0 points to Early Birds? with a red Award 0 points button and a Cancel button."></a>
+    <figcaption><span class="where">Host console</span>Awarding an empty bank.</figcaption>
+  </figure>
+</div>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 5 -->
+<section id="ending">
+<h2><span class="num">5</span>End the game</h2>
+
+<h3>Announce the winner</h3>
+<ol class="steps">
+  <li id="s5-1">
+    <p>After the last round is scored, the <b class="ui">Now</b> bar says <q class="screen">That was the final round</q>.
+    Reveal the remaining answers if you like, then click <b class="ui">Finish game</b>.</p>
+    <figure>
+      <a href="screenshots/host-30-final-round-over.png"><img src="screenshots/host-30-final-round-over.png" width="1440" height="900"
+        alt="Game Control after the final round was scored: Round over, Points to Night Owls: 120 (40 times 3), steal missed. That was the final round. Buttons: Reveal remaining and Finish game."></a>
+      <figcaption><span class="where">Host console</span>The final round has been scored.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-31-finish-game.png"><img src="screenshots/host-31-finish-game.png" width="1440" height="900"
+        alt="Game Control after revealing the remaining answers of the final round, with the Finish game button circled."></a>
+      <figcaption><span class="where">Host console</span><b class="ui">Finish game</b> is circled.</figcaption>
+    </figure>
+  </li>
+  <li id="s5-2">
+    <p>The board switches to the winner screen with the final score. On the host console the <b class="ui">Now</b> bar
+    reads <q class="screen">Game over</q> and names the winner.</p>
+    <figure>
+      <a href="screenshots/board-32-winner.png"><img src="screenshots/board-32-winner.png" width="1920" height="1080"
+        alt="Board winner screen: Winner, Night Owls, Final score 96 to 294, with both team score panels below."></a>
+      <figcaption><span class="where board">Board</span>The winner screen.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-32-game-over.png"><img src="screenshots/host-32-game-over.png" width="1440" height="900"
+        alt="Game Control at game over: Winner: Night Owls, Final score: Early Birds 96 to 294 Night Owls, with a New game in Setup button."></a>
+      <figcaption><span class="where">Host console</span>Game over.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>If the scores are level: the tiebreak</h3>
+<ol class="steps">
+  <li id="s5-3">
+    <p>If the two teams are level after the final round, the <b class="ui">Now</b> bar offers two buttons instead:
+    <b class="ui">Start tiebreak</b> and <b class="ui">Finish as a draw</b>.</p>
+    <figure>
+      <a href="screenshots/host-40-tie-choice.png"><img src="screenshots/host-40-tie-choice.png" width="1440" height="900"
+        alt="Game Control after a final round with level scores: That was the final round. The scores are level, play a sudden-death tiebreak or finish as a draw. Buttons: Start tiebreak and Finish as a draw."></a>
+      <figcaption><span class="where">Host console</span>Level scores after the final round (a one-round example game that ended 0&ndash;0).</figcaption>
+    </figure>
+  </li>
+  <li id="s5-4">
+    <p>To play it off, click <b class="ui">Start tiebreak</b>. The board announces
+    <q class="screen">Tiebreak coming up &middot; Sudden death</q>. The tiebreak is one extra round worth &times;1, and it
+    needs a question: if your queue is empty, click <b class="ui">Open Questions</b> and queue one. Then click
+    <b class="ui">Load next question</b> and run it exactly like any other round.</p>
+    <figure>
+      <a href="screenshots/host-41-tiebreak-ready.png"><img src="screenshots/host-41-tiebreak-ready.png" width="1440" height="900"
+        alt="Game Control after Start tiebreak: the middle of the score strip reads Sudden-death tiebreak, points times 1, and the Now bar offers Load next question, 1 queued."></a>
+      <figcaption><span class="where">Host console</span>Tiebreak started; a question is waiting in the queue.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-41-tiebreak-coming.png"><img src="screenshots/board-41-tiebreak-coming.png" width="1920" height="1080"
+        alt="Board announcing the tiebreak: both teams on zero, Tiebreak coming up, Sudden death."></a>
+      <figcaption><span class="where board">Board</span>The tiebreak announcement.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-42-tiebreak-playing.png"><img src="screenshots/board-42-tiebreak-playing.png" width="1920" height="1080"
+        alt="Board during the tiebreak round: the round box reads Tiebreak, Sudden death; Night Owls are playing and Cat 44 is revealed."></a>
+      <figcaption><span class="where board">Board</span>The tiebreak round in play.</figcaption>
+    </figure>
+  </li>
+  <li id="s5-5">
+    <p>When the tiebreak round is scored, click <b class="ui">Finish game</b> to show the winner. If the scores are
+    <em>still</em> level you are offered <b class="ui">Start tiebreak</b> again.</p>
+    <p>If you would rather not play it off, click <b class="ui">Finish as a draw</b>. The board shows
+    <q class="screen">It&rsquo;s a draw</q>. You can still change your mind: <b class="ui">Start tiebreak</b> stays available
+    on the game-over screen.</p>
+    <figure>
+      <a href="screenshots/board-45-draw.png"><img src="screenshots/board-45-draw.png" width="1920" height="1080"
+        alt="Board draw screen: Game over, It&rsquo;s a draw, Final score 0 to 0."></a>
+      <figcaption><span class="where board">Board</span>A draw.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-45-draw.png"><img src="screenshots/host-45-draw.png" width="1440" height="900"
+        alt="Game Control after finishing as a draw: The game is a draw, with Start tiebreak and New game in Setup buttons."></a>
+      <figcaption><span class="where">Host console</span>After a draw you can still start a tiebreak.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>End the game early</h3>
+<ol class="steps">
+  <li id="s5-6">
+    <p>If you run out of time, click the <b class="tab">Setup</b> tab and scroll to the bottom, to the red
+    <b class="ui">Game &mdash; danger zone</b>. Click <b class="ui">End game now&hellip;</b>, then confirm with
+    <b class="ui">Yes, end the game</b>. The team in the lead wins (level scores give a draw). A round that has not
+    been scored yet is abandoned and earns nothing, so award it first if you want it to count.</p>
+    <figure>
+      <a href="screenshots/host-50-end-early-confirm.png"><img src="screenshots/host-50-end-early-confirm.png" width="1440" height="900"
+        alt="Setup tab scrolled to the danger zone. The End the game early row is highlighted and its red Yes, end the game button is circled, next to Cancel."></a>
+      <figcaption><span class="where">Host console</span>Ending early in the middle of round 2. The confirm button is circled.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-51-ended-early.png"><img src="screenshots/board-51-ended-early.png" width="1920" height="1080"
+        alt="Board winner screen after ending early: Winner, Early Birds, Final score 66 to 0."></a>
+      <figcaption><span class="where board">Board</span>The winner screen appears straight away.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>Start a new game</h3>
+<ol class="steps">
+  <li id="s5-7">
+    <p>On the game-over screen click <b class="ui">New game in Setup</b> (or open the <b class="tab">Setup</b> tab
+    yourself) and scroll to the <b class="ui">Game &mdash; danger zone</b>. Click
+    <b class="ui">New game (keep teams)&hellip;</b>, then confirm with <b class="ui">Yes, start a new game</b>.</p>
+    <figure>
+      <a href="screenshots/host-34-new-game-confirm.png"><img src="screenshots/host-34-new-game-confirm.png" width="1440" height="900"
+        alt="Setup tab danger zone at game over. The New game, same teams row is highlighted and its red Yes, start a new game button is circled, next to Cancel."></a>
+      <figcaption><span class="where">Host console</span>Starting a new game with the same teams. The confirm button is circled.</figcaption>
+    </figure>
+    <p>The three reset buttons in the danger zone do different amounts of resetting. None of the three can be undone.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Button</th><th>What it resets</th><th>What it keeps</th></tr>
+      <tr><td><b class="ui">New game (keep teams)&hellip;</b></td><td>Scores and rounds go back to zero.</td><td>Team names, buzzer keys, number of rounds, questions still in the queue, your imported questions.</td></tr>
+      <tr><td><b class="ui">New game with new teams&hellip;</b></td><td>Scores, rounds, team names, buzzer keys and the queue.</td><td>Number of rounds, your imported questions.</td></tr>
+      <tr><td><b class="ui">Reset everything&hellip;</b></td><td>The saved game, the sound settings and every imported question.</td><td>Nothing. Use it to hand the laptop back clean.</td></tr>
+    </table></div>
+  </li>
+  <li id="s5-8">
+    <p>Go back to <b class="tab">Game Control</b>. The scores are at zero and the board is back to
+    <q class="screen">Get ready to play</q>. Queue some questions (<a href="#questions">section 3</a>) and start again.</p>
+    <figure>
+      <a href="screenshots/host-35-new-game-ready.png"><img src="screenshots/host-35-new-game-ready.png" width="1440" height="900"
+        alt="Game Control after a new game: both teams on zero, Round 1 of 3, the Now bar reads Ready to start and says the question queue is empty, with an Open Questions button."></a>
+      <figcaption><span class="where">Host console</span>A fresh game with the same teams. All three queued questions were played, so the queue is empty.</figcaption>
+    </figure>
+  </li>
+</ol>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 6 -->
+<section id="mistakes">
+<h2><span class="num">6</span>Fix a mistake</h2>
+<p class="intro">Everything here is on the <b class="tab">Game Control</b> tab, and the board follows every correction.
+Try <b class="ui">Undo</b> first; the other tools are for when the mistake was a few steps back.</p>
+
+<ol class="steps">
+  <li id="s6-1">
+    <p><strong>Undo the last thing you did.</strong> The <b class="ui">Undo</b> button at the top always names what it
+    will take back, for example <q class="screen">Undo: Reveal: Fruit</q>. Click it, or press <kbd>Z</kbd>. Click again to
+    go back another step. It undoes reveals, strikes, play or pass, awards, steals, loading a question, and even
+    <b class="ui">Finish game</b>.</p>
+    <p class="note">Undoing a buzz closes the buzzers; click <b class="ui">Re-open buzzers</b> to run the face-off again.
+    Undo can also take back <b class="ui">End game now&hellip;</b> if you ended the game by mistake.
+    It cannot bring back a game once you have started a new one or reset everything.</p>
+    <figure>
+      <a href="screenshots/host-60-undo-button.png"><img src="screenshots/host-60-undo-button.png" width="1440" height="900"
+        alt="Game Control with Sandwiches and Fruit revealed and the bank at 46. The Undo button at the top, circled, reads Undo: Reveal: Fruit."></a>
+      <figcaption><span class="where">Host console</span>&ldquo;Fruit&rdquo; was revealed by mistake. The <b class="ui">Undo</b> button (circled) says what it will undo.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-61-after-undo.png"><img src="screenshots/host-61-after-undo.png" width="1440" height="900"
+        alt="Game Control after undo: Fruit is hidden again with a Reveal button, the bank is back to 41, and the Undo button now reads Undo: Reveal: Sandwiches."></a>
+      <figcaption><span class="where">Host console</span>After one click of Undo: Fruit is hidden again and the bank is back to 41.</figcaption>
+    </figure>
+  </li>
+  <li id="s6-2">
+    <p><strong>Hide an answer you revealed by mistake.</strong> Click <b class="ui">Hide</b> on that answer's row. It
+    turns back over on the board and its points come out of the bank. Use this when you have done other things since and
+    Undo would take those back too.</p>
+    <figure>
+      <a href="screenshots/host-62-hide-answer.png"><img src="screenshots/host-62-hide-answer.png" width="1440" height="900"
+        alt="Game Control with Sandwiches and Hot Dogs revealed. The Hide button on the Hot Dogs row is circled."></a>
+      <figcaption><span class="where">Host console</span>The <b class="ui">Hide</b> button (circled) appears on every revealed answer.</figcaption>
+    </figure>
+  </li>
+  <li id="s6-3">
+    <p><strong>Remove a strike.</strong> In the <b class="ui">Corrections</b> panel on the right, click
+    <b class="ui">Remove strike</b>. One strike goes out on both screens. If you remove the third strike during a steal,
+    the steal is cancelled and the team carries on playing with two strikes.</p>
+    <p class="note">The Corrections panel is open when you start. If it is folded away, click its
+    <b class="ui">Corrections</b> heading to open it.</p>
+    <figure>
+      <a href="screenshots/host-63-corrections-open.png"><img src="screenshots/host-63-corrections-open.png" width="1440" height="900"
+        alt="Game Control with two strikes lit. The Corrections panel is circled: Remove strike, Switch playing team and Discard question buttons, then a score row for each team with a number box, a Set button and minus 10, minus 5, minus 1, plus 1, plus 5, plus 10 buttons."></a>
+      <figcaption><span class="where">Host console</span>The <b class="ui">Corrections</b> panel (circled), with two strikes showing.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-64-strike-removed.png"><img src="screenshots/host-64-strike-removed.png" width="1440" height="900"
+        alt="Game Control after Remove strike: the Strikes panel now reads 1 of 3."></a>
+      <figcaption><span class="where">Host console</span>After <b class="ui">Remove strike</b>: one strike left.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-64-strike-removed.png"><img src="screenshots/board-64-strike-removed.png" width="1920" height="1080"
+        alt="Board with one strike box lit after a strike was removed."></a>
+      <figcaption><span class="where board">Board</span>The board follows.</figcaption>
+    </figure>
+  </li>
+  <li id="s6-4">
+    <p><strong>Switch the playing team.</strong> If you clicked Play when the team said pass (or the other way round),
+    click <b class="ui">Switch playing team</b>. The other team becomes the playing team; the bank and the strikes stay
+    as they are. Click it again to switch back.</p>
+    <p class="note">The board words this as <q class="screen">Passed &middot; now playing</q> followed by the new team.</p>
+    <figure>
+      <a href="screenshots/host-65-team-switched.png"><img src="screenshots/host-65-team-switched.png" width="1440" height="900"
+        alt="Game Control after Switch playing team: the Now bar reads Playing: Night Owls and the award button reads Award 41 to Night Owls. The bank is still 41 with one strike."></a>
+      <figcaption><span class="where">Host console</span>Night Owls are now the playing team.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-65-team-switched.png"><img src="screenshots/board-65-team-switched.png" width="1920" height="1080"
+        alt="Board after the switch: Night Owls panel tagged Playing and the strip reads Passed, now playing: Night Owls."></a>
+      <figcaption><span class="where board">Board</span>How the board announces the switch.</figcaption>
+    </figure>
+  </li>
+  <li id="s6-5">
+    <p><strong>Correct a score.</strong> Each team has a row at the bottom of the <b class="ui">Corrections</b> panel.
+    Click <b class="ui">+10</b>, <b class="ui">+5</b>, <b class="ui">+1</b>, <b class="ui">&minus;1</b>,
+    <b class="ui">&minus;5</b> or <b class="ui">&minus;10</b> to nudge the score, or type the right total in the box and
+    click <b class="ui">Set</b>. The box takes whole numbers from 0 to 99999; anything else is refused with a message and
+    the score is left alone.</p>
+    <figure class="crop">
+      <a href="screenshots/host-66-scores-adjusted.png"><img src="screenshots/host-66-scores-adjusted.png" width="556" height="196"
+        alt="Close-up of the Corrections panel: Early Birds' score box shows 10 and Night Owls' shows 25, each followed by a Set button and the six plus and minus buttons."></a>
+      <figcaption><span class="where">Host console</span>Close-up of the score rows, after +10 for Early Birds and setting Night Owls to 25.</figcaption>
+    </figure>
+  </li>
+  <li id="s6-6">
+    <p><strong>Throw a question out.</strong> If a question turns out to be unsuitable, click
+    <b class="ui">Discard question</b> in the Corrections panel, then confirm with the red
+    <b class="ui">Discard question</b> button in the <b class="ui">Now</b> bar. The round is not counted and nobody
+    scores; you are back at the start of the same round. You can discard at any point before the round is awarded.</p>
+    <p class="note">A discarded question that came from your queue goes back to the <em>front</em> of the queue, so
+    <b class="ui">Load next question</b> would load it again. To skip it for good, open the
+    <b class="tab">Questions</b> tab and remove it from the queue with its &times; button first.</p>
+    <figure>
+      <a href="screenshots/host-67-discard-confirm.png"><img src="screenshots/host-67-discard-confirm.png" width="1440" height="900"
+        alt="Game Control with the Now bar turned red: Discard this question? The round is not counted and no points are awarded. A red Discard question button and a Cancel button."></a>
+      <figcaption><span class="where">Host console</span>Confirming a discard.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/host-68-discarded.png"><img src="screenshots/host-68-discarded.png" width="1440" height="900"
+        alt="Game Control after the discard: no question on the board, still Round 1 of 3, and the queue is back up to 3 questions."></a>
+      <figcaption><span class="where">Host console</span>After the discard: still round 1, and the queue has gone from 2 back up to 3.</figcaption>
+    </figure>
+  </li>
+</ol>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 7 -->
+<section id="trouble">
+<h2><span class="num">7</span>If something goes wrong</h2>
+<p class="intro">The game is saved in the browser after every action, so none of these lose the game.</p>
+
+<h3>The host console was reloaded or closed</h3>
+<ol class="steps">
+  <li id="s7-1">
+    <p>Open the host address again (or let the page finish reloading). The game comes back exactly where it was:
+    teams, scores, the question on the board, revealed answers, strikes and the queue. The board keeps its picture the
+    whole time. <b class="ui">Undo</b> still works after a reload.</p>
+    <p class="note">While a game is running, your browser may ask whether you really want to leave or reload the page.
+    That is only a safety question; the game is saved either way.</p>
+    <figure>
+      <a href="screenshots/host-71-after-reload.png"><img src="screenshots/host-71-after-reload.png" width="1440" height="900"
+        alt="Game Control straight after a reload in the middle of a round: Playing: Early Birds, two answers revealed, the bank at 66, one strike, and the Undo button still reading Undo: Strike 1."></a>
+      <figcaption><span class="where">Host console</span>Straight after reloading in the middle of a round.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-71-after-reload.png"><img src="screenshots/board-71-after-reload.png" width="1920" height="1080"
+        alt="Board after the host reload, unchanged: Early Birds playing, Sandwiches and Chips revealed, round total 66, one strike."></a>
+      <figcaption><span class="where board">Board</span>The board did not change.</figcaption>
+    </figure>
+  </li>
+  <li id="s7-2">
+    <p>One thing does not come back: open buzzers. If you reloaded during a face-off, the <b class="ui">Now</b> bar
+    says <q class="screen">The buzzers are closed</q>. Click <b class="ui">Re-open buzzers</b>.</p>
+    <figure>
+      <a href="screenshots/host-72-buzzers-closed.png"><img src="screenshots/host-72-buzzers-closed.png" width="1440" height="900"
+        alt="Game Control after a reload during a face-off: the Now bar reads Face-off, The buzzers are closed. Re-open them, or give control to a team by hand, with a Re-open buzzers button."></a>
+      <figcaption><span class="where">Host console</span>After a reload during a face-off.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>The board window was closed</h3>
+<ol class="steps">
+  <li id="s7-3">
+    <p>The host console does not warn you when the board is closed, and the game carries on without it. Click
+    <b class="ui">Open Board Window</b> again. The board comes back showing the current state of the game; drag it to the
+    big screen and make it full screen again.</p>
+    <p class="note">Reloading the board window is also safe: it catches up by itself. If a board window is already open,
+    <b class="ui">Open Board Window</b> reuses it rather than opening another.</p>
+    <figure>
+      <a href="screenshots/host-73-board-closed.png"><img src="screenshots/host-73-board-closed.png" width="1440" height="900"
+        alt="Game Control while the board window is closed. Nothing on the host console shows that the board is missing. The Open Board Window button is circled."></a>
+      <figcaption><span class="where">Host console</span>The board is closed here, and nothing says so. <b class="ui">Open Board Window</b> is circled.</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/board-74-reopened.png"><img src="screenshots/board-74-reopened.png" width="1920" height="1080"
+        alt="Board reopened in the middle of round 2: Early Birds playing, Cereal and Coffee revealed, round total 67, including the answer revealed while the board was closed."></a>
+      <figcaption><span class="where board">Board</span>The reopened board, including an answer revealed while it was closed.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>The host console says &ldquo;Standby&rdquo;</h3>
+<ol class="steps">
+  <li id="s7-4">
+    <p>Only one browser tab can run the game. If you open the host address in a second tab, that tab shows
+    <q class="screen">Standby &mdash; The host console is open in another tab</q> and does nothing to the board. Usually
+    you just close it and go back to your first tab.</p>
+    <figure>
+      <a href="screenshots/host-75-standby.png"><img src="screenshots/host-75-standby.png" width="1440" height="900"
+        alt="A second host tab showing the Standby card: The host console is open in another tab. Only one tab can control the game. A yellow button reads Take over hosting in this tab."></a>
+      <figcaption><span class="where">Host console</span>A second host tab.</figcaption>
+    </figure>
+  </li>
+  <li id="s7-5">
+    <p>If you cannot find the first tab, click <b class="ui">Take over hosting in this tab</b>. This tab becomes the
+    host console with the game exactly as it was, and the first tab switches to Standby.</p>
+    <figure>
+      <a href="screenshots/host-76-after-take-over.png"><img src="screenshots/host-76-after-take-over.png" width="1440" height="900"
+        alt="The second tab after taking over: the full host console with the Live host badge, round 2 in play for Early Birds with the bank at 67 and the same scores as before."></a>
+      <figcaption><span class="where">Host console</span>The second tab after taking over, mid-round.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>A buzzer key does not respond</h3>
+<ol class="steps">
+  <li id="s7-6">
+    <p>Check these in order:</p>
+    <div class="table-wrap"><table>
+      <tr><td>Are the buzzers open?</td><td>The <b class="ui">Now</b> bar must show the green <b class="ui">Buzzers open</b> badge. If it offers <b class="ui">Open buzzers</b> or <b class="ui">Re-open buzzers</b>, click that. Buzzers close after a reload and after an undo.</td></tr>
+      <tr><td>Has someone already buzzed?</td><td>Only the first press counts. To run it again, click <b class="ui">Reset buzzers</b>.</td></tr>
+      <tr><td>Is the host console the active window?</td><td>A key pressed while the board window (or any other program) is active does nothing. Click once on the host console.</td></tr>
+      <tr><td>Is the cursor in a text box?</td><td>Buzzer keys are ignored while you are typing in a box such as the question search or a team name. Click on an empty part of the page.</td></tr>
+      <tr><td>Is it the right key?</td><td>The <b class="ui">Now</b> bar shows each team's key while the buzzers are open. Change them on the <b class="tab">Setup</b> tab.</td></tr>
+    </table></div>
+    <p>If a key still will not work, carry on without it: ask who was first and click that team's button beside
+    <b class="ui">Give control to</b>.</p>
+  </li>
+</ol>
+
+<h3>The board has stopped following</h3>
+<ol class="steps">
+  <li id="s7-7">
+    <p>On the <b class="tab">Setup</b> tab, switch on <b class="ui">Show Connection Status</b>. A small indicator
+    appears in the bottom-right corner of the board. It reads <q class="screen">Connected</q> when all is well, and
+    <q class="screen">Host window required</q> when the board cannot find a host console &mdash; which means the host console
+    is closed, or is open in a different browser or on a different computer. Open the host address in the same browser
+    as the board and it reconnects by itself.</p>
+    <figure>
+      <a href="screenshots/board-79-host-closed.png"><img src="screenshots/board-79-host-closed.png" width="1920" height="1080"
+        alt="Board with the connection indicator switched on. The small indicator in the bottom-right corner, circled, reads Host window required. The board still shows the last state of the round."></a>
+      <figcaption><span class="where board">Board</span>The host console has been closed. The indicator (circled, bottom right) reads <q class="screen">Host window required</q>; the board keeps its last picture.</figcaption>
+    </figure>
+  </li>
+</ol>
+
+<h3>There is no sound</h3>
+<ol class="steps">
+  <li id="s7-8">
+    <p>On the <b class="tab">Setup</b> tab check that <b class="ui">Sound cues</b> is switched on and
+    <b class="ui">Volume</b> is turned up, then check the laptop's own volume and the speaker cable. Sound only ever
+    comes from the computer running the host console. The game carries on normally with or without sound.</p>
+  </li>
+</ol>
+</section>
+
+<!-- ───────────────────────────────────────────────────────────── 8 -->
+<section id="quick">
+<h2><span class="num">8</span>Quick reference</h2>
+<div class="qr-grid">
+  <section>
+    <h3>One round, start to finish</h3>
+    <div class="table-wrap"><table>
+      <tr><th>The Now bar says</th><th>You do</th></tr>
+      <tr><td>Ready to start / Between rounds</td><td><b class="ui">Load next question</b></td></tr>
+      <tr><td>Question loaded</td><td>Read it out, <b class="ui">Show question</b>, then <b class="ui">Open buzzers</b></td></tr>
+      <tr><td>Face-off</td><td>Players press their keys. No buzz: <b class="ui">Give control to</b></td></tr>
+      <tr><td>Play or pass</td><td><b class="ui">Reveal</b> the face-off answer, then <b class="ui">Play</b> or <b class="ui">Pass</b></td></tr>
+      <tr><td>Round in play</td><td>Right: <b class="ui">Reveal</b>. Wrong: <b class="ui">Add strike</b>. Done: <b class="ui">Award</b></td></tr>
+      <tr><td>Steal attempt</td><td><b class="ui">Steal with this</b>, <b class="ui">Steal missed</b> or <b class="ui">Steal succeeded</b></td></tr>
+      <tr><td>Round over</td><td><b class="ui">Reveal remaining</b>, then <b class="ui">Load next question</b></td></tr>
+      <tr><td>Round over (final round)</td><td><b class="ui">Finish game</b>. Level: <b class="ui">Start tiebreak</b> or <b class="ui">Finish as a draw</b></td></tr>
+      <tr><td>Game over</td><td><b class="ui">New game in Setup</b></td></tr>
+    </table></div>
+
+    <h3>Points</h3>
+    <div class="table-wrap"><table>
+      <tr><td>Round 1</td><td>bank &times;1</td></tr>
+      <tr><td>Round 2</td><td>bank &times;2</td></tr>
+      <tr><td>Round 3 and later</td><td>bank &times;3</td></tr>
+      <tr><td>Tiebreak</td><td>bank &times;1</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h3>Keyboard shortcuts</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Key</th><th>What it does</th></tr>
+      <tr><td><kbd>1</kbd> to <kbd>8</kbd></td><td>Reveal that answer (1 is the top answer)</td></tr>
+      <tr><td><kbd>S</kbd> or <kbd>X</kbd></td><td>Add a strike. During the face-off: wrong answer, no strike</td></tr>
+      <tr><td><kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo the last action</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Cancel an &ldquo;are you sure?&rdquo; question</td></tr>
+      <tr><td>Team keys</td><td>Buzz in. <kbd>A</kbd> and <kbd>L</kbd> unless you changed them</td></tr>
+    </table></div>
+    <p class="note">Shortcuts work only on the <b class="tab">Game Control</b> tab and never while you are typing in a
+    box. Buzzer keys work on any tab while the buzzers are open. A key you give to a team stops being a shortcut.</p>
+
+    <h3>Fixing things</h3>
+    <div class="table-wrap"><table>
+      <tr><td>Took a wrong step</td><td><b class="ui">Undo</b> or <kbd>Z</kbd></td></tr>
+      <tr><td>Revealed the wrong answer</td><td><b class="ui">Hide</b> on its row</td></tr>
+      <tr><td>One strike too many</td><td><b class="ui">Remove strike</b></td></tr>
+      <tr><td>Wrong team is playing</td><td><b class="ui">Switch playing team</b></td></tr>
+      <tr><td>Score is wrong</td><td>Type it, <b class="ui">Set</b>; or <b class="ui">+1</b> <b class="ui">&minus;1</b> &hellip;</td></tr>
+      <tr><td>Bad question</td><td><b class="ui">Discard question</b></td></tr>
+      <tr><td>Board is gone</td><td><b class="ui">Open Board Window</b></td></tr>
+      <tr><td>Buzzers dead</td><td><b class="ui">Re-open buzzers</b>, or <b class="ui">Give control to</b></td></tr>
+      <tr><td>Page reloaded</td><td>Nothing lost. Re-open the buzzers if needed</td></tr>
+      <tr><td>Out of time</td><td><b class="tab">Setup</b> &rarr; <b class="ui">End game now&hellip;</b></td></tr>
+    </table></div>
+  </section>
+</div>
+</section>
+
+<footer>
+  <p>Host Guide. Screenshots show the host console at 1440&times;900 and the board at 1920&times;1080, taken from the
+  running game with example teams and a question from the built-in library.</p>
+</footer>
+
+</div>
+</body>
+</html>

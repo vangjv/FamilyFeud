@@ -137,6 +137,11 @@
   margin-left: auto;
 }
 
+.guide-link {
+  flex: none;
+  text-decoration: none;
+}
+
 .undo-text {
   overflow: hidden;
   text-overflow: ellipsis;
