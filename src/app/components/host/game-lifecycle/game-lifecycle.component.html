@@ -1,0 +1,85 @@
+<div class="lifecycle" data-testid="game-lifecycle">
+  <section class="settings-panel" aria-labelledby="gameSettingsTitle">
+    <h2 id="gameSettingsTitle"><mat-icon aria-hidden="true">tune</mat-icon> Game settings</h2>
+
+    <div class="rounds">
+      <div class="rounds-field">
+        <label for="maxRounds">Rounds per game</label>
+        <select
+          #roundsSelect
+          id="maxRounds"
+          data-testid="max-rounds"
+          aria-describedby="roundsHelp"
+          [disabled]="roundsLockedReason() !== null"
+          (change)="setMaxRounds(roundsSelect)"
+        >
+          @for (option of roundOptions; track option) {
+            <option [value]="option" [selected]="option === maxRounds()">{{ option }}</option>
+          }
+        </select>
+      </div>
+
+      <ol class="round-plan" aria-label="Point multiplier for each round" data-testid="round-plan">
+        @for (entry of roundPlan(); track entry.round) {
+          <li [class.played]="entry.round <= roundsPlayed()">
+            <span class="plan-round">Round {{ entry.round }}</span>
+            <span class="plan-mult">×{{ entry.multiplier }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <p class="help" id="roundsHelp">
+      Points count ×1 in round 1, ×2 in round 2 and ×3 from round 3 on. If the scores are level
+      after the last round you can start a sudden-death tiebreak (×1).
+      @if (roundsLockedReason(); as reason) {
+        <strong data-testid="max-rounds-locked">{{ reason }}</strong>
+      }
+    </p>
+    <p class="help">
+      The game is saved in this browser after every action and restored when the host page reloads.
+    </p>
+  </section>
+
+  <section class="danger-zone" aria-labelledby="dangerTitle" data-testid="danger-zone">
+    <h2 id="dangerTitle"><mat-icon aria-hidden="true">warning</mat-icon> Game — danger zone</h2>
+    <p class="help">These cannot be undone. Each one asks you to confirm first.</p>
+
+    @for (action of actions; track action.id) {
+      <div class="danger-row" [class.armed]="pending() === action.id" (keydown.escape)="cancel()">
+        <div class="what">
+          <strong>{{ action.title }}</strong>
+          <span>{{ action.explanation }}</span>
+          @if (disabledReason(action.id); as reason) {
+            <span class="why" [attr.data-testid]="action.id + '-reason'">{{ reason }}</span>
+          }
+        </div>
+        <div class="buttons">
+          @if (pending() !== action.id) {
+            <button
+              type="button"
+              class="btn"
+              [attr.data-testid]="action.id"
+              [disabled]="disabledReason(action.id) !== null"
+              (click)="arm(action.id)"
+            >
+              {{ action.armLabel }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn danger"
+              [attr.data-testid]="action.id + '-confirm'"
+              (click)="confirm(action.id)"
+            >
+              {{ action.confirmLabel }}
+            </button>
+            <button type="button" class="btn" data-testid="confirm-cancel" (click)="cancel()">
+              Cancel
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+</div>

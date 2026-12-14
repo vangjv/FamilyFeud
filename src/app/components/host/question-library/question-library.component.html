@@ -1,0 +1,242 @@
+<section class="library" aria-labelledby="libraryTitle">
+  <header class="head">
+    <h2 id="libraryTitle"><mat-icon aria-hidden="true">library_books</mat-icon> Question library</h2>
+    <div class="head-actions">
+      <button
+        type="button"
+        class="btn"
+        data-testid="import-questions"
+        title="Add your own questions from a questions.json file (optional)"
+        (click)="fileInput.click()"
+      >
+        <mat-icon aria-hidden="true">upload_file</mat-icon> Import JSON
+      </button>
+      <a
+        class="btn"
+        href="sample-questions.json"
+        download="questions.json"
+        data-testid="download-template"
+        title="Download an example questions.json to edit"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon> Template
+      </a>
+      <input
+        #fileInput
+        id="fileInput"
+        type="file"
+        accept=".json,application/json"
+        hidden
+        tabindex="-1"
+        aria-hidden="true"
+        (change)="onFileSelected($event)"
+      />
+    </div>
+  </header>
+
+  @if (importResult(); as result) {
+    <div
+      class="import-result"
+      [class.has-problems]="result.invalid.length > 0"
+      [class.failed]="result.valid.length === 0"
+      role="status"
+      data-testid="import-result"
+    >
+      <div class="import-summary">
+        <mat-icon aria-hidden="true">{{
+          result.valid.length === 0 ? 'error' : result.invalid.length > 0 ? 'warning' : 'check_circle'
+        }}</mat-icon>
+        <p>
+          <strong>Imported: {{ result.valid.length }} {{ result.valid.length === 1 ? 'question' : 'questions' }}</strong>
+          @if (importFileName()) {
+            <span class="file-name"> from {{ importFileName() }}</span>
+          }
+          @if (result.invalid.length > 0) {
+            <span data-testid="import-skipped"> · Not imported: {{ result.invalid.length }}</span>
+          }
+          @if (result.entitiesDecoded > 0) {
+            <span> · {{ result.entitiesDecoded }} HTML entities decoded</span>
+          }
+        </p>
+        <button
+          type="button"
+          class="btn icon"
+          aria-label="Dismiss import result"
+          data-testid="import-dismiss"
+          (click)="dismissImportResult()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+      @if (result.invalid.length > 0) {
+        <ul class="import-problems" data-testid="import-errors" aria-label="Import problems">
+          @for (problem of result.invalid.slice(0, maxListedProblems); track $index) {
+            <li data-testid="import-error">
+              @if (problem.questionText) {
+                <span class="problem-question" [title]="problem.questionText">{{ problem.questionText }}</span>
+              }
+              <span class="problem-reason">{{ problem.reason }}</span>
+            </li>
+          }
+          @if (result.invalid.length > maxListedProblems) {
+            <li class="problem-more">
+              … and {{ result.invalid.length - maxListedProblems }} more not imported.
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  @if (totalQuestions() > 0) {
+    <div class="filters">
+      <div class="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #searchInput
+          type="text"
+          class="search-input"
+          data-testid="library-search"
+          aria-label="Search questions and answers"
+          placeholder="Search questions and answers"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="searchQuery()"
+          (input)="onSearchChange(searchInput.value)"
+          (keydown.escape)="onSearchChange('')"
+        />
+        @if (searchQuery()) {
+          <button
+            type="button"
+            class="clear"
+            aria-label="Clear search"
+            data-testid="library-search-clear"
+            (click)="clearSearch(searchInput)"
+          >
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+      @if (categories().length > 0) {
+        <select
+          class="category"
+          data-testid="category-filter"
+          aria-label="Category"
+          (change)="onCategoryChange(categorySelect.value)"
+          #categorySelect
+        >
+          <option value="" [selected]="categoryFilter() === null">
+            All categories ({{ totalQuestions() | number }})
+          </option>
+          @for (category of categories(); track category.name) {
+            <option [value]="category.name" [selected]="categoryFilter() === category.name">
+              {{ category.name }} ({{ category.count | number }})
+            </option>
+          }
+        </select>
+      }
+    </div>
+
+    <p class="count" data-testid="library-count" aria-live="polite">
+      @if (isFiltered()) {
+        Showing <strong>{{ questions().length | number }}</strong> of
+        {{ totalQuestions() | number }} questions
+        <button type="button" class="link" data-testid="library-clear-filters" (click)="clearFilters()">
+          Clear filters
+        </button>
+      } @else {
+        <strong>{{ totalQuestions() | number }}</strong> questions
+      }
+    </p>
+
+    @if (loadBlockedReason(); as reason) {
+      <p class="blocked" id="loadBlockedReason" data-testid="load-now-reason">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span><strong>Load now is off.</strong> {{ reason }} You can still queue questions.</span>
+      </p>
+    }
+  }
+
+  @if (questions().length > 0) {
+    <cdk-virtual-scroll-viewport
+      class="question-list"
+      [class.short]="loadBlockedReason() !== null"
+      role="list"
+      aria-label="Questions"
+      [itemSize]="rowHeight"
+      [minBufferPx]="rowHeight * 6"
+      [maxBufferPx]="rowHeight * 12"
+    >
+      <div
+        *cdkVirtualFor="let question of questions(); trackBy: trackById"
+        class="row question-item"
+        role="listitem"
+        data-testid="library-row"
+        [class.is-used]="usedIds().has(question.id)"
+        [class.is-loaded]="loadedId() === question.id"
+      >
+        <div class="row-main">
+          <div class="question-text" [title]="question.questionText">{{ question.questionText }}</div>
+          <div class="question-meta">
+            @if (loadedId() === question.id) {
+              <span class="badge on-board" data-testid="marker-loaded">On board</span>
+            }
+            @if (queuedIds().has(question.id)) {
+              <span class="badge queued" data-testid="marker-queued">Queued</span>
+            }
+            @if (usedIds().has(question.id)) {
+              <span class="badge used" data-testid="marker-used">Used</span>
+            }
+            <span class="meta-text">
+              @if (categoryOf(question); as category) {
+                {{ category }} ·
+              }
+              {{ question.answers.length }} answers · top {{ topPoints(question) }}
+            </span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button
+            type="button"
+            class="btn quiet load-button"
+            data-testid="load-now"
+            title="Start the next round with this question right now"
+            [disabled]="!canLoad()"
+            [attr.aria-describedby]="canLoad() ? null : 'loadBlockedReason'"
+            (click)="loadQuestion(question.id)"
+          >
+            Load now
+          </button>
+          <button
+            type="button"
+            class="btn icon quiet preview-button"
+            data-testid="library-preview"
+            aria-label="Preview answers"
+            title="Preview answers"
+            (click)="previewQuestion(question)"
+          >
+            <mat-icon aria-hidden="true">visibility</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="btn primary queue-button"
+            data-testid="queue-add"
+            [disabled]="!canQueue(question)"
+            (click)="addToQueue(question.id)"
+          >
+            <mat-icon aria-hidden="true">{{ queuedIds().has(question.id) ? 'check' : 'add' }}</mat-icon>
+            {{ queuedIds().has(question.id) ? 'Queued' : 'Queue' }}
+          </button>
+        </div>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  } @else if (totalQuestions() === 0) {
+    <p class="empty" data-testid="library-empty">
+      No questions are available. Import a questions.json file to continue.
+    </p>
+  } @else {
+    <div class="empty" data-testid="library-no-results">
+      <p>No questions match these filters.</p>
+      <button type="button" class="btn" (click)="clearFilters()">Clear filters</button>
+    </div>
+  }
+</section>

@@ -1,0 +1,84 @@
+<div class="preview" data-testid="preview-dialog">
+  <header class="preview-head">
+    <div>
+      <p class="eyebrow">
+        Preview
+        @if (category(); as name) {
+          · {{ name }}
+        }
+      </p>
+      <h3 id="previewTitle">{{ question.questionText }}</h3>
+    </div>
+    <button
+      type="button"
+      class="btn icon quiet"
+      aria-label="Close preview"
+      data-testid="preview-close"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="preview-body">
+    <div class="preview-badges">
+      @if (loadedId() === question.id) {
+        <span class="badge on-board">On board</span>
+      }
+      @if (queuedIds().has(question.id)) {
+        <span class="badge queued">Queued</span>
+      }
+      @if (usedIds().has(question.id)) {
+        <span class="badge used">Used this game</span>
+      }
+      <span class="meta-text">
+        {{ question.answers.length }} answers · {{ totalPoints() }} points in total
+      </span>
+    </div>
+    <ol class="answers">
+      @for (answer of question.answers; track answer.id; let i = $index) {
+        <li>
+          <span class="rank">{{ i + 1 }}</span>
+          <span class="answer-text">{{ answer.text }}</span>
+          <span class="points">{{ answer.points }}</span>
+        </li>
+      }
+    </ol>
+    @if (originalAnswerCount(); as original) {
+      <p class="cut-note" data-testid="preview-cut-note">
+        This survey had {{ original }} answers. The board has eight slots, so only the top eight
+        are used.
+      </p>
+    }
+  </div>
+
+  <footer class="preview-foot">
+    <div class="load-side">
+      <button
+        type="button"
+        class="btn load-button"
+        data-testid="preview-load-now"
+        [disabled]="!canLoad()"
+        [attr.aria-describedby]="canLoad() ? null : 'previewLoadReason'"
+        (click)="loadQuestion(question.id); close()"
+      >
+        <mat-icon aria-hidden="true">play_arrow</mat-icon> Load now
+      </button>
+      @if (loadBlockedReason(); as reason) {
+        <span class="foot-reason" id="previewLoadReason">{{ reason }}</span>
+      } @else {
+        <span class="foot-reason">Starts the next round immediately.</span>
+      }
+    </div>
+    <button
+      type="button"
+      class="btn primary"
+      data-testid="preview-queue-add"
+      [disabled]="!canQueue()"
+      (click)="addToQueue(question.id); close()"
+    >
+      <mat-icon aria-hidden="true">{{ queuedIds().has(question.id) ? 'check' : 'add' }}</mat-icon>
+      {{ queuedIds().has(question.id) ? 'Queued' : 'Add to queue' }}
+    </button>
+  </footer>
+</div>

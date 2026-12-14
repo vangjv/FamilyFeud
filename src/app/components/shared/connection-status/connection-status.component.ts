@@ -23,85 +23,58 @@ import { ConnectionInfo } from '../../../models/connection-status';
   styles: [
     `
       .connection-status {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 14px;
-        font-weight: bold;
-        transition: background-color 0.3s ease;
+        gap: calc(7 * var(--u, 1px));
+        padding: calc(5 * var(--u, 1px)) calc(12 * var(--u, 1px));
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(7, 13, 31, 0.72);
+        color: var(--ff-text, #f2f5ff);
+        font-size: calc(13 * var(--u, 1px));
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        opacity: 0.85;
       }
 
       .status-indicator {
-        font-size: 16px;
+        font-size: calc(12 * var(--u, 1px));
         line-height: 1;
       }
 
-      .status-text {
-        text-transform: capitalize;
-      }
-
       .heartbeat-info {
-        font-size: 12px;
-        opacity: 0.8;
-        margin-left: 4px;
+        font-weight: 400;
+        opacity: 0.7;
       }
 
-      /* Status-based styling */
-      .connection-status.connected {
-        background-color: rgba(76, 175, 80, 0.9);
-        color: white;
+      .connected .status-indicator {
+        color: var(--ff-green, #2fbf71);
       }
 
-      .connection-status.connected .status-indicator {
-        color: #c8e6c9;
-        animation: pulse 2s ease-in-out infinite;
+      .disconnected {
+        border-color: var(--ff-red, #e5383b);
+        opacity: 1;
       }
 
-      .connection-status.disconnected {
-        background-color: rgba(244, 67, 54, 0.9);
-        color: white;
+      .disconnected .status-indicator,
+      .error .status-indicator {
+        color: var(--ff-red, #e5383b);
       }
 
-      .connection-status.disconnected .status-indicator {
-        color: #ffcdd2;
-      }
-
-      .connection-status.reconnecting {
-        background-color: rgba(255, 152, 0, 0.9);
-        color: white;
-      }
-
-      .connection-status.reconnecting .status-indicator {
-        color: #ffe0b2;
+      .reconnecting .status-indicator {
+        color: var(--ff-gold, #f5c518);
         animation: blink 1s ease-in-out infinite;
       }
 
-      .connection-status.error {
-        background-color: rgba(156, 39, 176, 0.9);
-        color: white;
-      }
-
-      .connection-status.error .status-indicator {
-        color: #e1bee7;
-      }
-
-      @keyframes pulse {
-        0%, 100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.5;
-        }
-      }
-
       @keyframes blink {
-        0%, 100% {
-          opacity: 1;
-        }
         50% {
           opacity: 0.3;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reconnecting .status-indicator {
+          animation: none;
         }
       }
     `,

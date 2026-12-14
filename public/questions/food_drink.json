@@ -1407,7 +1407,7 @@
       2
     ]
   ],
-  "Name something you'd order &x22;Well done&x22; in a restaurant": [
+  "Name something you'd order \"Well done\" in a restaurant": [
     [
       "Steak",
       79
@@ -1853,7 +1853,7 @@
       3
     ]
   ],
-  "Name a specific food people like to buy &x22;Fresh&x22; from the farm": [
+  "Name a specific food people like to buy \"Fresh\" from the farm": [
     [
       "Eggs",
       71
@@ -3509,7 +3509,7 @@
       3
     ]
   ],
-  "Name a fruit sent by the &x22;Fruit of the Month&x22; club": [
+  "Name a fruit sent by the \"Fruit of the Month\" club": [
     [
       "Oranges",
       46

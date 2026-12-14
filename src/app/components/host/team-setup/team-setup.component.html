@@ -1,0 +1,74 @@
+<section class="teams" aria-labelledby="teamsTitle">
+  <h2 id="teamsTitle"><mat-icon aria-hidden="true">groups</mat-icon> Teams and buzzers</h2>
+
+  <div class="teams-grid">
+    @for (teamId of teamIds; track teamId) {
+      <fieldset class="team" [class.team-b]="teamId === 'B'">
+        <legend>Team {{ teamId }}</legend>
+
+        <div class="field name-field">
+          <label [attr.for]="'team' + teamId + 'Name'">Team name</label>
+          <input
+            #nameInput
+            [id]="'team' + teamId + 'Name'"
+            type="text"
+            autocomplete="off"
+            [attr.maxlength]="maxNameLength"
+            [attr.aria-describedby]="'team' + teamId + 'Count'"
+            [value]="nameDraft()[teamId]"
+            (focus)="onNameFocus(teamId)"
+            (input)="onNameInput(teamId, nameInput.value)"
+            (blur)="onNameBlur()"
+          />
+          <span
+            class="counter"
+            [id]="'team' + teamId + 'Count'"
+            [class.at-limit]="nameDraft()[teamId].length >= maxNameLength"
+            [attr.data-testid]="'team-name-count-' + teamId"
+          >
+            {{ nameDraft()[teamId].length }}/{{ maxNameLength }}
+          </span>
+        </div>
+
+        <div class="field key-field">
+          <label [attr.for]="'team' + teamId + 'Key'">Buzzer key</label>
+          <input
+            [id]="'team' + teamId + 'Key'"
+            class="keycap"
+            type="text"
+            readonly
+            aria-describedby="buzzerKeyHelp"
+            [value]="keys()[teamId]"
+            (keydown)="onBuzzerKeyPress(teamId, $event)"
+          />
+        </div>
+      </fieldset>
+    }
+  </div>
+
+  <p class="help" id="buzzerKeyHelp">
+    To change a buzzer key, focus its box and press a letter, digit or symbol key. Tab moves on;
+    Escape leaves the box. Players buzz on the host computer's keyboard.
+  </p>
+
+  @if (keyWarning(); as warning) {
+    <p class="note warn" role="alert" data-testid="buzzer-key-warning">
+      <mat-icon aria-hidden="true">warning</mat-icon><span>{{ warning }}</span>
+    </p>
+  }
+  @if (keySaved(); as saved) {
+    <p class="note ok" role="status" data-testid="buzzer-key-saved">
+      <mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ saved }}</span>
+    </p>
+  }
+  @if (nameError(); as error) {
+    <p class="note warn" role="alert" data-testid="team-name-warning">
+      <mat-icon aria-hidden="true">warning</mat-icon><span>{{ error }}</span>
+    </p>
+  } @else if (duplicateNames()) {
+    <p class="note warn" role="status" data-testid="team-name-duplicate">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>Both teams have the same name. Give them different names so the board and scores are clear.</span>
+    </p>
+  }
+</section>

@@ -1,0 +1,301 @@
+@use 'host-ui' as ui;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+@include ui.buttons;
+
+.library {
+  @include ui.panel;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+
+  h2 {
+    @include ui.title;
+  }
+}
+
+.head-actions,
+.row-actions,
+.filters,
+.import-summary,
+.question-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn.quiet {
+  border-color: transparent;
+  color: ui.$muted;
+
+  &:hover:not(:disabled) {
+    color: ui.$text;
+  }
+}
+
+// Import result (inline, never an alert)
+.import-result {
+  @include ui.note(ui.$green);
+  display: block;
+  margin-top: 12px;
+
+  &.has-problems {
+    border-left-color: ui.$gold;
+
+    .import-summary mat-icon {
+      color: ui.$gold;
+    }
+  }
+
+  &.failed {
+    border-left-color: ui.$red;
+
+    .import-summary > mat-icon {
+      color: ui.$red;
+    }
+  }
+
+  p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.import-problems {
+  max-height: 132px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+
+  li {
+    padding: 4px 0;
+    border-top: 1px solid ui.$line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.problem-question {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.problem-reason,
+.problem-more,
+.file-name,
+.meta-text {
+  color: ui.$muted;
+}
+
+// Filters
+.filters {
+  margin-top: 14px;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  > mat-icon {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: ui.$muted;
+    pointer-events: none;
+  }
+}
+
+.search-input {
+  @include ui.field;
+  width: 100%;
+  padding: 0 36px 0 34px;
+
+  &::placeholder {
+    color: ui.$muted;
+  }
+}
+
+.clear {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: ui.$muted;
+  cursor: pointer;
+  @include ui.focus-ring;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.category {
+  @include ui.field;
+  flex: 0 1 230px;
+  min-width: 0;
+
+  option {
+    background: ui.$well;
+    color: ui.$text;
+  }
+}
+
+.count {
+  margin: 10px 0 8px;
+  color: ui.$muted;
+
+  strong {
+    color: ui.$text;
+  }
+}
+
+.link {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: ui.$gold;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  @include ui.focus-ring;
+}
+
+.blocked {
+  @include ui.note;
+  margin-bottom: 8px;
+}
+
+// List (virtual scroll: every row is exactly 72px tall)
+.question-list {
+  height: var(--ff-library-list-height, clamp(288px, calc(100dvh - 354px), 900px));
+
+  &.short {
+    height: var(--ff-library-list-height, clamp(288px, calc(100dvh - 404px), 900px));
+  }
+  border: 1px solid ui.$line;
+  border-radius: 6px;
+  background: ui.$well;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 72px;
+  padding: 0 12px;
+  border-bottom: 1px solid ui.$line;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &.is-loaded {
+    box-shadow: inset 3px 0 ui.$gold;
+  }
+
+  &.is-used .question-text {
+    color: ui.$muted;
+  }
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.question-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.question-meta {
+  // Zero intrinsic width: a long meta line must not widen the virtual-scroll content.
+  width: 0;
+  min-width: 100%;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-actions {
+  flex: none;
+  gap: 4px;
+}
+
+.queue-button {
+  min-width: 92px;
+  margin-left: 8px;
+}
+
+.badge {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &.on-board {
+    background: ui.$gold;
+    border-color: ui.$gold;
+    color: var(--ff-navy-950, #070d1f);
+  }
+
+  &.queued {
+    color: #8fc1ff;
+  }
+
+  &.used {
+    color: ui.$muted;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 16px;
+  text-align: center;
+  color: ui.$muted;
+}

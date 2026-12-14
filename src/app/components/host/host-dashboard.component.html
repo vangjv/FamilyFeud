@@ -1,125 +1,149 @@
-<div class="host-dashboard">
-  <header class="dashboard-header">
-    <h1>
-      <mat-icon>games</mat-icon>
-      Family Feud Host
-    </h1>
-    <button mat-button class="open-board-button" (click)="openBoard()">
-      <mat-icon>desktop_windows</mat-icon>
-      Open Board Window
-    </button>
-  </header>
+<!-- Pending: the host lock is being requested (a few ms; shown only if it lingers). -->
+@if (hostRole() === 'pending') {
+  <div class="host-gate host-pending" data-testid="host-pending" role="status">
+    <span class="gate-spinner" aria-hidden="true"></span>
+    <p>Connecting the host console…</p>
+  </div>
+}
 
-  <div class="dashboard-content">
-    <!-- Persistent Scoreboard -->
-    <div class="scores-section">
-      <app-team-score
-        [teamId]="'A'"
-        [teamName]="teamA.name"
-        [score]="teamA.totalScore"
-      ></app-team-score>
-      <app-team-score
-        [teamId]="'B'"
-        [teamName]="teamB.name"
-        [score]="teamB.totalScore"
-      ></app-team-score>
+<!-- Standby: another tab is the active host. Nothing here broadcasts. -->
+@if (hostRole() === 'standby') {
+  <main class="host-gate" data-testid="host-standby" role="alert">
+    <div class="gate-card">
+      <mat-icon class="gate-icon" aria-hidden="true">tab</mat-icon>
+      <span class="ff-label">Standby</span>
+      <h1>The host console is open in another tab</h1>
+      <p>
+        Only one tab can control the game. This tab is on standby and is not changing the
+        board. Close it, or take over hosting here — the game continues exactly where it is.
+      </p>
+      <button
+        type="button"
+        class="ff-btn ff-btn--primary ff-btn--lg"
+        data-testid="host-take-over"
+        [disabled]="takingOver()"
+        (click)="takeOver()"
+      >
+        <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+        {{ takingOver() ? 'Taking over…' : 'Take over hosting in this tab' }}
+      </button>
     </div>
+  </main>
+}
 
-    <mat-tab-group animationDuration="300ms" class="dashboard-tabs" dynamicHeight>
-      <!-- Tab 1: Game Control -->
+@if (hostRole() === 'active') {
+  <div class="host-shell" data-testid="host-active">
+    <header class="host-header">
+      <h1 class="host-title">
+        <mat-icon aria-hidden="true">live_tv</mat-icon>
+        Host Console
+      </h1>
+      <span class="host-status" data-testid="host-status" title="This tab controls the board">
+        <span class="status-dot" aria-hidden="true"></span>
+        Live host
+      </span>
+
+      <button
+        type="button"
+        class="ff-btn undo-button"
+        data-testid="undo"
+        [disabled]="!canUndo()"
+        (click)="undo()"
+      >
+        <mat-icon aria-hidden="true">undo</mat-icon>
+        <span class="undo-text"
+          >Undo@if (undoLabel()) {<span class="undo-label" data-testid="undo-label">: {{ undoLabel() }}</span>}</span
+        >
+        @if (shortcuts.undoKeyAvailable()) {
+          <span class="ff-kbd" aria-hidden="true">Z</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="ff-btn ff-btn--gold-outline"
+        data-testid="open-board"
+        (click)="openBoard()"
+      >
+        <mat-icon aria-hidden="true">desktop_windows</mat-icon>
+        Open Board Window
+      </button>
+    </header>
+
+    <!-- Compact scores + round info, visible on every tab -->
+    <section class="score-strip" aria-label="Scores">
+      <div
+        class="team ff-team-a"
+        [class.has-control]="controlTeam() === 'A'"
+        data-testid="host-score-A"
+      >
+        <span class="team-name">{{ teamA().name }}</span>
+        @if (controlTeam() === 'A') {
+          <span class="team-tag">{{ controlLabel() }}</span>
+        }
+        <strong class="team-points">{{ teamA().totalScore }}</strong>
+      </div>
+
+      <div class="round-info">
+        @if (gamePhase() === GamePhase.GAME_OVER) {
+          <strong>Game over</strong>
+        } @else {
+          <strong data-testid="round-rules">
+            @if (state()?.tiebreak) {
+              Sudden-death tiebreak · points ×1
+            } @else {
+              Round {{ displayedRoundNumber() }} of {{ maxRounds() }} · points ×{{ roundMultiplier() }}
+            }
+          </strong>
+        }
+        <span data-testid="queue-count">
+          {{ queueLength() }} {{ queueLength() === 1 ? 'question' : 'questions' }} in queue
+        </span>
+      </div>
+
+      <div
+        class="team team-right ff-team-b"
+        [class.has-control]="controlTeam() === 'B'"
+        data-testid="host-score-B"
+      >
+        <strong class="team-points">{{ teamB().totalScore }}</strong>
+        @if (controlTeam() === 'B') {
+          <span class="team-tag">{{ controlLabel() }}</span>
+        }
+        <span class="team-name">{{ teamB().name }}</span>
+      </div>
+    </section>
+
+    <mat-tab-group
+      class="host-tabs"
+      animationDuration="0ms"
+      [selectedIndex]="tabIndex()"
+      (selectedIndexChange)="tabIndex.set($event)"
+    >
+      <!-- Tab 1: Game Control — the one-screen live console -->
       <mat-tab>
         <ng-template mat-tab-label>
-          <mat-icon class="tab-icon">sports_esports</mat-icon>
+          <mat-icon class="tab-icon" aria-hidden="true">sports_esports</mat-icon>
           Game Control
         </ng-template>
-        <div class="tab-content">
-          <div class="game-controls-grid">
-            <!-- Next Question Action -->
-            <mat-card
-              class="game-card card-blue next-question-card"
-              data-control-order="game-controls"
-            >
-              <mat-card-header>
-                <mat-card-title><mat-icon>queue_play_next</mat-icon> Game Controls</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="current-question" *ngIf="currentQuestionText">
-                  <div class="question-label">
-                    <mat-icon>help_outline</mat-icon>
-                    Current Question:
-                  </div>
-                  <div class="question-text">{{ currentQuestionText }}</div>
-                </div>
-                <div class="round-rules" *ngIf="gamePhase !== 'GAME_OVER'">
-                  Round {{ displayedRoundNumber }} of {{ maxRounds }} · points ×{{ roundMultiplier }}
-                </div>
-                <div class="game-over-message" *ngIf="gamePhase === 'GAME_OVER'">
-                  {{ getGameWinnerName() }} — final score {{ teamA.totalScore }} to {{ teamB.totalScore }}
-                </div>
-                <button
-                  mat-raised-button
-                  color="primary"
-                  class="next-question-btn"
-                  [disabled]="!canLoadNextQuestion"
-                  (click)="loadNextQuestion()"
-                >
-                  <mat-icon>play_arrow</mat-icon>
-                  Load Next Question ({{ queueLength }} in queue)
-                </button>
-                <p *ngIf="queueLength === 0" class="empty-queue-msg">
-                  <mat-icon>info</mat-icon>
-                  Queue is empty. Go to "Questions" tab to add questions.
-                </p>
-              </mat-card-content>
-            </mat-card>
+        <div class="live">
+          <app-next-step-bar (openTab)="openTab($event)"></app-next-step-bar>
 
-            <!-- Combined face-off, strike, and scoring controls -->
-            <app-buzzer-control-panel data-control-order="face-off-control"></app-buzzer-control-panel>
-
-            <!-- Question Visibility Control -->
-            <mat-card
-              class="game-card card-purple question-visibility-card"
-              data-control-order="board-display"
-            >
-              <mat-card-header>
-                <mat-card-title><mat-icon>visibility</mat-icon> Board Display</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <mat-slide-toggle
-                  [checked]="questionVisible"
-                  [disabled]="!hasQuestionLoaded"
-                  (change)="toggleQuestionVisibility()"
-                  color="primary"
-                >
-                  <span class="toggle-label">
-                    <mat-icon>{{ questionVisible ? 'visibility' : 'visibility_off' }}</mat-icon>
-                    {{ questionVisible ? 'Question Visible' : 'Question Hidden' }}
-                  </span>
-                </mat-slide-toggle>
-                <p *ngIf="!hasQuestionLoaded" class="no-question-msg">
-                  <mat-icon>info</mat-icon>
-                  Load a question first
-                </p>
-                <p *ngIf="hasQuestionLoaded" class="help-text">
-                  <mat-icon>info_outline</mat-icon>
-                  Hide question to show only answer count. Auto-shows when starting face-off.
-                </p>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- Answer Control -->
-            <app-answer-control-panel></app-answer-control-panel>
-
-            <!-- Manual and automatic audio cues -->
-            <app-soundboard></app-soundboard>
+          <div class="workspace">
+            <app-answer-control-panel class="workspace-answers"></app-answer-control-panel>
+            <div class="control-column">
+              <app-buzzer-control-panel></app-buzzer-control-panel>
+              <app-score-control-panel></app-score-control-panel>
+            </div>
           </div>
+
+          <app-soundboard></app-soundboard>
         </div>
       </mat-tab>
 
       <!-- Tab 2: Questions -->
       <mat-tab>
         <ng-template mat-tab-label>
-          <mat-icon class="tab-icon">library_books</mat-icon>
+          <mat-icon class="tab-icon" aria-hidden="true">library_books</mat-icon>
           Questions
         </ng-template>
         <div class="tab-content">
@@ -133,19 +157,15 @@
       <!-- Tab 3: Setup -->
       <mat-tab>
         <ng-template mat-tab-label>
-          <mat-icon class="tab-icon">settings</mat-icon>
+          <mat-icon class="tab-icon" aria-hidden="true">settings</mat-icon>
           Setup
         </ng-template>
-        <div class="tab-content">
+        <div class="tab-content setup-content">
           <app-team-setup></app-team-setup>
           <app-board-setup></app-board-setup>
-
-          <!-- Session Info -->
-          <div class="session-info" *ngIf="sessionId">
-            <strong>Session ID:</strong> {{ sessionId }}
-          </div>
+          <app-game-lifecycle></app-game-lifecycle>
         </div>
       </mat-tab>
     </mat-tab-group>
   </div>
-</div>
+}

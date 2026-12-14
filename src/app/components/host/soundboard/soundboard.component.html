@@ -1,67 +1,65 @@
-<mat-card class="soundboard game-card">
-  <mat-card-header>
-    <mat-card-title>
-      <mat-icon>graphic_eq</mat-icon>
-      Soundboard
-    </mat-card-title>
-    <mat-card-subtitle>Manual cues and automatic game sounds</mat-card-subtitle>
-  </mat-card-header>
+@if (state$ | async; as state) {
+  <section class="soundboard ff-panel" aria-label="Soundboard" data-testid="soundboard">
+    <span class="sb-title ff-label">
+      <mat-icon aria-hidden="true">graphic_eq</mat-icon>
+      Sound
+    </span>
 
-  <mat-card-content *ngIf="state$ | async as state">
-    <div class="soundboard-toolbar">
-      <button
-        mat-stroked-button
-        type="button"
-        class="mute-button"
-        (click)="toggleMuted()"
-      >
-        <mat-icon>{{ (muted$ | async) ? 'volume_off' : 'volume_up' }}</mat-icon>
-        {{ (muted$ | async) ? 'Unmute sound cues' : 'Mute sound cues' }}
-      </button>
+    <button
+      type="button"
+      class="ff-btn ff-btn--sm sb-icon-btn"
+      [class.is-muted]="muted$ | async"
+      [attr.aria-label]="(muted$ | async) ? 'Unmute sound cues' : 'Mute sound cues'"
+      [attr.title]="(muted$ | async) ? 'Unmute sound cues' : 'Mute sound cues'"
+      (click)="toggleMuted()"
+    >
+      <mat-icon aria-hidden="true">{{ (muted$ | async) ? 'volume_off' : 'volume_up' }}</mat-icon>
+    </button>
 
-      <label class="volume-control" for="soundboard-volume">
-        <span>Volume</span>
-        <input
-          id="soundboard-volume"
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          [value]="volume$ | async"
-          (input)="setVolume($event)"
-        />
-      </label>
+    <label class="volume-control" for="soundboard-volume">
+      <span class="sb-label">Volume</span>
+      <input
+        id="soundboard-volume"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        [value]="volume$ | async"
+        (input)="setVolume($event)"
+      />
+    </label>
 
-      <button
-        mat-stroked-button
-        type="button"
-        [disabled]="!state.soundId"
-        (click)="stop()"
-        aria-label="Stop soundboard playback"
-      >
-        <mat-icon>stop</mat-icon>
-        Stop
-      </button>
-    </div>
+    <button
+      type="button"
+      class="ff-btn ff-btn--sm sb-icon-btn"
+      [disabled]="!state.soundId"
+      (click)="stop()"
+      aria-label="Stop soundboard playback"
+      title="Stop playback"
+    >
+      <mat-icon aria-hidden="true">stop</mat-icon>
+    </button>
+
+    <span class="sb-divider" aria-hidden="true"></span>
 
     <div class="sound-grid">
-      <button
-        *ngFor="let sound of sounds"
-        mat-stroked-button
-        type="button"
-        class="sound-button"
-        [class.playing]="isPlaying(state, sound.id)"
-        [attr.aria-label]="actionLabel(state, sound.id, sound.label)"
-        [attr.aria-pressed]="isPlaying(state, sound.id)"
-        (click)="toggle(sound.id)"
-      >
-        <mat-icon>{{ isPlaying(state, sound.id) ? 'pause' : 'play_arrow' }}</mat-icon>
-        <span class="sound-copy">
+      @for (sound of sounds; track sound.id) {
+        <button
+          type="button"
+          class="ff-btn ff-btn--sm sound-button"
+          [class.playing]="isPlaying(state, sound.id)"
+          [attr.aria-label]="actionLabel(state, sound.id, sound.label)"
+          [attr.aria-pressed]="isPlaying(state, sound.id)"
+          [attr.title]="sound.description + (sound.automatic ? ' (also plays automatically)' : '')"
+          (click)="toggle(sound.id)"
+        >
+          <mat-icon aria-hidden="true">{{ isPlaying(state, sound.id) ? 'pause' : 'play_arrow' }}</mat-icon>
           <span class="sound-name">{{ sound.label }}</span>
-          <span class="sound-description">{{ sound.description }}</span>
-        </span>
-        <span *ngIf="sound.automatic" class="automatic-badge">Auto</span>
-      </button>
+          @if (sound.automatic) {
+            <span class="automatic-badge" aria-hidden="true">auto</span>
+          }
+        </button>
+      }
     </div>
-  </mat-card-content>
-</mat-card>
+  </section>
+}

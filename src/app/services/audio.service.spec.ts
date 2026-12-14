@@ -71,6 +71,7 @@ describe('AudioService', () => {
   let originalAudioContext: PropertyDescriptor | undefined;
 
   beforeEach(() => {
+    localStorage.clear();
     originalAudio = Object.getOwnPropertyDescriptor(globalThis, 'Audio');
     originalAudioContext = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
     MockAudio.instances = [];

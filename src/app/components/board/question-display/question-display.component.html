@@ -1,34 +1,65 @@
 <div class="question-display">
-  <!-- No Question State -->
-  <div class="no-question" *ngIf="!hasQuestion">
-    <div class="placeholder">
-      <h2>Waiting for question...</h2>
-    </div>
+  <div class="question-container">
+    @if (hasQuestion && questionVisible) {
+      <div class="question-text" [appFitText]="questionText" [fitMin]="0.4" [fitStep]="0.04" data-testid="board-question">
+        <h1>{{ questionText }}</h1>
+      </div>
+    }
+
+    @if (hasQuestion && !questionVisible) {
+      <div class="question-hidden">
+        <h2>{{ answersLabel }}</h2>
+      </div>
+    }
   </div>
 
-  <!-- Question Loaded -->
-  <div class="question-container" *ngIf="hasQuestion">
-    <!-- Question Text (visible when questionVisible is true) -->
-    <div class="question-text animate-slide-in" *ngIf="questionVisible && !showDecisionOnly && !showSteal">
-      <h1>{{ questionText }}</h1>
-    </div>
-
-    <!-- Hidden Question Placeholder (when question is hidden but no decision to show) -->
-    <div class="question-hidden animate-slide-in" *ngIf="!questionVisible && !showDecisionOnly && !showSteal">
-      <h2>{{ answerCount }} answers on the board</h2>
-    </div>
-
-    <!-- Decision Display (shows when decision made AND question is hidden) -->
-    <div class="decision-display animate-slide-in" *ngIf="showDecisionOnly">
-      <div class="decision-content" [class.play]="decision === 'PLAY'" [class.pass]="decision === 'PASS'">
-        <h2>{{ decisionText }}</h2>
+  <div class="status-row">
+    @if (result; as banner) {
+      <!-- Round result: the scored round stays on the board until the host moves on -->
+      <div class="result-banner" [appFitText]="banner.team + banner.points" [fitMin]="0.5">
+        <p class="round-result" data-testid="board-round-result" role="status">
+          @if (banner.lead) {
+            <span class="result-lead">{{ banner.lead }}</span>&ngsp;
+          }
+          <span class="result-points">{{ banner.points }}</span>&ngsp;
+          <span class="result-team">{{ banner.team }}</span>&ngsp;
+          @if (banner.detail) {
+            <span class="result-detail">{{ banner.detail }}</span>
+          }
+        </p>
       </div>
-    </div>
-
-    <div class="decision-display steal-display animate-slide-in" *ngIf="showSteal">
-      <div class="decision-content steal">
-        <h2>{{ stealTeamName }} has a chance to STEAL!</h2>
+    } @else {
+      <div class="decision-display status-strip" data-testid="board-status-strip" role="status" aria-live="polite">
+        @for (strip of strips; track strip.key) {
+          <div
+            class="decision-content"
+            [class.info]="strip.kind === 'info'"
+            [class.faceoff]="strip.kind === 'faceoff'"
+            [class.control]="strip.kind === 'control'"
+            [class.play]="strip.kind === 'play'"
+            [class.pass]="strip.kind === 'pass'"
+            [class.steal]="strip.kind === 'steal'"
+            [appFitText]="strip.team"
+            [fitMin]="0.55"
+          >
+            <p class="strip-line">
+              @if (strip.kind === 'faceoff') {
+                <span class="strip-lamp" aria-hidden="true"></span>
+              }
+              <span class="strip-label">{{ strip.label }}{{ strip.team ? ':' : '' }}</span>&ngsp;
+              @if (strip.team) {
+                <span class="strip-team">{{ strip.team }}</span>&ngsp;
+              }
+              @if (strip.hint) {
+                <span class="strip-hint">{{ strip.hint }}</span>
+              }
+              @if (strip.kind === 'faceoff') {
+                <span class="strip-lamp" aria-hidden="true"></span>
+              }
+            </p>
+          </div>
+        }
       </div>
-    </div>
+    }
   </div>
 </div>

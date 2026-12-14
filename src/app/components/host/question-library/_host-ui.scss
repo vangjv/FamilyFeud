@@ -1,0 +1,153 @@
+// Shared look for the Questions and Setup tabs (dark navy console, gold accents).
+// Every token is read with a fallback so the panels look right before/without the
+// global theme.
+$surface: var(--ff-surface, #13224a);
+$surface-2: var(--ff-surface-2, #1a2d5e);
+$well: var(--ff-navy-900, #0b1530);
+$gold: var(--ff-gold, #f5c518);
+$red: var(--ff-red, #e5383b);
+$green: var(--ff-green, #2fbf71);
+$text: var(--ff-text, #f2f5ff);
+$muted: var(--ff-text-muted, #a9b4d0);
+$line: rgba(255, 255, 255, 0.12);
+$radius: var(--ff-radius, 10px);
+$focus: var(--ff-focus, #ffe066);
+
+@mixin panel {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 20px 20px;
+  background: $surface;
+  color: $text;
+  border: 1px solid $line;
+  border-top: 2px solid var(--ff-gold-soft, #c9a227);
+  border-radius: $radius;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@mixin title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $gold;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: 2px;
+  }
+}
+
+// One button system: .btn (outline) + .primary (gold) + .danger (red) + .icon.
+@mixin buttons {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 6px;
+    background: transparent;
+    color: $text;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    @include focus-ring;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    &.primary {
+      background: $gold;
+      border-color: $gold;
+      color: var(--ff-navy-950, #070d1f);
+
+      &:hover:not(:disabled) {
+        background: #ffd84a;
+      }
+    }
+
+    &.danger {
+      background: $red;
+      border-color: $red;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        background: #f05255;
+      }
+    }
+
+    &.icon {
+      width: 34px;
+      padding: 0;
+    }
+  }
+}
+
+@mixin field {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: $well;
+  color: $text;
+  font: inherit;
+  @include focus-ring;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin note($color: $gold) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid $color;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  color: $text;
+
+  mat-icon {
+    flex: none;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $color;
+  }
+}

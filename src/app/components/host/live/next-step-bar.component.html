@@ -1,0 +1,326 @@
+<section
+  class="next-step ff-panel"
+  [class.is-confirming]="confirm.pending()"
+  [attr.data-phase]="phase()"
+  aria-label="Next step"
+  data-testid="next-step"
+>
+  <div class="ns-phase">
+    <span class="ff-label">Now</span>
+    <strong class="ns-phase-name" data-testid="phase">{{ phaseLabel() }}</strong>
+  </div>
+
+  @if (confirm.pending(); as pending) {
+    <div class="ns-body" role="alert">
+      <p class="ns-text ns-confirm-text" data-testid="step-confirm-message">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        {{ pending.message }}
+      </p>
+    </div>
+    <div class="ns-actions" data-testid="next-step-action">
+      <button
+        #confirmButton
+        type="button"
+        class="ff-btn ff-btn--danger ff-btn--lg"
+        data-testid="step-confirm-yes"
+        (click)="confirm.confirm()"
+      >
+        {{ pending.confirmLabel }}
+      </button>
+      <button
+        type="button"
+        class="ff-btn ff-btn--lg"
+        data-testid="step-confirm-cancel"
+        (click)="confirm.cancel()"
+      >
+        Cancel <span class="ff-kbd" aria-hidden="true">Esc</span>
+      </button>
+    </div>
+  } @else {
+    <div class="ns-body" aria-live="polite">
+      @switch (phase()) {
+        @case (P.QUESTION_LOADED) {
+          <p class="ns-text" data-testid="next-step-text">
+            @if (questionVisible()) {
+              The question is on the board. Open the buzzers when both players are ready.
+            } @else {
+              Read the question aloud, then show it on the board. Open the buzzers when both
+              players are ready.
+            }
+          </p>
+        }
+        @case (P.FACE_OFF) {
+          @if (buzzersOpen()) {
+            <p class="ns-text" data-testid="next-step-text">
+              <span class="ns-live" data-testid="buzzers-open">
+                <span class="ns-dot" aria-hidden="true"></span>Buzzers open
+              </span>
+              Waiting for the first buzz — {{ teamName('A') }}
+              <span class="ff-kbd">{{ buzzerKey('A') }}</span> · {{ teamName('B') }}
+              <span class="ff-kbd">{{ buzzerKey('B') }}</span
+              >. No buzz? Give control by hand.
+            </p>
+          } @else {
+            <p class="ns-text" data-testid="next-step-text">
+              The buzzers are closed. Re-open them, or give control to a team by hand.
+            </p>
+          }
+        }
+        @case (P.DECISION) {
+          <p class="ns-text" data-testid="next-step-text">
+            <strong>Buzzed first: {{ teamName(faceOffWinner()) }}.</strong>
+            Reveal the answer if it is on the board, settle who has control, then ask: play or
+            pass?
+          </p>
+        }
+        @case (P.PLAYING) {
+          @if (allRevealed()) {
+            <p class="ns-text" data-testid="all-revealed-note">
+              <strong>Every answer is revealed.</strong> Award the round to
+              {{ teamName(playingTeam()) }}.
+            </p>
+          } @else {
+            <p class="ns-text" data-testid="next-step-text">
+              <strong>Playing: {{ teamName(playingTeam()) }}.</strong>
+              Reveal each correct answer and add a strike for each wrong one. Three strikes hand
+              a steal to the other team.
+            </p>
+          }
+        }
+        @case (P.STEAL) {
+          <p class="ns-text" data-testid="next-step-text">
+            <strong>Stealing: {{ teamName(stealTeam()) }}</strong> — one answer for
+            {{ bankTotal() }} points. If it is on the board, press “Steal with this” beside it.
+            If it is wrong:
+          </p>
+        }
+        @case (P.ROUND_ENDED) {
+          <div class="ns-text" data-testid="round-over">
+            <strong class="ns-result" data-testid="round-result">{{ roundResultText() }}</strong>
+            <span>
+              @if (isFinalRound()) {
+                That was the final round.
+                @if (canStartTiebreak()) {
+                  The scores are level — play a sudden-death tiebreak or finish as a draw.
+                } @else if (!allRevealed()) {
+                  Reveal the remaining answers, then finish the game.
+                } @else {
+                  Finish the game to announce the result.
+                }
+              } @else if (!allRevealed()) {
+                Reveal the remaining answers for the audience, then load the next question.
+              } @else if (queueLength() === 0) {
+                The queue is empty — add a question in the Questions tab.
+              } @else {
+                Load the next question when you are ready.
+              }
+            </span>
+          </div>
+        }
+        @case (P.GAME_OVER) {
+          <div class="ns-text" data-testid="game-over">
+            <strong class="ns-result">{{ gameResultText() }}</strong>
+            <span>
+              {{ finalScoreText() }}.
+              @if (canStartTiebreak()) {
+                Play a sudden-death tiebreak, or start a new game from the Setup tab.
+              } @else {
+                Start a new game from the Setup tab.
+              }
+            </span>
+          </div>
+        }
+        @default {
+          <p class="ns-text" data-testid="next-step-text">
+            @if (canFinishGame()) {
+              @if (canStartTiebreak()) {
+                All rounds are played and the scores are level. Play a sudden-death tiebreak or
+                finish as a draw.
+              } @else {
+                All rounds are played. Finish the game to announce the result.
+              }
+            } @else if (queueLength() === 0) {
+              The question queue is empty. Add questions in the Questions tab, then load one
+              here.
+            } @else {
+              Load the next question to start round {{ nextRoundNumber() }}. It stays hidden on
+              the board until you show it.
+            }
+          </p>
+        }
+      }
+    </div>
+
+    <div class="ns-actions" data-testid="next-step-action">
+      @switch (phase()) {
+        @case (P.QUESTION_LOADED) {
+          @if (!questionVisible()) {
+            <button
+              type="button"
+              class="ff-btn ff-btn--primary ff-btn--lg"
+              data-testid="show-question"
+              (click)="showQuestion()"
+            >
+              <mat-icon aria-hidden="true">visibility</mat-icon>
+              Show question
+            </button>
+          }
+          <button
+            type="button"
+            class="ff-btn ff-btn--lg"
+            [class.ff-btn--primary]="questionVisible()"
+            [class.ff-btn--gold-outline]="!questionVisible()"
+            data-testid="open-buzzers"
+            (click)="openBuzzers()"
+          >
+            <mat-icon aria-hidden="true">notifications_active</mat-icon>
+            Open buzzers
+          </button>
+        }
+        @case (P.FACE_OFF) {
+          @if (!buzzersOpen()) {
+            <button
+              type="button"
+              class="ff-btn ff-btn--primary ff-btn--lg"
+              data-testid="open-buzzers"
+              (click)="openBuzzers()"
+            >
+              <mat-icon aria-hidden="true">notifications_active</mat-icon>
+              Re-open buzzers
+            </button>
+          }
+        }
+        @case (P.DECISION) {
+          <button
+            type="button"
+            class="ff-btn ff-btn--primary ff-btn--lg"
+            data-testid="decision-play"
+            (click)="decide('PLAY')"
+          >
+            Play
+          </button>
+          <button
+            type="button"
+            class="ff-btn ff-btn--gold-outline ff-btn--lg"
+            data-testid="decision-pass"
+            (click)="decide('PASS')"
+          >
+            Pass
+          </button>
+        }
+        @case (P.PLAYING) {
+          <button
+            type="button"
+            class="ff-btn ff-btn--lg"
+            [class.ff-btn--primary]="allRevealed()"
+            [class.ff-btn--gold-outline]="!allRevealed() && bank() > 0"
+            [class.ns-muted]="bank() === 0"
+            data-testid="award-points"
+            [attr.title]="bank() === 0 ? 'The bank is 0 — you will be asked to confirm' : null"
+            (click)="award()"
+          >
+            <mat-icon aria-hidden="true">emoji_events</mat-icon>
+            Award {{ bankTotal() }} to {{ teamName(playingTeam()) }}{{ bank() === 0 ? '…' : '' }}
+          </button>
+        }
+        @case (P.STEAL) {
+          <button
+            type="button"
+            class="ff-btn ff-btn--primary ff-btn--lg"
+            data-testid="steal-missed"
+            (click)="stealMissed()"
+          >
+            Steal missed — {{ teamName(playingTeam()) }}: {{ bankTotal() }}
+          </button>
+        }
+        @case (P.ROUND_ENDED) {
+          @if (!allRevealed()) {
+            <button
+              type="button"
+              class="ff-btn ff-btn--primary ff-btn--lg"
+              data-testid="reveal-all"
+              (click)="revealAll()"
+            >
+              <mat-icon aria-hidden="true">visibility</mat-icon>
+              Reveal remaining
+            </button>
+          }
+        }
+      }
+
+      @if (canStartTiebreak()) {
+        <button
+          type="button"
+          class="ff-btn ff-btn--lg"
+          [class.ff-btn--primary]="!round() || allRevealed()"
+          [class.ff-btn--gold-outline]="!!round() && !allRevealed()"
+          data-testid="start-tiebreak"
+          (click)="startTiebreak()"
+        >
+          Start tiebreak
+        </button>
+      }
+      @if (canFinishGame()) {
+        <button
+          type="button"
+          class="ff-btn ff-btn--lg"
+          [class.ff-btn--primary]="!canStartTiebreak() && (allRevealed() || !round())"
+          [class.ff-btn--gold-outline]="canStartTiebreak() || (!allRevealed() && !!round())"
+          data-testid="finish-game"
+          (click)="finishGame()"
+        >
+          <mat-icon aria-hidden="true">flag</mat-icon>
+          {{ tied() ? 'Finish as a draw' : 'Finish game' }}
+        </button>
+      }
+      @if (loadPhase()) {
+        <button
+          type="button"
+          class="ff-btn ff-btn--lg"
+          [class.ff-btn--primary]="!round() || allRevealed()"
+          [class.ff-btn--gold-outline]="!!round() && !allRevealed()"
+          data-testid="load-next"
+          [disabled]="!canLoad()"
+          (click)="loadNext()"
+        >
+          <mat-icon aria-hidden="true">play_arrow</mat-icon>
+          Load next question
+          <span class="ns-count">{{ queueLength() }} queued</span>
+        </button>
+        @if (queueLength() === 0) {
+          <button
+            type="button"
+            class="ff-btn ff-btn--gold-outline ff-btn--lg"
+            data-testid="go-to-questions"
+            (click)="openTab.emit('questions')"
+          >
+            Open Questions
+          </button>
+        }
+        @if (phase() === P.ROUND_ENDED) {
+          <button
+            type="button"
+            class="ff-btn ff-btn--ghost"
+            data-testid="clear-round"
+            (click)="clearRound()"
+          >
+            Clear board
+          </button>
+        }
+      }
+      @if (phase() === P.GAME_OVER) {
+        <button
+          type="button"
+          class="ff-btn ff-btn--lg"
+          [class.ff-btn--primary]="!canStartTiebreak()"
+          [class.ff-btn--gold-outline]="canStartTiebreak()"
+          data-testid="go-to-setup"
+          (click)="openTab.emit('setup')"
+        >
+          <mat-icon aria-hidden="true">settings</mat-icon>
+          New game in Setup
+        </button>
+      }
+    </div>
+  }
+</section>

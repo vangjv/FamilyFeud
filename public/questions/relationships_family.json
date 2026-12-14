@@ -391,7 +391,7 @@
       7
     ]
   ],
-  "Name a famous character with &x22;Kid&x22; in his name": [
+  "Name a famous character with \"Kid\" in his name": [
     [
       "Billy The Kid",
       87
@@ -1043,7 +1043,7 @@
       4
     ]
   ],
-  "Tell me how many children are &x22;too many&x22;": [
+  "Tell me how many children are \"too many\"": [
     [
       "5",
       25

@@ -17,6 +17,6 @@ export enum RoundPhase {
   /** Opposing team may steal after the third strike */
   STEAL = 'STEAL',
 
-  /** Round complete */
+  /** Round scored; kept on screen until the next question is loaded or the round is cleared */
   ENDED = 'ENDED',
 }

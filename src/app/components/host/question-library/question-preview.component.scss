@@ -1,0 +1,145 @@
+@use 'host-ui' as ui;
+
+:host {
+  display: block;
+}
+
+@include ui.buttons;
+
+.btn.quiet {
+  border-color: transparent;
+  color: ui.$muted;
+}
+
+.preview-badges,
+.load-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-text,
+.foot-reason,
+.eyebrow {
+  color: ui.$muted;
+}
+
+.badge {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &.on-board {
+    background: ui.$gold;
+    border-color: ui.$gold;
+    color: var(--ff-navy-950, #070d1f);
+  }
+
+  &.queued {
+    color: #8fc1ff;
+  }
+
+  &.used {
+    color: ui.$muted;
+  }
+}
+
+// Preview dialog
+.preview {
+  @include ui.panel;
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+.preview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  h3 {
+    margin: 2px 0 0;
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.preview-body {
+  flex: 1;
+  min-height: 0;
+  margin: 12px 0;
+  overflow-y: auto;
+}
+
+.answers {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: ui.$well;
+  }
+}
+
+.rank {
+  width: 18px;
+  color: ui.$muted;
+  font-weight: 700;
+}
+
+.answer-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.points {
+  color: ui.$gold;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cut-note {
+  margin: 10px 0 0;
+  color: ui.$muted;
+  font-size: 13px;
+}
+
+.preview-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid ui.$line;
+}
+
+.load-side {
+  min-width: 0;
+}
+
+.foot-reason {
+  font-size: 12px;
+}

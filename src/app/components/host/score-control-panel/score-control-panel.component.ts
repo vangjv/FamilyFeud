@@ -1,421 +1,166 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { Subject, takeUntil } from 'rxjs';
-import { GameStateService } from '../../../services/game-state.service';
-import { Round } from '../../../models/round';
-import { Team } from '../../../models/team';
+import { GameStateService, MAX_SCORE } from '../../../services/game-state.service';
+import { HostShortcutService } from '../../../services/host-shortcut.service';
 import { GamePhase } from '../../../models/game-phase';
 import { AudioService } from '../../../services/audio.service';
+import { HostConfirmService } from '../live/host-confirm.service';
 
+type TeamId = 'A' | 'B';
+
+/**
+ * Strikes card and the collapsible "Corrections" area of the live console:
+ * remove strike, switch playing team, discard question, manual score set / adjust.
+ * Awarding and steal resolution live in the next-step bar and the Control card.
+ */
 @Component({
   selector: 'app-score-control-panel',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatIconModule,
-    MatInputModule,
-    MatFormFieldModule,
-  ],
-  template: `
-    <mat-card
-      class="score-control-panel game-card card-red"
-      [class.embedded]="embedded"
-    >
-      <mat-card-header>
-        <mat-card-title>Score & Strike Control</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <!-- Strike Control -->
-        <div class="strike-section">
-          <h3>Strikes</h3>
-          <div class="strike-display">
-            <span
-              *ngFor="let strike of [1, 2, 3]"
-              class="strike-indicator"
-              [class.active]="strike <= strikeCount"
-            >
-              X
-            </span>
-          </div>
-          <button
-            mat-raised-button
-            color="warn"
-            [disabled]="gamePhase !== GamePhase.PLAYING || !currentRound || strikeCount >= 3"
-            (click)="addStrike()"
-          >
-            <mat-icon>close</mat-icon>
-            Add Strike
-          </button>
-        </div>
-
-        <!-- Award Points Section -->
-        <div class="steal-section" *ngIf="isStealPending()">
-          <h3>Steal Opportunity</h3>
-          <p>
-            <strong>{{ stealTeamName() }}</strong> may steal
-            {{ roundPoints }} × {{ roundMultiplier }} = <strong>{{ effectiveRoundPoints }}</strong> points.
-          </p>
-          <div class="award-buttons">
-            <button mat-raised-button color="accent" (click)="resolveSteal(true)">
-              Confirm steal for {{ stealTeamName() }}
-            </button>
-            <button mat-raised-button color="primary" (click)="resolveSteal(false)">
-              Missed steal — award {{ playingTeamName() }}
-            </button>
-          </div>
-        </div>
-
-        <div class="award-section" *ngIf="gamePhase === GamePhase.PLAYING">
-          <h3>Award Round Points</h3>
-          <p class="round-points-info">
-            Points to Award:
-            {{ roundPoints }} × {{ roundMultiplier }} =
-            <strong>{{ effectiveRoundPoints }}</strong>
-          </p>
-          <div class="award-buttons">
-            <button
-              *ngIf="currentRound?.playingTeam === 'A'"
-              mat-raised-button
-              color="primary"
-              (click)="awardPoints('A')"
-            >
-              <mat-icon>emoji_events</mat-icon>
-              Award to {{ teamA?.name || 'Team A' }}
-            </button>
-            <button
-              *ngIf="currentRound?.playingTeam === 'B'"
-              mat-raised-button
-              color="accent"
-              (click)="awardPoints('B')"
-            >
-              <mat-icon>emoji_events</mat-icon>
-              Award to {{ teamB?.name || 'Team B' }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Manual Score Override -->
-        <div class="manual-override-section">
-          <h3>Manual Score Override</h3>
-          <div class="override-controls">
-            <div class="team-override">
-              <mat-form-field>
-                <mat-label>{{ teamA?.name || 'Team A' }} Score</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  [(ngModel)]="teamAScoreOverride"
-                  min="0"
-                />
-              </mat-form-field>
-              <button
-                mat-raised-button
-                color="primary"
-                (click)="updateScore('A')"
-              >
-                Update
-              </button>
-            </div>
-            <div class="team-override">
-              <mat-form-field>
-                <mat-label>{{ teamB?.name || 'Team B' }} Score</mat-label>
-                <input
-                  matInput
-                  type="number"
-                  [(ngModel)]="teamBScoreOverride"
-                  min="0"
-                />
-              </mat-form-field>
-              <button
-                mat-raised-button
-                color="accent"
-                (click)="updateScore('B')"
-              >
-                Update
-              </button>
-            </div>
-          </div>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [
-    `
-      .score-control-panel {
-        margin: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .score-control-panel.embedded {
-        height: auto;
-        border: 0 !important;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none !important;
-      }
-
-      .score-control-panel.embedded:hover {
-        transform: none;
-        box-shadow: none !important;
-      }
-
-      .score-control-panel.embedded mat-card-header {
-        display: none;
-      }
-
-      .score-control-panel.embedded mat-card-content {
-        padding: 0;
-        gap: 20px;
-      }
-
-      .score-control-panel.embedded .strike-display {
-        margin: 10px 0;
-      }
-
-      .score-control-panel.embedded .strike-indicator {
-        width: 64px;
-        height: 64px;
-      }
-
-      .score-control-panel.embedded .manual-override-section {
-        padding-top: 18px;
-      }
-
-      mat-card-content {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 32px;
-      }
-
-      h3 {
-        margin: 0 0 16px 0;
-        font-size: 18px;
-        font-weight: 600;
-        color: #333;
-      }
-
-      .strike-section {
-        text-align: center;
-      }
-
-      .strike-display {
-        display: flex;
-        justify-content: center;
-        gap: 16px;
-        margin: 16px 0;
-        font-size: 48px;
-        font-weight: bold;
-      }
-
-      .strike-indicator {
-        width: 80px;
-        height: 80px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 4px solid #ddd;
-        border-radius: 8px;
-        color: #ddd;
-        transition: all 0.3s ease;
-      }
-
-      .strike-indicator.active {
-        background-color: #f44336;
-        color: white;
-        border-color: #d32f2f;
-        transform: scale(1.1);
-      }
-
-      .strike-section button {
-        margin-top: 16px;
-      }
-
-      .award-section {
-        text-align: center;
-      }
-
-      .round-points-info {
-        font-size: 20px;
-        margin: 16px 0;
-        padding: 12px;
-        background-color: #e3f2fd;
-        border-radius: 8px;
-      }
-
-      .round-points-info strong {
-        font-size: 28px;
-        color: #1976d2;
-      }
-
-      .award-buttons {
-        display: flex;
-        gap: 16px;
-        justify-content: center;
-        margin-top: 16px;
-        flex-wrap: wrap;
-      }
-
-      .award-buttons button {
-        min-width: 200px;
-      }
-
-      .manual-override-section {
-        border-top: 2px solid #eee;
-        padding-top: 24px;
-      }
-
-      .override-controls {
-        display: flex;
-        gap: 24px;
-        justify-content: center;
-        flex-wrap: wrap;
-      }
-
-      .team-override {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-
-      mat-form-field {
-        width: 180px;
-      }
-
-      button mat-icon {
-        margin-right: 4px;
-      }
-    `,
-  ],
+  imports: [MatIconModule],
+  templateUrl: './score-control-panel.component.html',
+  styleUrl: './score-control-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScoreControlPanelComponent implements OnInit, OnDestroy {
-  @Input() embedded = false;
+export class ScoreControlPanelComponent {
+  private readonly gameStateService = inject(GameStateService);
+  private readonly audioService = inject(AudioService);
+  private readonly confirm = inject(HostConfirmService);
+  protected readonly shortcuts = inject(HostShortcutService);
+
   protected readonly GamePhase = GamePhase;
-  currentRound: Round | null = null;
-  strikeCount: number = 0;
-  roundPoints: number = 0;
-  roundMultiplier: number = 1;
-  teamA: Team | null = null;
-  teamB: Team | null = null;
+  protected readonly maxScore = MAX_SCORE;
+  protected readonly teamIds: TeamId[] = ['A', 'B'];
+  protected readonly adjustments = [-10, -5, -1, 1, 5, 10];
+  protected readonly strikeSlots = [1, 2, 3];
 
-  teamAScoreOverride: number = 0;
-  teamBScoreOverride: number = 0;
-  gamePhase: GamePhase | null = null;
+  private readonly state = this.gameStateService.state;
+  readonly round = computed(() => this.state()?.currentRound ?? null);
+  readonly gamePhase = computed(() => this.state()?.phase ?? null);
+  readonly strikeCount = computed(() => this.round()?.strikeCount ?? 0);
+  readonly allAnswersRevealed = this.gameStateService.allAnswersRevealed;
 
-  private destroy$ = new Subject<void>();
-
-  constructor(private gameStateService: GameStateService, private audioService: AudioService) {}
-
-  ngOnInit(): void {
-    // Subscribe to current round changes
-    this.gameStateService.currentRound$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((round) => {
-        this.currentRound = round;
-        this.strikeCount = round?.strikeCount || 0;
-        this.roundPoints = round?.roundPoints || 0;
-        this.roundMultiplier = round?.multiplier || 1;
-      });
-
-    // Subscribe to team changes
-    this.gameStateService.teamA$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((team) => {
-        this.teamA = team;
-        this.teamAScoreOverride = team.totalScore;
-      });
-
-    this.gameStateService.teamB$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((team) => {
-        this.teamB = team;
-        this.teamBScoreOverride = team.totalScore;
-      });
-
-    this.gameStateService.currentPhase$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((phase) => (this.gamePhase = phase));
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
+  /** Corrections start open; the host can fold them away. */
+  readonly correctionsOpen = signal(true);
 
   /**
-   * Adds a strike to the current round
+   * Text the host is typing into each override field. null = not editing, so the
+   * field shows the live score. A typed value is NOT overwritten by state changes.
    */
+  private readonly drafts = signal<Record<TeamId, string | null>>({ A: null, B: null });
+  readonly overrideError = signal<Record<TeamId, string | null>>({ A: null, B: null });
+
+  readonly canAddStrike = computed(
+    () =>
+      this.gamePhase() === GamePhase.PLAYING &&
+      this.strikeCount() < 3 &&
+      !this.allAnswersRevealed()
+  );
+
+  readonly canRemoveStrike = computed(() => {
+    const phase = this.gamePhase();
+    return (phase === GamePhase.PLAYING || phase === GamePhase.STEAL) && this.strikeCount() > 0;
+  });
+
+  readonly canSwitchTeam = computed(() => {
+    const phase = this.gamePhase();
+    return phase === GamePhase.DECISION || phase === GamePhase.PLAYING || phase === GamePhase.STEAL;
+  });
+
+  /** True while a loaded round has not been scored yet (discard is possible). */
+  readonly canDiscard = computed(
+    () => this.round() !== null && this.gamePhase() !== GamePhase.ROUND_ENDED
+  );
+
+  /** Why Add Strike is unavailable; shown under the strike lamps. */
+  readonly strikeHint = computed(() => {
+    switch (this.gamePhase()) {
+      case GamePhase.PLAYING:
+        return this.allAnswersRevealed() ? 'Every answer is revealed.' : null;
+      case GamePhase.STEAL:
+        return 'Steal attempt. Removing a strike cancels it.';
+      case GamePhase.FACE_OFF:
+      case GamePhase.DECISION:
+        return 'Face-off: use “Wrong answer (no strike)”.';
+      case GamePhase.ROUND_ENDED:
+        return 'Round scored.';
+      default:
+        return 'Strikes count once a team is playing.';
+    }
+  });
+
+  teamName(teamId: TeamId): string {
+    const state = this.state();
+    if (!state) return teamId === 'A' ? 'Team A' : 'Team B';
+    return teamId === 'A' ? state.teamA.name : state.teamB.name;
+  }
+
+  /** Team that currently has control: the playing team, or the face-off winner before Play/Pass. */
+  controllingTeamName(): string {
+    const round = this.round();
+    const teamId = round?.playingTeam ?? round?.faceOff?.winner ?? null;
+    return teamId ? this.teamName(teamId) : '';
+  }
+
+  draft(teamId: TeamId): string {
+    const draft = this.drafts()[teamId];
+    if (draft !== null) return draft;
+    const state = this.state();
+    return String((teamId === 'A' ? state?.teamA.totalScore : state?.teamB.totalScore) ?? 0);
+  }
+
+  onDraftInput(teamId: TeamId, event: Event): void {
+    this.drafts.update((drafts) => ({
+      ...drafts,
+      [teamId]: (event.target as HTMLInputElement).value,
+    }));
+    this.overrideError.update((errors) => ({ ...errors, [teamId]: null }));
+  }
+
+  toggleCorrections(): void {
+    this.correctionsOpen.update((open) => !open);
+  }
+
   addStrike(): void {
-    try {
-      this.gameStateService.addStrike();
+    if (this.gameStateService.addStrike().ok) {
       this.audioService.play('strike');
-    } catch (error) {
-      console.error('Error adding strike:', error);
-      alert(error instanceof Error ? error.message : 'Failed to add strike');
     }
   }
 
-  /**
-   * Awards round points to a team
-   */
-  awardPoints(teamId: 'A' | 'B'): void {
-    try {
-      this.gameStateService.awardPoints(teamId);
-      this.audioService.play('award');
-    } catch (error) {
-      console.error('Error awarding points:', error);
-      alert(error instanceof Error ? error.message : 'Failed to award points');
+  removeStrike(): void {
+    this.gameStateService.removeStrike();
+  }
+
+  switchPlayingTeam(): void {
+    this.gameStateService.switchPlayingTeam();
+  }
+
+  discardQuestion(): void {
+    this.confirm.request(
+      'discard-question',
+      'Discard this question? The round is not counted and no points are awarded.',
+      'Discard question',
+      () => this.gameStateService.discardQuestion()
+    );
+  }
+
+  /** Submits the typed override. Empty, decimal and out-of-range values are rejected. */
+  updateScore(teamId: TeamId): void {
+    const text = this.draft(teamId).trim();
+    // Number('') is 0, so an empty field must be rejected before converting.
+    const score = /^\d+$/.test(text) ? Number(text) : null;
+    const result = this.gameStateService.updateTeamScore(teamId, score);
+    if (result.ok) {
+      this.drafts.update((drafts) => ({ ...drafts, [teamId]: null }));
+      this.overrideError.update((errors) => ({ ...errors, [teamId]: null }));
+    } else {
+      this.overrideError.update((errors) => ({ ...errors, [teamId]: result.error ?? 'Invalid score' }));
     }
   }
 
-  /**
-   * Updates a team's score manually
-   */
-  updateScore(teamId: 'A' | 'B'): void {
-    try {
-      const newScore =
-        teamId === 'A' ? this.teamAScoreOverride : this.teamBScoreOverride;
-      this.gameStateService.updateTeamScore(teamId, newScore);
-    } catch (error) {
-      console.error('Error updating score:', error);
-      alert(error instanceof Error ? error.message : 'Failed to update score');
-    }
-  }
-
-  isStealPending(): boolean {
-    return this.gamePhase === GamePhase.STEAL && !!this.currentRound?.stealTeam;
-  }
-
-  get effectiveRoundPoints(): number {
-    return this.roundPoints * this.roundMultiplier;
-  }
-
-  stealTeamName(): string {
-    return this.currentRound?.stealTeam === 'A' ? this.teamA?.name || 'Team A' : this.teamB?.name || 'Team B';
-  }
-
-  playingTeamName(): string {
-    return this.currentRound?.playingTeam === 'A' ? this.teamA?.name || 'Team A' : this.teamB?.name || 'Team B';
-  }
-
-  resolveSteal(success: boolean): void {
-    try {
-      this.gameStateService.resolveSteal(success);
-      this.audioService.play(success ? 'award' : 'miss');
-    } catch (error) {
-      console.error('Error resolving steal:', error);
-      alert(error instanceof Error ? error.message : 'Failed to resolve steal');
+  adjustScore(teamId: TeamId, delta: number): void {
+    if (this.gameStateService.adjustScore(teamId, delta).ok) {
+      this.drafts.update((drafts) => ({ ...drafts, [teamId]: null }));
+      this.overrideError.update((errors) => ({ ...errors, [teamId]: null }));
     }
   }
 }

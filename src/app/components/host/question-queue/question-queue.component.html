@@ -1,0 +1,148 @@
+<section class="queue" aria-labelledby="queueTitle">
+  <header class="head">
+    <h2 id="queueTitle"><mat-icon aria-hidden="true">playlist_play</mat-icon> Queue</h2>
+    <button
+      type="button"
+      class="btn primary next-question-button"
+      data-testid="queue-load-next"
+      [disabled]="!canLoadNextQuestion()"
+      (click)="loadNextQuestion()"
+    >
+      <mat-icon aria-hidden="true">play_arrow</mat-icon> Next Question
+    </button>
+  </header>
+
+  @if (onBoard(); as current) {
+    <div class="on-board" data-testid="queue-on-board">
+      <span class="slot now">
+        <span class="slot-round">{{ current.isTiebreak ? 'Tiebreak' : 'Round ' + current.roundNumber }}</span>
+        <span class="slot-mult">×{{ current.multiplier }}</span>
+      </span>
+      <div class="item-main">
+        <div class="eyebrow">{{ current.ended ? 'On the board · round finished' : 'On the board now' }}</div>
+        <div class="item-text" [title]="current.questionText">{{ current.questionText }}</div>
+      </div>
+    </div>
+  }
+
+  <p class="summary" data-testid="queue-summary">
+    <span>
+      <strong>{{ queuedQuestions().length }}</strong>
+      {{ queuedQuestions().length === 1 ? 'question' : 'questions' }} in queue
+    </span>
+    @if (!gameOver()) {
+      <span class="muted" data-testid="queue-rounds-left">
+        · {{ roundsLeft() }} {{ roundsLeft() === 1 ? 'round' : 'rounds' }} left to play
+      </span>
+    }
+  </p>
+
+  @if (gameOver() && queuedQuestions().length > 0) {
+    <p class="note info" data-testid="queue-game-over-note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>The game is over. This queue is kept for the next game — start one in Setup.</span>
+    </p>
+  } @else if (spareCount() > 0) {
+    <p class="note" role="status" data-testid="queue-warning">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>
+        @if (roundsLeft() === 0) {
+          No rounds are left in this game, so nothing queued will be played.
+        } @else {
+          Only {{ roundsLeft() }} {{ roundsLeft() === 1 ? 'round is' : 'rounds are' }} left, so the last
+          {{ spareCount() }} queued {{ spareCount() === 1 ? 'question is a spare' : 'questions are spares' }}.
+        }
+        Add rounds in Setup to play them.
+      </span>
+    </p>
+  } @else if (shortBy() > 0 && queuedQuestions().length > 0) {
+    <p class="note info" data-testid="queue-short-note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>
+        Queue {{ shortBy() }} more {{ shortBy() === 1 ? 'question' : 'questions' }} to cover every
+        remaining round.
+      </span>
+    </p>
+  }
+
+  @if (queuedQuestions().length > 0) {
+    <ol class="queue-list" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="drop($event)">
+      @for (question of queuedQuestions(); track question.id; let i = $index; let last = $last) {
+        <li
+          class="queue-item"
+          cdkDrag
+          cdkDragBoundary=".queue-list"
+          data-testid="queue-item"
+          [class.spare]="question.round === null"
+          [class.currently-loaded]="question.isCurrentlyLoaded"
+        >
+          <span class="handle" cdkDragHandle title="Drag to reorder" aria-hidden="true">
+            <mat-icon>drag_indicator</mat-icon>
+          </span>
+          @if (question.round !== null) {
+            <span class="slot" data-testid="queue-slot">
+              <span class="slot-round">{{ question.isTiebreak ? 'Tiebreak' : 'Round ' + question.round }}</span>
+              <span class="slot-mult">×{{ question.multiplier }}</span>
+            </span>
+          } @else {
+            <span class="slot" data-testid="queue-slot">
+              <span class="slot-round">Spare</span>
+              <span class="slot-mult">–</span>
+            </span>
+          }
+          <div class="item-main">
+            <div class="item-text" [title]="question.questionText">{{ question.questionText }}</div>
+            <div class="item-meta">
+              {{ question.answerCount }} answers
+              @if (question.isCurrentlyLoaded) {
+                · also on the board now
+              }
+            </div>
+          </div>
+          <div class="item-actions">
+            <button
+              type="button"
+              class="btn icon"
+              data-testid="queue-move-up"
+              [attr.aria-label]="'Move up: ' + question.questionText"
+              title="Move up"
+              [disabled]="i === 0"
+              (click)="move(question, i, -1)"
+            >
+              <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="btn icon"
+              data-testid="queue-move-down"
+              [attr.aria-label]="'Move down: ' + question.questionText"
+              title="Move down"
+              [disabled]="last"
+              (click)="move(question, i, 1)"
+            >
+              <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="btn icon remove-button"
+              data-testid="queue-remove"
+              [attr.aria-label]="'Remove from queue: ' + question.questionText"
+              title="Remove from queue"
+              (click)="removeFromQueue(question, i)"
+            >
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          </div>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="empty-queue" data-testid="queue-empty">
+      <mat-icon aria-hidden="true">playlist_add</mat-icon>
+      <p>The queue is empty.</p>
+      <p class="muted">Use <strong>Queue</strong> in the library to line up the questions for each round.</p>
+    </div>
+  }
+
+  <span class="sr-only" aria-live="polite">{{ announcement() }}</span>
+</section>

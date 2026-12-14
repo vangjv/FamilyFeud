@@ -1,0 +1,121 @@
+<section class="answers ff-panel" aria-label="Question and answers">
+  @if (currentRound(); as round) {
+    <header class="answers-head">
+      <div class="question-line">
+        <span class="ff-label">Question</span>
+        <h2 class="question-text">{{ round.question.questionText }}</h2>
+      </div>
+      <div class="head-row">
+        <button
+          type="button"
+          class="ff-btn ff-btn--sm visibility-toggle"
+          [class.is-on]="questionVisible()"
+          data-testid="question-visibility"
+          [attr.aria-pressed]="questionVisible()"
+          (click)="toggleQuestionVisibility()"
+        >
+          <mat-icon aria-hidden="true">{{ questionVisible() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          Question on board
+          <span class="state" aria-hidden="true">{{ questionVisible() ? 'Shown' : 'Hidden' }}</span>
+        </button>
+
+        @if (roundOver()) {
+          <span class="head-note" data-testid="round-over-reveal-note">
+            Round scored — reveals no longer change any score.
+          </span>
+        } @else if (revealHint(); as hint) {
+          <span class="head-note">{{ hint }}</span>
+        }
+
+        <div class="bank" data-testid="round-bank" aria-label="Round bank">
+          <span class="ff-label">Bank</span>
+          <strong class="bank-points">{{ roundPoints() }}</strong>
+          @if (multiplier() > 1) {
+            <span class="bank-maths">× {{ multiplier() }} = <strong>{{ bankTotal() }}</strong></span>
+          }
+        </div>
+      </div>
+    </header>
+
+    <ol class="answer-list">
+      @for (item of answerDisplays(); track item.answer.id; let i = $index) {
+        <li class="answer-item" [class.revealed]="item.revealed" data-testid="answer-row">
+          <span
+            class="answer-number"
+            [class.has-key]="shortcuts.digitAvailable(i + 1)"
+            [attr.title]="shortcuts.digitAvailable(i + 1) ? 'Press ' + (i + 1) + ' to reveal' : null"
+            >{{ i + 1 }}</span
+          >
+          <span class="answer-text">{{ item.answer.text }}</span>
+          <span class="answer-points">{{ item.answer.points }}</span>
+          <span class="answer-actions">
+            @if (item.revealed) {
+              <button
+                type="button"
+                class="ff-btn ff-btn--ghost ff-btn--sm"
+                data-testid="hide-answer"
+                [attr.aria-label]="'Hide ' + item.answer.text"
+                (click)="hideAnswer(item.answer.id)"
+              >
+                Hide
+              </button>
+            }
+            @if (canSteal() && !item.revealed) {
+              <button
+                type="button"
+                class="ff-btn ff-btn--gold-outline ff-btn--sm action-main"
+                data-testid="steal-with-answer"
+                [attr.aria-label]="'Steal with ' + item.answer.text"
+                (click)="stealWithAnswer(item.answer)"
+              >
+                Steal with this
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="ff-btn ff-btn--sm action-main"
+                [class.ff-btn--gold-outline]="!item.revealed"
+                data-testid="reveal-answer"
+                [attr.aria-label]="(item.revealed ? 'Revealed ' : 'Reveal ') + item.answer.text"
+                [disabled]="item.revealed || !canReveal()"
+                (click)="revealAnswer(item.answer.id)"
+              >
+                <mat-icon aria-hidden="true">{{ item.revealed ? 'check' : 'visibility' }}</mat-icon>
+                {{ item.revealed ? 'Revealed' : 'Reveal' }}
+              </button>
+            }
+          </span>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="answers-empty">
+      <mat-icon aria-hidden="true">{{ gameOver() ? 'emoji_events' : 'quiz' }}</mat-icon>
+      <p class="empty-title">{{ gameOver() ? 'The game is over' : 'No question on the board' }}</p>
+      <p class="empty-copy">
+        {{
+          gameOver()
+            ? 'The final result is on the board.'
+            : 'The answers for the round appear here once a question is loaded.'
+        }}
+      </p>
+    </div>
+  }
+
+  <footer class="legend" data-testid="shortcut-legend" aria-label="Keyboard shortcuts">
+    <span class="ff-label">Keys</span>
+    <span><span class="ff-kbd">1</span>–<span class="ff-kbd">8</span> reveal</span>
+    @if (shortcuts.strikeKeys().length) {
+      <span>
+        @for (key of shortcuts.strikeKeys(); track key) {
+          <span class="ff-kbd">{{ key }}</span>
+        }
+        strike
+      </span>
+    }
+    @if (shortcuts.undoKeyAvailable()) {
+      <span><span class="ff-kbd">Z</span> undo</span>
+    }
+    <span class="legend-note">Off while typing. Buzzer keys always buzz.</span>
+  </footer>
+</section>

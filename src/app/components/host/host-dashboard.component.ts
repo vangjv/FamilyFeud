@@ -1,167 +1,156 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { Subject, takeUntil } from 'rxjs';
 import { GameStateService } from '../../services/game-state.service';
-import { SyncService } from '../../services/sync.service';
-import { QuestionService } from '../../services/question.service';
+import { HostSessionService } from '../../services/host-session.service';
+import { HostNotificationService } from '../../services/host-notification.service';
+import { HostShortcutService } from '../../services/host-shortcut.service';
 import { TeamSetupComponent } from './team-setup/team-setup.component';
 import { BoardSetupComponent } from './board-setup/board-setup.component';
+import { GameLifecycleComponent } from './game-lifecycle/game-lifecycle.component';
 import { QuestionLibraryComponent } from './question-library/question-library.component';
 import { QuestionQueueComponent } from './question-queue/question-queue.component';
 import { BuzzerControlPanelComponent } from './buzzer-control-panel/buzzer-control-panel.component';
 import { AnswerControlPanelComponent } from './answer-control-panel/answer-control-panel.component';
+import { ScoreControlPanelComponent } from './score-control-panel/score-control-panel.component';
 import { SoundboardComponent } from './soundboard/soundboard.component';
-import { TeamScoreComponent } from '../shared/team-score/team-score.component';
+import { NextStepBarComponent } from './live/next-step-bar.component';
 import { Team } from '../../models/team';
-import { GameState } from '../../models/game-state';
 import { GamePhase } from '../../models/game-phase';
-import { SyncEventType } from '../../models/sync-event-type';
 
+const DEFAULT_TEAM_A: Team = { id: 'A', name: 'Team A', totalScore: 0, buzzerKey: 'a' };
+const DEFAULT_TEAM_B: Team = { id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' };
+
+/** Class on <html> that scopes every host-only global style (see styles.scss). */
+const HOST_APP_CLASS = 'host-app';
+
+const LIVE_TAB = 0;
+const QUESTIONS_TAB = 1;
+const SETUP_TAB = 2;
+
+/**
+ * Host console shell: header (undo, open board), compact score strip and the three
+ * tabs. The Game Control tab is the one-screen live console:
+ * next-step bar, answer sheet, control column (control / strikes / corrections) and
+ * the soundboard strip.
+ */
 @Component({
   selector: 'app-host-dashboard',
   standalone: true,
   imports: [
-    CommonModule,
     MatTabsModule,
-    MatButtonModule,
-    MatCardModule,
     MatIconModule,
-    MatSlideToggleModule,
     TeamSetupComponent,
     BoardSetupComponent,
+    GameLifecycleComponent,
     QuestionLibraryComponent,
     QuestionQueueComponent,
     BuzzerControlPanelComponent,
     AnswerControlPanelComponent,
+    ScoreControlPanelComponent,
     SoundboardComponent,
-    TeamScoreComponent,
+    NextStepBarComponent,
   ],
   templateUrl: './host-dashboard.component.html',
-  styleUrl: './host-dashboard.component.scss'
+  styleUrl: './host-dashboard.component.scss',
 })
 export class HostDashboardComponent implements OnInit, OnDestroy {
-  teamA: Team = { id: 'A', name: 'Team A', totalScore: 0, buzzerKey: 'a' };
-  teamB: Team = { id: 'B', name: 'Team B', totalScore: 0, buzzerKey: 'l' };
-  sessionId: string | null = null;
-  queueLength: number = 0;
-  questionVisible: boolean = true;
-  hasQuestionLoaded: boolean = false;
-  currentQuestionText: string | null = null;
-  roundNumber = 0;
-  maxRounds = 3;
-  roundMultiplier = 1;
-  gameWinner: 'A' | 'B' | 'DRAW' | null = null;
-  gamePhase: GamePhase = GamePhase.SETUP;
+  private readonly gameStateService = inject(GameStateService);
+  private readonly hostSession = inject(HostSessionService);
+  private readonly notifications = inject(HostNotificationService);
+  protected readonly shortcuts = inject(HostShortcutService);
 
-  get canLoadNextQuestion(): boolean {
-    return this.queueLength > 0 && !this.hasQuestionLoaded && this.gamePhase !== GamePhase.GAME_OVER;
-  }
+  protected readonly GamePhase = GamePhase;
 
-  get displayedRoundNumber(): number {
-    if (this.hasQuestionLoaded) {
-      return this.roundNumber || 1;
+  /** 'pending' | 'active' | 'standby' — the console is rendered only when 'active'. */
+  readonly hostRole = this.hostSession.hostRole;
+  readonly takingOver = signal(false);
+
+  /** Selected tab: 0 Game Control, 1 Questions, 2 Setup. */
+  readonly tabIndex = signal(LIVE_TAB);
+
+  readonly state = this.gameStateService.state;
+  readonly canUndo = this.gameStateService.canUndo;
+  readonly undoLabel = this.gameStateService.undoLabel;
+
+  readonly teamA = computed(() => this.state()?.teamA ?? DEFAULT_TEAM_A);
+  readonly teamB = computed(() => this.state()?.teamB ?? DEFAULT_TEAM_B);
+  readonly gamePhase = computed(() => this.state()?.phase ?? GamePhase.SETUP);
+  readonly round = computed(() => this.state()?.currentRound ?? null);
+  readonly queueLength = computed(() => this.state()?.questionQueue.length ?? 0);
+  readonly maxRounds = computed(() => this.state()?.maxRounds ?? 3);
+
+  /** Round shown in the header: the loaded round, otherwise the upcoming one. */
+  readonly displayedRoundNumber = computed(() => {
+    const state = this.state();
+    if (!state) return 1;
+    return state.currentRound ? state.roundNumber || 1 : state.roundNumber + 1;
+  });
+
+  readonly roundMultiplier = computed(() => {
+    const state = this.state();
+    if (!state) return 1;
+    if (state.currentRound) return state.currentRound.multiplier;
+    return state.tiebreak ? 1 : Math.min(state.roundNumber + 1, 3);
+  });
+
+  /** Team highlighted in the score strip, and why. */
+  readonly controlTeam = computed<'A' | 'B' | null>(() => {
+    const round = this.round();
+    switch (this.gamePhase()) {
+      case GamePhase.DECISION:
+        return round?.faceOff?.winner ?? null;
+      case GamePhase.PLAYING:
+        return round?.playingTeam ?? null;
+      case GamePhase.STEAL:
+        return round?.stealTeam ?? null;
+      default:
+        return null;
     }
+  });
 
-    return Math.min(this.roundNumber + 1, this.maxRounds);
-  }
+  readonly controlLabel = computed(() => {
+    switch (this.gamePhase()) {
+      case GamePhase.DECISION:
+        return 'Buzzed first';
+      case GamePhase.PLAYING:
+        return 'Playing';
+      case GamePhase.STEAL:
+        return 'Stealing';
+      default:
+        return '';
+    }
+  });
 
-  private destroy$ = new Subject<void>();
   private boardWindow: Window | null = null;
 
-  constructor(
-    private gameStateService: GameStateService,
-    private syncService: SyncService,
-    private questionService: QuestionService
-  ) {
-    // Wire up services to avoid circular dependencies
-    this.gameStateService.setSyncService(this.syncService);
-    this.gameStateService.setQuestionService(this.questionService);
-    this.questionService.setGameStateService(this.gameStateService);
+  constructor() {
+    // Keyboard shortcuts only act while the live console is the visible tab.
+    effect(() => {
+      this.shortcuts.setEnabled(this.hostRole() === 'active' && this.tabIndex() === LIVE_TAB);
+    });
   }
 
   ngOnInit(): void {
-    // Initialize the game
-    const currentState = this.gameStateService.getCurrentState();
-    if (!currentState) {
-      this.sessionId = this.gameStateService.initializeGame();
-    } else {
-      this.sessionId = currentState.sessionId;
-    }
+    document.documentElement.classList.add(HOST_APP_CLASS);
 
-    // Initialize sync service as Host
-    if (this.sessionId) {
-      this.syncService.initializeHost(this.sessionId);
-      this.syncService.setSessionId(this.sessionId);
-    }
-
-    // Subscribe to team changes
-    this.gameStateService.teamA$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((team) => {
-        this.teamA = team;
-      });
-
-    this.gameStateService.teamB$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((team) => {
-        this.teamB = team;
-      });
-
-    // Subscribe to game state changes and sync to Board
-    this.gameStateService.gameState$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((state) => {
-        if (state) {
-          this.syncService.sendStateUpdate(state);
-          this.queueLength = state.questionQueue.length;
-          this.questionVisible = state.questionVisible;
-          this.hasQuestionLoaded = state.currentRound !== null;
-          this.currentQuestionText = state.currentRound?.question.questionText || null;
-          this.roundNumber = state.roundNumber;
-          this.maxRounds = state.maxRounds;
-          this.roundMultiplier = state.currentRound?.multiplier || Math.min(state.roundNumber + 1, state.maxRounds);
-          this.gameWinner = state.gameWinner;
-          this.gamePhase = state.phase;
-        }
-      });
-
-    // Listen for state requests from Board
-    this.syncService.incomingEvents$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((event) => {
-        console.log('[HostDashboard] Received sync event:', event.type);
-        if (event.type === SyncEventType.STATE_REQUEST) {
-          console.log('[HostDashboard] STATE_REQUEST received, sending current state');
-          const currentState = this.gameStateService.getCurrentState();
-          if (currentState) {
-            console.log('[HostDashboard] Sending state:', currentState);
-            this.syncService.sendStateUpdate(currentState);
-          } else {
-            console.warn('[HostDashboard] No current state to send');
-          }
-        }
-      });
-
-    // Send initial state immediately after initialization
-    // This ensures the Board gets the state even if it connects after Host starts
-    const initialState = this.gameStateService.getCurrentState();
-    console.log('[HostDashboard] Initial state:', initialState);
-    if (initialState) {
-      console.log('[HostDashboard] Sending initial state to Board');
-      this.syncService.sendStateUpdate(initialState);
-    } else {
-      console.warn('[HostDashboard] No initial state available');
-    }
+    // Decides whether this tab is the active host or a standby tab; the active host
+    // restores the saved game and starts broadcasting (see HostSessionService).
+    void this.hostSession.start();
   }
 
   ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+    this.shortcuts.setEnabled(false);
+    document.documentElement.classList.remove(HOST_APP_CLASS);
   }
 
   /**
@@ -172,11 +161,24 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
   unloadNotification($event: BeforeUnloadEvent): void {
     const currentState = this.gameStateService.getCurrentState();
 
-    // Only show confirmation if game is active (not in SETUP phase)
-    if (currentState && currentState.phase !== GamePhase.SETUP) {
+    // Only the active host with a game in progress needs the prompt.
+    if (
+      this.hostRole() === 'active' &&
+      currentState &&
+      currentState.phase !== GamePhase.SETUP
+    ) {
       $event.preventDefault();
       // Modern browsers require setting returnValue
       $event.returnValue = 'You have an active game. Are you sure you want to leave?';
+    }
+  }
+
+  async takeOver(): Promise<void> {
+    this.takingOver.set(true);
+    try {
+      await this.hostSession.takeOver();
+    } finally {
+      this.takingOver.set(false);
     }
   }
 
@@ -191,28 +193,18 @@ export class HostDashboardComponent implements OnInit, OnDestroy {
     this.boardWindow = window.open('/board', 'FamilyFeudBoard', features);
 
     if (!this.boardWindow) {
-      // TODO: Replace with proper notification service in future enhancement
-      console.error('[HostDashboard] Failed to open Board window - popup may be blocked');
-      // Temporary fallback to alert for MVP
-      alert(
-        'Failed to open Board window. Please check your popup blocker settings.'
+      this.notifications.error(
+        'The board window could not be opened. Allow pop-ups for this site and try again.'
       );
     }
   }
 
-  loadNextQuestion(): void {
-    if (!this.canLoadNextQuestion) return;
-    this.gameStateService.loadNextFromQueue();
+  undo(): void {
+    this.gameStateService.undo();
   }
 
-  toggleQuestionVisibility(): void {
-    this.gameStateService.toggleQuestionVisibility();
-  }
-
-  getGameWinnerName(): string {
-    if (this.gameWinner === 'DRAW') return 'The game is a draw';
-    if (this.gameWinner === 'A') return `${this.teamA.name} wins`;
-    if (this.gameWinner === 'B') return `${this.teamB.name} wins`;
-    return '';
+  /** Jump requested by the next-step bar ("Open Questions", "New game in Setup"). */
+  openTab(tab: 'questions' | 'setup'): void {
+    this.tabIndex.set(tab === 'questions' ? QUESTIONS_TAB : SETUP_TAB);
   }
 }

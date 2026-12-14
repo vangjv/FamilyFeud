@@ -8,6 +8,6 @@ export interface AnswerState {
   /** Whether this answer has been revealed */
   revealed: boolean;
 
-  /** Unix timestamp when revealed (null if not revealed) */
+  /** Unix timestamp when revealed (null while hidden) */
   revealedAt: number | null;
 }

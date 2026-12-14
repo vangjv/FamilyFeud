@@ -1,0 +1,155 @@
+@use '../question-library/host-ui' as ui;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+@include ui.buttons;
+
+.settings-panel,
+.danger-zone {
+  @include ui.panel;
+
+  h2 {
+    @include ui.title;
+  }
+}
+
+.help {
+  margin: 10px 0 0;
+  color: ui.$muted;
+  font-size: 13px;
+
+  strong {
+    display: block;
+    color: ui.$gold;
+  }
+}
+
+.rounds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+  margin-top: 14px;
+}
+
+.rounds-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: ui.$muted;
+  }
+
+  select {
+    @include ui.field;
+    width: 96px;
+
+    option {
+      background: ui.$well;
+      color: ui.$text;
+    }
+  }
+}
+
+.round-plan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 58px;
+    padding: 3px 6px;
+    border: 1px solid ui.$line;
+    border-radius: 6px;
+    background: ui.$well;
+    line-height: 1.2;
+
+    &.played {
+      opacity: 0.5;
+    }
+  }
+}
+
+.plan-round {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: ui.$muted;
+}
+
+.plan-mult {
+  font-size: 16px;
+  font-weight: 800;
+  color: ui.$gold;
+}
+
+// Danger zone: set apart from every other setup panel.
+.danger-zone {
+  margin-top: 32px;
+  border-color: rgba(229, 56, 59, 0.55);
+  border-top-color: ui.$red;
+
+  h2,
+  h2 mat-icon {
+    color: #ff8f91;
+  }
+}
+
+.danger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 40px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid ui.$line;
+  border-radius: 6px;
+  background: ui.$well;
+
+  &.armed {
+    border-color: ui.$red;
+    background: rgba(229, 56, 59, 0.12);
+  }
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  span {
+    color: ui.$muted;
+    font-size: 13px;
+  }
+
+  .why {
+    color: ui.$gold;
+  }
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .danger-row {
+    flex-wrap: wrap;
+  }
+}

@@ -29,7 +29,7 @@
       2
     ]
   ],
-  "Name an occupation that begins with the letter &x22;B&x22;": [
+  "Name an occupation that begins with the letter \"B\"": [
     [
       "Baker",
       19
@@ -75,7 +75,7 @@
       2
     ]
   ],
-  "Give me a word with the word. &x22;Under&x22; in it": [
+  "Give me a word with the word. \"Under\" in it": [
     [
       "Underwear",
       45
@@ -105,7 +105,7 @@
       2
     ]
   ],
-  "Name a television show with the word &x22;Family&x22; in it": [
+  "Name a television show with the word \"Family\" in it": [
     [
       "Family Ties",
       43
@@ -139,7 +139,7 @@
       1
     ]
   ],
-  "Give me a word or term with &x22;Sand&x22; in it": [
+  "Give me a word or term with \"Sand\" in it": [
     [
       "Sandwich",
       42
@@ -177,7 +177,7 @@
       2
     ]
   ],
-  "Name something you eat that starts with the word &x22;Corn&x22;": [
+  "Name something you eat that starts with the word \"Corn\"": [
     [
       "Corn Dog",
       24
@@ -237,7 +237,7 @@
       4
     ]
   ],
-  "Name an American city that begins with the letter &x22;S&x22;": [
+  "Name an American city that begins with the letter \"S\"": [
     [
       "San Francisco",
       45
@@ -313,7 +313,7 @@
       2
     ]
   ],
-  "Tell me the name of something that starts with the word &x22;French&x22;": [
+  "Tell me the name of something that starts with the word \"French\"": [
     [
       "French Fries",
       33
@@ -427,7 +427,7 @@
       2
     ]
   ],
-  "Give me a word or phrase containing the work &x22;Chip&x22;": [
+  "Give me a word or phrase containing the work \"Chip\"": [
     [
       "Chocolate Chip",
       31
@@ -459,7 +459,7 @@
       1
     ]
   ],
-  "Name a phrase that has the word &x22;United&x22; in it": [
+  "Name a phrase that has the word \"United\" in it": [
     [
       "United States",
       51
@@ -485,7 +485,7 @@
       2
     ]
   ],
-  "Give me another word for an &x22;Informer&x22;": [
+  "Give me another word for an \"Informer\"": [
     [
       "Snitch",
       38
@@ -533,7 +533,7 @@
       4
     ]
   ],
-  "What might people be talking about if you overhear the word &x22;Moose&x22;?": [
+  "What might people be talking about if you overhear the word \"Moose\"?": [
     [
       "Hunting",
       30
@@ -559,7 +559,7 @@
       4
     ]
   ],
-  "Name something you eat that starts with the word &x22;Rice&x22;": [
+  "Name something you eat that starts with the word \"Rice\"": [
     [
       "Rice Pudding",
       31
@@ -581,7 +581,7 @@
       9
     ]
   ],
-  "Name something people use at night that contains the word &x22;Night&x22;": [
+  "Name something people use at night that contains the word \"Night\"": [
     [
       "Night Light",
       52
@@ -617,7 +617,7 @@
       2
     ]
   ],
-  "Name a place that begins with the word &x22;North&x22;": [
+  "Name a place that begins with the word \"North\"": [
     [
       "North Pole",
       44
@@ -635,7 +635,7 @@
       14
     ]
   ],
-  "Give me another word for &x22;Nonsense&x22;": [
+  "Give me another word for \"Nonsense\"": [
     [
       "Silly",
       34
@@ -653,7 +653,7 @@
       6
     ]
   ],
-  "Name a sport in which you would hear the word &x22;Stroke&x22;": [
+  "Name a sport in which you would hear the word \"Stroke\"": [
     [
       "Golf",
       47
@@ -703,7 +703,7 @@
       4
     ]
   ],
-  "Name a nursery rhyme that has the word &x22;Old&x22; in its title": [
+  "Name a nursery rhyme that has the word \"Old\" in its title": [
     [
       "Old Mother Husband",
       36
@@ -739,7 +739,7 @@
       2
     ]
   ],
-  "Name someone from the bible whose name starts with the letter &x22;M&x22;": [
+  "Name someone from the bible whose name starts with the letter \"M\"": [
     [
       "Moses",
       65
@@ -757,7 +757,7 @@
       3
     ]
   ],
-  "In only one word, how do you think people answer &x22;How do you feel?&x22;": [
+  "In only one word, how do you think people answer \"How do you feel?\"": [
     [
       "Fine",
       76
@@ -775,7 +775,7 @@
       5
     ]
   ],
-  "Name an item people buy for the beach that contains the word &x22;Beach&x22;": [
+  "Name an item people buy for the beach that contains the word \"Beach\"": [
     [
       "Beach Ball",
       48
@@ -793,7 +793,7 @@
       2
     ]
   ],
-  "Give me a word or phrase containing the word &x22;Bed&x22;": [
+  "Give me a word or phrase containing the word \"Bed\"": [
     [
       "Bedroom",
       64
@@ -837,7 +837,7 @@
       3
     ]
   ],
-  "Give me another word for being &x22;undressed&x22;": [
+  "Give me another word for being \"undressed\"": [
     [
       "Naked",
       52
@@ -985,7 +985,7 @@
       2
     ]
   ],
-  "Tell me a fruit that begins with the letter &x22;P&x22;": [
+  "Tell me a fruit that begins with the letter \"P\"": [
     [
       "Pear",
       42
@@ -1183,7 +1183,7 @@
       2
     ]
   ],
-  "Name another word for &x22;cry&x22;": [
+  "Name another word for \"cry\"": [
     [
       "Weep",
       45
@@ -1211,7 +1211,7 @@
       20
     ]
   ],
-  "Name another word for &x22;highway&x22;": [
+  "Name another word for \"highway\"": [
     [
       "Freeway",
       46
@@ -1271,7 +1271,7 @@
       2
     ]
   ],
-  "Give me a word or phrase containing the word &x22;chip&x22;": [
+  "Give me a word or phrase containing the word \"chip\"": [
     [
       "Chocolate Chip",
       31
@@ -1305,7 +1305,7 @@
       2
     ]
   ],
-  "Name a holiday that ends in the word &x22;day&x22;": [
+  "Name a holiday that ends in the word \"day\"": [
     [
       "Labor Day",
       25
@@ -1351,7 +1351,7 @@
       4
     ]
   ],
-  "Give me another word for &x22;nonsense&x22;": [
+  "Give me another word for \"nonsense\"": [
     [
       "Silly",
       34
@@ -1369,7 +1369,7 @@
       6
     ]
   ],
-  "Name someone from the Bible whose name starts with the letter &x22;M&x22;": [
+  "Name someone from the Bible whose name starts with the letter \"M\"": [
     [
       "Moses",
       65

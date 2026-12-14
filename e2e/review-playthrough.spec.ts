@@ -1,79 +1,57 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
+import {
+  BOARD_1080,
+  HOST_DESKTOP,
+  SAMPLE,
+  addStrikes,
+  boardBank,
+  boardScore,
+  boardStrikes,
+  boardTeamName,
+  boardTile,
+  expectBoardFits,
+  expectBoardPhase,
+  expectPhase,
+  hostScore,
+  importSample,
+  openTab,
+  pageScrolls,
+  queueSamples,
+  reveal,
+  settle,
+  waitForBoardConnected,
+  watchPage,
+} from './support/game';
 
-function collectUnexpectedErrors(page: Page, label: string, errors: string[]): void {
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(`${label} console: ${message.text()}`);
-    }
-  });
-  page.on('pageerror', (error) => {
-    errors.push(`${label} page: ${error.message}`);
-  });
-}
+type Capture = 'none' | 'host' | 'board' | 'both';
 
-async function assertBoardFits(board: Page): Promise<void> {
-  const fit = await board.evaluate(() => {
-    const required = [
-      '.board-main',
-      '.question-display',
-      '.answer-board',
-      'app-strike-indicator',
-      'app-team-score',
-    ];
-    const bounds = required.flatMap((selector) =>
-      Array.from(document.querySelectorAll(selector)).map((element) => {
-        const rect = element.getBoundingClientRect();
-        return { selector, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
-      }),
-    );
-
-    return {
-      canScrollX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      canScrollY: document.documentElement.scrollHeight > document.documentElement.clientHeight,
-      width: window.innerWidth,
-      height: window.innerHeight,
-      bounds,
-    };
-  });
-
-  expect(fit.canScrollX, 'board must not scroll horizontally').toBeFalsy();
-  expect(fit.canScrollY, 'board must not scroll vertically').toBeFalsy();
-  for (const rect of fit.bounds) {
-    expect(rect.left, `${rect.selector} left`).toBeGreaterThanOrEqual(0);
-    expect(rect.top, `${rect.selector} top`).toBeGreaterThanOrEqual(0);
-    expect(rect.right, `${rect.selector} right`).toBeLessThanOrEqual(fit.width);
-    expect(rect.bottom, `${rect.selector} bottom`).toBeLessThanOrEqual(fit.height);
-  }
-}
-
+/**
+ * One review checkpoint: the board must fit, the host live console must not scroll,
+ * then (optionally) both windows are photographed and the video lingers a moment.
+ */
 async function reviewMoment(
   host: Page,
   board: Page,
   testInfo: TestInfo,
   name: string,
-  pauseMs = 900,
-  capture: 'none' | 'host' | 'board' | 'both' = 'none',
+  capture: Capture = 'both',
+  pauseMs = 700,
 ): Promise<void> {
-  await assertBoardFits(board);
-  const screenshots: Promise<Buffer>[] = [];
+  await expectBoardFits(board);
+  expect(await pageScrolls(host), `host scroll at ${name}`).toEqual({ x: false, y: false });
+  if (capture !== 'none') {
+    await Promise.all([settle(host), settle(board)]);
+  }
+  const shots: Promise<Buffer>[] = [];
   if (capture === 'host' || capture === 'both') {
-    screenshots.push(host.screenshot({ path: testInfo.outputPath(`host-${name}.png`) }));
+    shots.push(host.screenshot({ path: testInfo.outputPath(`host-${name}.png`) }));
   }
   if (capture === 'board' || capture === 'both') {
-    screenshots.push(board.screenshot({ path: testInfo.outputPath(`board-${name}.png`) }));
+    shots.push(board.screenshot({ path: testInfo.outputPath(`board-${name}.png`) }));
   }
-  await Promise.all(screenshots);
+  await Promise.all(shots);
   await host.waitForTimeout(pauseMs);
-}
-
-async function revealAnswer(host: Page, answer: string): Promise<void> {
-  await host
-    .locator('app-answer-control-panel .answer-item')
-    .filter({ hasText: answer })
-    .getByRole('button', { name: 'Reveal', exact: true })
-    .click();
 }
 
 test('records a complete three-round family game for review', async ({ browser }, testInfo) => {
@@ -85,176 +63,186 @@ test('records a complete three-round family game for review', async ({ browser }
 
   const context = await browser.newContext({
     baseURL: 'http://127.0.0.1:4300',
-    viewport: { width: 1440, height: 900 },
+    viewport: HOST_DESKTOP,
     recordVideo: {
       dir: rawVideoDir,
       size: { width: 1920, height: 1080 },
     },
   });
   context.setDefaultTimeout(10_000);
-  const unexpectedErrors: string[] = [];
+  const errors: string[] = [];
+  const dialogs: string[] = [];
   const host = await context.newPage();
-  collectUnexpectedErrors(host, 'host', unexpectedErrors);
+  watchPage(host, 'host', errors, dialogs);
   await host.goto('/host');
-  await expect(host.getByRole('heading', { name: /Family Feud Host/i })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'Host Console' })).toBeVisible();
+  await expect(host.getByTestId('host-active')).toBeVisible();
 
   const boardPromise = host.waitForEvent('popup');
-  await host.getByRole('button', { name: /Open Board Window/i }).click();
+  await host.getByTestId('open-board').click();
   const board = await boardPromise;
-  collectUnexpectedErrors(board, 'board', unexpectedErrors);
-  await board.setViewportSize({ width: 1920, height: 1080 });
-  await expect(board.getByText('Connected', { exact: true })).toBeVisible({ timeout: 7_000 });
+  watchPage(board, 'board', errors, dialogs);
+  await board.setViewportSize(BOARD_1080);
+  await waitForBoardConnected(board);
 
   const hostVideo = host.video();
   const boardVideo = board.video();
+  const A = 'Anderson Family';
+  const B = 'Bennett Family';
+  const strip = board.getByTestId('board-status-strip');
 
   try {
-    await host.getByRole('tab', { name: /Setup/i }).click();
-    await host.locator('#teamAName').fill('Anderson Family');
-    await host.locator('#teamBName').fill('Bennett Family');
+    // ── Setup: teams, buzzer keys, questions, queue ──────────────────────────
+    await openTab(host, 'Setup');
+    await host.locator('#teamAName').fill(A);
+    await host.locator('#teamBName').fill(B);
     await host.locator('#teamAKey').press('q');
     await host.locator('#teamBKey').press('p');
-    await expect(board.locator('app-team-score').first()).toContainText('Anderson Family');
-    await expect(board.locator('app-team-score').last()).toContainText('Bennett Family');
-    await reviewMoment(host, board, testInfo, 'setup-connected', 900, 'both');
+    await expect(boardTeamName(board, 'A')).toHaveText(A);
+    await expect(boardTeamName(board, 'B')).toHaveText(B);
+    await expect(board.getByTestId('board-idle')).toContainText(/Get ready to play/i);
+    await reviewMoment(host, board, testInfo, '01-setup-connected');
 
-    await host.getByRole('tab', { name: /Questions/i }).click();
-    const questionFile = path.resolve(process.cwd(), 'public', 'sample-questions.json');
-    await host.locator('input[type="file"]').setInputFiles(questionFile);
-    await expect(host.getByText(/Imported:\s*5 questions/i)).toBeVisible();
-    const library = host.locator('app-question-library');
+    await importSample(host);
+    await queueSamples(host, ['kitchen', 'pet', 'feet']);
+    await expect(host.getByTestId('queue-count')).toContainText('3 questions in queue');
+    await reviewMoment(host, board, testInfo, '02-questions-queued', 'host');
+    await openTab(host, 'Game Control');
+    await expectPhase(host, 'SETUP');
+    await reviewMoment(host, board, testInfo, '03-ready-to-start', 'host');
 
-    // Round 1: Anderson plays, reveals two answers, then Bennett steals successfully.
-    await library.locator('.load-button').nth(0).click();
-    await expect(board.getByRole('heading', { name: 'Name something you find in a kitchen' }))
-      .toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-1-question');
-    await host.getByRole('tab', { name: /Game Control/i }).click();
-    await host.getByRole('button', { name: /Start Face-off/i }).click();
-    await reviewMoment(host, board, testInfo, 'round-1-faceoff');
+    // ── Round 1 (×1): Anderson play, two answers, three strikes, Bennett steal with an answer ──
+    await host.getByTestId('load-next').click();
+    await expectBoardPhase(board, 'QUESTION_LOADED');
+    await expect(board.locator('.question-hidden')).toContainText(/4 answers on the board/i);
+    await reviewMoment(host, board, testInfo, '04-round-1-question-loaded-hidden');
+    await host.getByTestId('show-question').click();
+    await expect(board.getByTestId('board-question')).toHaveText(SAMPLE.kitchen.text);
+    await reviewMoment(host, board, testInfo, '05-round-1-question-shown');
+    await host.getByTestId('open-buzzers').click();
+    await expect(strip).toContainText(/Buzzers open/i);
+    await reviewMoment(host, board, testInfo, '06-round-1-face-off-armed');
     await host.keyboard.press('q');
-    await expect(board.locator('app-team-score').first().locator('.buzzed-emoji')).toBeVisible();
+    await expect(board.locator('.side-panel.left .buzzed-emoji')).toBeVisible();
     await host.keyboard.press('p');
-    await expect(host.getByText(/Anderson Family won the face-off/i)).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-1-buzz-winner');
-    await host.getByRole('button', { name: /^PLAY$/i }).click();
-    await expect(board.getByText(/Anderson Family chose to PLAY/i)).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-1-play');
+    await expect(strip).toContainText(new RegExp(`Buzzed first:\\s*${A}`, 'i'));
+    await reviewMoment(host, board, testInfo, '07-round-1-face-off-winner');
+    await reveal(host, 'Refrigerator');
+    await expect(boardTile(board, 0)).toContainText(/refrigerator/i);
+    await host.getByTestId('decision-play').click();
+    await expect(strip).toContainText(new RegExp(`Playing:\\s*${A}`, 'i'));
+    await expect(board.getByTestId('board-question')).toHaveText(SAMPLE.kitchen.text);
+    await reviewMoment(host, board, testInfo, '08-round-1-play-decision');
 
-    await revealAnswer(host, 'Refrigerator');
-    await expect(
-      board.locator('.answer-slot-container').nth(0).getByText('REFRIGERATOR'),
-    ).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-1-first-answer');
-    await revealAnswer(host, 'Stove');
-    await expect(board.locator('.round-score-display .value')).toHaveText('77');
-    await reviewMoment(host, board, testInfo, 'round-1-second-answer');
+    // A wrong reveal, taken back with Undo.
+    await reveal(host, 'Microwave');
+    await expect(boardBank(board)).toHaveText('50');
+    await host.getByTestId('undo').click();
+    await expect(boardBank(board)).toHaveText('45');
+    await expect(boardTile(board, 3)).not.toContainText(/microwave/i);
+    await host.keyboard.press('2');
+    await expect(boardTile(board, 1)).toContainText(/stove/i);
+    await expect(boardBank(board)).toHaveText('77');
+    await reviewMoment(host, board, testInfo, '09-round-1-partially-revealed');
 
-    const round1Strike = host.getByRole('button', { name: /Add Strike/i });
     for (let strike = 1; strike <= 3; strike += 1) {
-      await round1Strike.click();
-      await expect(board.locator('.strike-symbol.active')).toHaveCount(strike);
-      await reviewMoment(
-        host,
-        board,
-        testInfo,
-        `round-1-strike-${strike}`,
-        strike === 3 ? 1_200 : 650,
-        strike === 3 ? 'board' : 'none',
-      );
+      await addStrikes(host, 1);
+      await expect(boardStrikes(board)).toHaveCount(strike);
+      if (strike === 1) {
+        await expect(board.getByTestId('strike-flash')).toBeVisible();
+        await board.screenshot({ path: testInfo.outputPath('board-10-round-1-strike-flash.png') });
+      }
+      await expect(board.getByTestId('strike-flash')).toHaveCount(0, { timeout: 4_000 });
     }
-    await expect(board.getByText(/Bennett Family has a chance to STEAL/i)).toBeVisible();
-    await host.getByRole('button', { name: /Confirm steal for Bennett Family/i }).click();
-    await expect(board.locator('app-team-score').last().locator('.team-points')).toHaveText('77');
-    await reviewMoment(host, board, testInfo, 'round-1-steal-awarded');
+    await expect(strip).toContainText(new RegExp(`Chance to steal:\\s*${B}`, 'i'));
+    await reviewMoment(host, board, testInfo, '11-round-1-three-strikes-steal');
+    await host.getByRole('button', { name: 'Steal with Sink', exact: true }).click();
+    await expectPhase(host, 'ROUND_ENDED');
+    await expect(boardScore(board, 'B')).toHaveText('95');
+    await expect(board.getByTestId('board-round-result')).toContainText(
+      new RegExp(`Steal!\\s*95 points to\\s*${B}`, 'i'),
+    );
+    await reviewMoment(host, board, testInfo, '12-round-1-awarded-round-over', 'both', 1_200);
+    await host.getByTestId('reveal-all').click();
+    await expect(board.locator('.flipper.revealed')).toHaveCount(4);
+    await expect(boardScore(board, 'B')).toHaveText('95');
+    await reviewMoment(host, board, testInfo, '13-round-1-remaining-answers-shown');
 
-    // Round 2: Bennett wins the buzz and passes. Anderson survives a missed steal.
-    await host.getByRole('tab', { name: /Questions/i }).click();
-    await library.locator('.load-button').nth(1).click();
-    await host.getByRole('tab', { name: /Game Control/i }).click();
-    await expect(host.getByText(/Round 2 of 3.*×2/i)).toBeVisible();
-    await expect(board.getByText(/4 answers on the board/i)).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-2-question-hidden', 900, 'board');
-    const round2QuestionVisible = host.getByRole('switch', {
-      name: /Question (Visible|Hidden)/i,
-    });
-    await round2QuestionVisible.scrollIntoViewIfNeeded();
-    await round2QuestionVisible.click();
-    await expect(board.getByRole('heading', { name: 'Name a popular pet' })).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-2-question');
-    await host.getByRole('button', { name: /Start Face-off/i }).click();
+    // ── Round 2 (×2): Bennett buzz and pass, Anderson play, the steal misses ──
+    await host.getByTestId('load-next').click();
+    await expect(host.getByTestId('round-rules')).toHaveText(/Round 2 of 3 · points ×2/);
+    await expect(board.locator('.round-score-display .label')).toHaveText(/Round 2\s*·\s*Double points/i);
+    await reviewMoment(host, board, testInfo, '14-round-2-next-round-hidden');
+    await host.getByTestId('show-question').click();
+    await host.getByTestId('open-buzzers').click();
     await host.keyboard.press('p');
-    await expect(board.locator('app-team-score').last().locator('.buzzed-emoji')).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-2-buzz-winner');
-    await host.getByRole('button', { name: /^PASS$/i }).click();
-    await expect(board.getByText(/Anderson Family is playing \(opponent passed\)/i)).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-2-pass');
+    await expect(strip).toContainText(new RegExp(`Buzzed first:\\s*${B}`, 'i'));
+    await host.getByTestId('decision-pass').click();
+    await expect(strip).toContainText(new RegExp(`Passed · now playing:\\s*${A}`, 'i'));
+    await reviewMoment(host, board, testInfo, '15-round-2-pass-decision');
+    await reveal(host, 'Dog');
+    await reveal(host, 'Cat');
+    await expect(boardBank(board)).toHaveText('93');
+    await addStrikes(host, 3);
+    await expect(board.getByTestId('strike-flash')).toHaveCount(0, { timeout: 4_000 });
+    await expect(strip).toContainText(new RegExp(`Chance to steal:\\s*${B}`, 'i'));
+    await reviewMoment(host, board, testInfo, '16-round-2-steal-opportunity');
+    await host.getByTestId('steal-missed').click();
+    await expect(boardScore(board, 'A')).toHaveText('186');
+    await expect(board.getByTestId('board-round-result')).toContainText(
+      new RegExp(`No steal\\s*186 points to\\s*${A}\\s*93 × 2`, 'i'),
+    );
+    await reviewMoment(host, board, testInfo, '17-round-2-missed-steal');
 
-    await revealAnswer(host, 'Dog');
-    await revealAnswer(host, 'Cat');
-    await expect(board.locator('.round-score-display .value')).toHaveText('93');
-    await reviewMoment(host, board, testInfo, 'round-2-two-answers');
-    const round2Strike = host.getByRole('button', { name: /Add Strike/i });
-    await round2Strike.click();
-    await round2Strike.click();
-    await round2Strike.click();
-    await expect(board.getByText(/Bennett Family has a chance to STEAL/i)).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-2-steal-opportunity', 1_200, 'both');
-    await host.getByRole('button', { name: /Missed steal.*Anderson Family/i }).click();
-    await expect(board.locator('app-team-score').first().locator('.team-points')).toHaveText('186');
-    await reviewMoment(host, board, testInfo, 'round-2-missed-steal');
-
-    // Off-happy-path recovery: refresh the read-only board between rounds and verify resync.
+    // Off the happy path: the board is refreshed and the host page is reloaded mid-game.
     await board.reload({ waitUntil: 'domcontentloaded' });
-    await expect(board.getByText('Connected', { exact: true })).toBeVisible({ timeout: 7_000 });
-    await expect(board.locator('app-team-score').first().locator('.team-points')).toHaveText('186');
-    await expect(board.locator('app-team-score').last().locator('.team-points')).toHaveText('77');
-    await reviewMoment(host, board, testInfo, 'board-refresh-recovered');
+    await waitForBoardConnected(board);
+    await expect(boardScore(board, 'A')).toHaveText('186');
+    await expect(boardScore(board, 'B')).toHaveText('95');
+    await expect(board.getByTestId('board-round-result')).toBeVisible();
+    await host.reload();
+    await expect(host.getByTestId('host-active')).toBeVisible();
+    await expectPhase(host, 'ROUND_ENDED');
+    await expect(hostScore(host, 'A')).toHaveText('186');
+    await expect(boardScore(board, 'A')).toHaveText('186');
+    await expect(board.getByTestId('board-question')).toHaveText(SAMPLE.pet.text);
+    await reviewMoment(host, board, testInfo, '18-board-and-host-reload-recovered');
 
-    // Round 3: Anderson sweeps the board for triple points and wins the game.
-    await host.getByRole('tab', { name: /Questions/i }).click();
-    await library.locator('.load-button').nth(2).click();
-    await host.getByRole('tab', { name: /Game Control/i }).click();
-    await expect(host.getByText(/Round 3 of 3.*×3/i)).toBeVisible();
-    await expect(board.getByText(/4 answers on the board/i)).toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-3-question-hidden');
-    const round3QuestionVisible = host.getByRole('switch', {
-      name: /Question (Visible|Hidden)/i,
-    });
-    await round3QuestionVisible.scrollIntoViewIfNeeded();
-    await round3QuestionVisible.click();
-    await expect(board.getByRole('heading', { name: 'Name something you wear on your feet' }))
-      .toBeVisible();
-    await reviewMoment(host, board, testInfo, 'round-3-question');
-    await host.getByRole('button', { name: /Start Face-off/i }).click();
+    // ── Round 3 (×3, final): Anderson sweep the board ────────────────────────
+    await host.getByTestId('load-next').click();
+    await expect(host.getByTestId('round-rules')).toHaveText(/Round 3 of 3 · points ×3/);
+    await host.getByTestId('show-question').click();
+    await expect(board.getByTestId('board-question')).toHaveText(SAMPLE.feet.text);
+    await host.getByTestId('open-buzzers').click();
     await host.keyboard.press('q');
-    await host.getByRole('button', { name: /^PLAY$/i }).click();
-    await reviewMoment(host, board, testInfo, 'round-3-play');
-
-    const round3Answers = ['Shoes', 'Socks', 'Sandals', 'Boots'];
-    for (let answer = 0; answer < round3Answers.length; answer += 1) {
-      await revealAnswer(host, round3Answers[answer]);
-      await reviewMoment(
-        host,
-        board,
-        testInfo,
-        `round-3-answer-${answer + 1}`,
-        650,
-        answer === round3Answers.length - 1 ? 'board' : 'none',
-      );
+    await host.getByTestId('decision-play').click();
+    await reviewMoment(host, board, testInfo, '19-round-3-play', 'board');
+    for (const [answer] of SAMPLE.feet.answers) {
+      await reveal(host, answer);
+      await host.waitForTimeout(450);
     }
-    await expect(board.locator('.round-score-display .value')).toHaveText('100');
-    const scorePanel = host.locator('app-score-control-panel');
-    await expect(scorePanel.locator('.round-points-info')).toContainText('100 × 3 = 300');
-    await scorePanel.getByRole('button', { name: /Award to Anderson Family/i }).click();
-    await expect(board.getByText(/Anderson Family WINS THE GAME/i)).toBeVisible();
-    await expect(board.getByText(/Final score 486 – 77/i)).toBeVisible();
-    await expect(host.getByText(/Anderson Family wins.*final score 486 to 77/i)).toBeVisible();
-    await host.locator('.dashboard-content').evaluate((element) => element.scrollTo(0, 0));
-    await host.locator('.tab-content').first().evaluate((element) => element.scrollTo(0, 0));
-    await reviewMoment(host, board, testInfo, 'game-winner', 2_500, 'both');
+    await expect(boardBank(board)).toHaveText('100');
+    await expect(host.getByTestId('all-revealed-note')).toBeVisible();
+    await expect(host.getByTestId('round-bank')).toContainText('× 3 = 300');
+    await reviewMoment(host, board, testInfo, '20-round-3-board-swept');
+    await host.getByTestId('award-points').click();
+    await expectPhase(host, 'ROUND_ENDED');
+    await expect(boardScore(board, 'A')).toHaveText('486');
+    await reviewMoment(host, board, testInfo, '21-round-3-awarded');
 
-    expect(unexpectedErrors, unexpectedErrors.join('\n')).toEqual([]);
+    // ── Game over ────────────────────────────────────────────────────────────
+    await expect(host.getByTestId('load-next')).toHaveCount(0);
+    await host.getByTestId('finish-game').click();
+    await expectPhase(host, 'GAME_OVER');
+    await expect(board.getByTestId('board-winner')).toContainText(new RegExp(`Winner\\s*${A}`, 'i'));
+    await expect(board.getByTestId('board-winner')).toContainText(/Final score 486 – 95/);
+    await expect(host.getByTestId('game-over')).toContainText(`Winner: ${A}`);
+    await expect(host.getByTestId('game-over')).toContainText(`Final score: ${A} 486 – 95 ${B}`);
+    await reviewMoment(host, board, testInfo, '22-game-winner', 'both', 2_500);
+
+    // The only dialog in the whole game was the browser's leave warning on the host reload.
+    expect(dialogs).toEqual(['beforeunload']);
+    expect(errors, errors.join('\n')).toEqual([]);
   } finally {
     await context.close();
     if (hostVideo) {

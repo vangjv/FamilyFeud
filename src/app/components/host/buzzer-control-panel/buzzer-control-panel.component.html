@@ -1,92 +1,116 @@
-<mat-card class="buzzer-control-panel game-card card-orange">
-  <mat-card-header>
-    <mat-card-title>Face-Off, Score & Strike Control</mat-card-title>
-  </mat-card-header>
-
-  <mat-card-content class="combined-control-layout">
-    <section class="face-off-section" aria-label="Face-off controls">
-      <!-- Current Phase Indicator -->
-      <div class="phase-indicator" *ngIf="gameState()?.currentRound">
-        <strong>Phase:</strong>
-        <span class="phase-label">
-          {{ currentPhase() }}
+<section class="control ff-panel" aria-label="Round control">
+  <header class="card-head">
+    <span class="ff-label">Control</span>
+    @switch (currentPhase()) {
+      @case (GamePhase.QUESTION_LOADED) {
+        <span class="status">Buzzers not opened yet</span>
+      }
+      @case (GamePhase.FACE_OFF) {
+        <span class="status" [class.status-live]="isBuzzerActive()">
+          {{ isBuzzerActive() ? 'Buzzers open' : 'Buzzers closed' }}
         </span>
-      </div>
+      }
+      @case (GamePhase.DECISION) {
+        <span class="status">
+          Buzzed first:
+          <strong class="team-chip" [class]="'ff-team-' + faceOffWinner()?.toLowerCase()">{{
+            teamName(faceOffWinner())
+          }}</strong>
+        </span>
+      }
+      @case (GamePhase.PLAYING) {
+        <span class="status">
+          Playing:
+          <strong class="team-chip" [class]="'ff-team-' + playingTeam()?.toLowerCase()">{{
+            teamName(playingTeam())
+          }}</strong>
+        </span>
+      }
+      @case (GamePhase.STEAL) {
+        <span class="status">
+          Stealing:
+          <strong class="team-chip" [class]="'ff-team-' + stealTeam()?.toLowerCase()">{{
+            teamName(stealTeam())
+          }}</strong>
+        </span>
+      }
+      @case (GamePhase.ROUND_ENDED) {
+        <span class="status">Round scored</span>
+      }
+      @case (GamePhase.GAME_OVER) {
+        <span class="status">Game over</span>
+      }
+      @default {
+        <span class="status">No question loaded</span>
+      }
+    }
+  </header>
 
-      <!-- No Question Loaded -->
-      <div class="no-question" *ngIf="!gameState()?.currentRound">
-        <p>Load a question to start a face-off</p>
-      </div>
-
-      <!-- Face-off Controls -->
-      <div class="controls" *ngIf="gameState()?.currentRound">
-        <!-- Start Face-off Button -->
+  @if (inFaceOff()) {
+    <div class="row">
+      <span class="row-label">Give control to</span>
+      @for (teamId of teamIds; track teamId) {
         <button
-          mat-raised-button
-          color="primary"
-          (click)="startFaceOff()"
-          [disabled]="!canStartFaceOff()"
-          class="control-button">
-          <mat-icon>sports_esports</mat-icon>
-          {{ isBuzzerActive() ? 'Buzzers Active!' : 'Start Face-off' }}
+          type="button"
+          class="ff-btn ff-btn--sm team-btn"
+          [class]="'ff-team-' + teamId.toLowerCase()"
+          [attr.data-testid]="'give-control-' + teamId"
+          [attr.aria-label]="'Give control to ' + teamName(teamId)"
+          [disabled]="currentPhase() === GamePhase.DECISION && faceOffWinner() === teamId"
+          (click)="giveControl(teamId)"
+        >
+          <span class="team-dot" aria-hidden="true"></span>
+          <span class="team-btn-name">{{ teamName(teamId) }}</span>
         </button>
-
-        <!-- Buzzer Active Indicator -->
-        <div class="buzzer-status" *ngIf="isBuzzerActive()">
-          <mat-icon class="pulse">notifications_active</mat-icon>
-          <span>Waiting for buzzer press...</span>
-        </div>
-
-        <!-- Winner Display -->
-        <div class="winner-display" *ngIf="faceOffWinner() && currentPhase() === GamePhase.DECISION">
-          <mat-icon color="accent">emoji_events</mat-icon>
-          <h3>{{ getWinnerName() }} won the face-off!</h3>
-        </div>
-
-        <!-- Reset Button -->
-        <button
-          mat-raised-button
-          color="warn"
-          (click)="resetBuzzers()"
-          [disabled]="!canResetBuzzers()"
-          class="control-button">
-          <mat-icon>refresh</mat-icon>
-          Reset Buzzers
-        </button>
-      </div>
-
-      <!-- Decision Controls -->
-      <div class="decision-controls" *ngIf="canMakeDecision()">
-        <h4>{{ getWinnerName() }}, choose:</h4>
-        <div class="decision-buttons">
-          <button
-            mat-raised-button
-            color="primary"
-            (click)="selectPlay()"
-            class="decision-button">
-            <mat-icon>play_arrow</mat-icon>
-            PLAY
-          </button>
-          <button
-            mat-raised-button
-            color="accent"
-            (click)="selectPass()"
-            class="decision-button">
-            <mat-icon>skip_next</mat-icon>
-            PASS
-          </button>
-        </div>
-      </div>
-
-      <div class="decision-confirmation" *ngIf="currentPhase() === GamePhase.PLAYING">
-        <mat-icon>campaign</mat-icon>
-        <div>
-          <strong>{{ getWinnerName() }} chose {{ gameState()?.currentRound?.decision }}</strong>
-          <span>{{ getPlayingTeamName() }} is playing this round.</span>
-        </div>
-      </div>
-    </section>
-
-    <app-score-control-panel [embedded]="true"></app-score-control-panel>
-  </mat-card-content>
-</mat-card>
+      }
+    </div>
+    <div class="row">
+      <button
+        type="button"
+        class="ff-btn ff-btn--sm"
+        data-testid="face-off-miss"
+        [disabled]="!canMarkFaceOffMiss()"
+        title="Shows an X on the board. Does not count as a strike."
+        (click)="faceOffMiss()"
+      >
+        <mat-icon class="x-icon" aria-hidden="true">close</mat-icon>
+        Wrong answer (no strike)
+        @if (shortcuts.strikeKeys()[0]; as key) {
+          <span class="ff-kbd" aria-hidden="true">{{ key }}</span>
+        }
+      </button>
+      @if (faceOffMisses() > 0) {
+        <span class="misses" data-testid="face-off-misses">Misses: {{ faceOffMisses() }}</span>
+      }
+      <button
+        type="button"
+        class="ff-btn ff-btn--ghost ff-btn--sm push-right"
+        data-testid="reset-buzzers"
+        [disabled]="!canResetBuzzers()"
+        title="Clears the buzz and re-opens the buzzers"
+        (click)="resetBuzzers()"
+      >
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Reset buzzers
+      </button>
+    </div>
+  } @else if (currentPhase() === GamePhase.PLAYING) {
+    <p class="note">
+      Face-off: {{ teamName(faceOffWinner()) }} · chose to {{ decision() === 'PASS' ? 'pass' : 'play' }}.
+    </p>
+  } @else if (currentPhase() === GamePhase.STEAL) {
+    <p class="note">
+      Playing team: {{ teamName(playingTeam()) }}. Answer accepted but not on the list?
+    </p>
+    <div class="row">
+      <button
+        type="button"
+        class="ff-btn ff-btn--sm ff-btn--gold-outline"
+        data-testid="steal-success"
+        (click)="stealSucceeded()"
+      >
+        Steal succeeded — {{ teamName(stealTeam()) }}: {{ bankTotal() }}
+      </button>
+    </div>
+  }
+</section>

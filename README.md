@@ -11,25 +11,32 @@ account, or internet service is required after the application has been served.
 
 ## Current state
 
-The complete three-round game flow is implemented:
+The complete game flow is implemented:
 
 - team names and distinct, configurable buzzer keys
 - 1,828 preloaded questions plus optional JSON import and template download
-- question search, preview, direct loading, and queue management
-- synchronized face-off with first-buzz locking and reset
+- question search (question and answer text), category filter, preview, direct loading, and a
+  reorderable queue with used/queued markers
+- a one-screen host console with a next-step bar, keyboard shortcuts, and undo
+- synchronized face-off with first-buzz locking, reset, and manual host control
 - explicit play/pass decision and playing-team display
 - answer reveals, round totals, and three-strike tracking
-- one explicit steal opportunity after the third strike
-- unambiguous round awards and manual score correction
-- ×1, ×2, and ×3 round multipliers
-- synchronized final score, winner, or draw after round three
-- board refresh/reopen recovery and visible host connection status
+- one steal opportunity after the third strike
+- a "round over" state that keeps the question and answers on screen for the reveal of the
+  remaining answers
+- corrections: undo, hide an answer, remove a strike, switch the playing team, discard a
+  question, validated score override
+- 1 to 10 rounds per game (default 3) with x1, x2, x3 multipliers, and a sudden-death tiebreak
+  after a draw
+- synchronized final score, winner, or draw
+- the game is saved in the browser, so a host refresh restores it and the board keeps its picture
+- only one host tab controls a game; a second tab opens in standby and can take over
 - supplied MP3 game cues plus a play/pause soundboard with mute and volume controls
 - high-contrast and large-text board modes
-- keyboard focus, responsive host controls, and projector layouts verified at 1080p and 4K
+- projector layouts verified at 1080p and 4K
 
-All P0 and P1 criteria in [PLAN.md](PLAN.md) pass. Cloudflare deployment automation is available;
-Fast Money remains optional P2 work.
+See [PLAN.md](PLAN.md) for the acceptance criteria and their evidence. Cloudflare deployment
+automation is available; Fast Money remains optional P2 work.
 
 ## Requirements
 
@@ -62,7 +69,7 @@ automatically.
 2. Click **Open Board Window** on the host.
 3. Allow popups if the browser blocks the board window.
 4. Move the board window to the second display or projector and make it full screen.
-5. Confirm that the board shows **Connected**.
+5. Confirm that the board shows the team names and **Waiting for the host** card.
 
 You can also open `http://localhost:4200/board` manually in another window in the same browser
 profile.
@@ -73,31 +80,32 @@ profile.
 
 Open the host's **Setup** tab.
 
-- Enter a name for Team A and Team B.
+- Enter a name for Team A and Team B (up to 50 characters, and the two names must differ).
 - Click each buzzer-key field and press the desired key.
 - Use two distinct keys. The defaults are `a` for Team A and `l` for Team B.
-- Function keys F1–F12 and duplicate keys are rejected.
+- Only single printable characters (letters, digits, punctuation) are accepted. Space, Enter,
+  Tab, Esc, arrows, modifier keys, function keys, and duplicate keys are rejected with a message.
 
-The keyboard connected to the host computer is the contestant buzzer. Keep the host window
-focused during each face-off.
+The keyboard connected to the host computer is the contestant buzzer. A buzz counts while the
+buzzers are open, whichever host tab is showing, but never while the host is typing in a text
+field. Holding a key down does not buzz again after a reset.
 
-### 2. Configure the board and sound
+### 2. Configure the board, sound, and game length
 
 The **Setup** tab also provides:
 
-- **High Contrast Mode**
-- **Large Text Mode**
-- **Show Connection Status**
-- **Mute/Unmute sound cues**
-- **Cue volume**
+- **High Contrast Mode** and **Large Text Mode** (these change the board only)
+- **Show Connection Status** (a small sync indicator on the board; off by default)
+- **Sound cues** on/off and **Volume**
+- **Rounds per game** (1 to 10, default 3)
+- a danger zone: **New game** (keeps teams and settings), a fresh new game (also resets team
+  names and keys), **End game now**, and **Reset everything**. Each asks for confirmation.
 
-These settings are controlled by the host. Audio playback never blocks gameplay if sound is
-unavailable.
+Audio playback never blocks gameplay if sound is unavailable.
 
 The **Game Control** tab includes a soundboard for all files in `public/sounds`. Click a sound to
-play it, click it again to pause, or use **Stop** to reset the current manual track. The theme and
-Fast Money reveal are available as manual cues. These sounds also run automatically at the
-relevant game moments:
+play it, click it again to pause, or use **Stop** to reset the current manual track. These sounds
+also run automatically at the relevant game moments:
 
 - **Good Answer** when the host reveals an answer
 - **Strike** when the host adds a strike
@@ -112,84 +120,100 @@ host device, so connect the host computer to the room speakers.
 Open the **Questions** tab to browse the preloaded library and start playing immediately. No
 question file is required.
 
-To create a custom pack, choose **Download questions.json template**, edit the downloaded file,
-then choose **Import your questions.json**. Imported questions are added to the library and shown
-first. Each library item can be:
+- Search matches question text and answer text; the category list narrows the library.
+- **Preview** shows a question's answers without loading it.
+- **Queue** adds it to the queue; the queue can be reordered and items removed.
+- **Load now** loads it immediately when no round is in progress.
+- Questions already played or queued are marked.
 
-- **Previewed** without loading it onto the board
-- **Queued** for later rounds
-- **Loaded** immediately when no round is active
-
-The **Next Question** queue action is intentionally disabled during an active round and after
-game over.
+To create a custom pack, download the template, edit it, then choose **Import JSON**. Imported
+questions are added to the library, shown first, and kept in the browser for later sessions.
 
 ## How to play
 
+The bar at the top of **Game Control** always names the current step and offers the next action
+as its main button.
+
 ### 1. Load the round
 
-Load a question directly from the library or select **Next Question** from the queue. The board
-shows the question and numbered answer slots without rendering hidden answer text or points.
+Load a question from the library or the queue. The question arrives **hidden**: the board shows
+the numbered answer slots but not the question, and never contains hidden answer text or points.
+Click **Show question** when you are ready to read it out; it then stays on the board for the
+whole round. A question loaded by mistake can be discarded before play starts; that does not use
+up the round.
 
-The game has three rounds:
-
-| Round | Multiplier |
-| --- | ---: |
-| 1 | ×1 |
-| 2 | ×2 |
-| 3 | ×3 |
+Round multipliers are x1, x2, then x3 for the third and every later round. A tiebreak round is
+x1.
 
 ### 2. Run the face-off
 
-1. On **Game Control**, click **Start Face-off**.
-2. The first team to press its configured key wins the face-off.
-3. Later keypresses are ignored.
-4. Use **Reset Buzzers** if the face-off needs to be rerun.
-5. Ask the winning team whether it wants to play or pass, then click **PLAY** or **PASS**.
-
-Both host and board identify the face-off winner, the decision, and which team is playing.
+1. Open the buzzers. The board shows that buzzers are open.
+2. The first team to press its key wins the face-off; later presses are ignored.
+3. Reset the buzzers to rerun the face-off, mark a wrong face-off answer (an X on the board
+   that does not count as a strike), or give control to a team by hand.
+4. Ask the winning team whether it wants to play or pass, then click **Play** or **Pass**.
 
 ### 3. Reveal answers and record misses
 
-- For a correct response, click **Reveal** beside the matching answer.
-- An answer can be revealed only once.
-- Revealed points are added to the round total.
-- For an incorrect response, click **Add Strike**.
+- For a correct response, click **Reveal** beside the answer, or press its number key.
+- Revealed points are added to the round bank.
+- For an incorrect response, click **Add strike** (or press `S` or `X`). A second click within
+  0.4 seconds is ignored, so a double-click adds one strike.
 
-Strike controls become active only after play/pass is decided. The third strike automatically
-moves the round into the steal phase.
+The third strike moves the round to the steal.
 
 ### 4. Resolve the round
 
-If the playing team completes the round before three strikes, use **Award to _Team Name_**.
+- If the playing team clears the board or you end the round, use the **Award** action.
+- In the steal, either reveal the stolen answer with **Steal with this** on its row, or use
+  **Steal succeeded** / **Steal missed** when no reveal is wanted.
 
-After three strikes, the opposing team receives one steal attempt:
+The host shows the calculation (`bank x multiplier`) before awarding. Awarding an empty bank,
+discarding a question, and ending the final round while answers are still hidden each ask for a
+second click to confirm.
 
-- Click **Confirm steal for _Team Name_** if the steal succeeds.
-- Click **Missed steal — award _Team Name_** if it fails.
-
-The host shows the exact calculation before awarding:
-
-```text
-revealed round points × round multiplier = awarded points
-```
-
-An award ends the round and can be applied only once. Manual score overrides remain available
-for corrections and stay synchronized with the board.
+After the award the round is **over but still on screen**: the board shows who got the points,
+and you can reveal the remaining answers one by one or all at once. These reveals do not score.
 
 ### 5. Continue and finish
 
-After rounds one and two:
+Load the next question (from the next-step bar, the queue, or the library) to start the next
+round. After the last round, finish the game: the host and board show the final score and the
+winner. If the scores are level you can start a sudden-death tiebreak round instead of ending in
+a draw.
 
-1. Open **Questions**.
-2. Load another question directly or use **Next Question**.
-3. Repeat the face-off, play/pass, reveal, strike, and award flow.
+Use **New game** on the **Setup** tab to play again.
 
-After round three, the host and board show the final score and the winner or draw. Further
-question loading is disabled for that game.
+## Host shortcuts and corrections
 
-To start a completely new session, refresh the host and accept the active-game navigation
-warning. Refresh or reopen the board if it does not immediately show the new setup state.
-Refreshing the host resets the in-memory game state.
+Shortcuts work on the **Game Control** tab only, never while typing in a field, and never for a
+key that is assigned as a buzzer key (the buzzer always wins).
+
+| Key | Action |
+| --- | --- |
+| `1` to `8` | Reveal that answer (board order) |
+| `S` or `X` | Add a strike (a face-off miss during the face-off) |
+| `Z` or `Ctrl+Z` | Undo the last action |
+
+Corrections:
+
+- **Undo** (header button or `Z`) steps back through up to 50 actions, including reveals,
+  strikes, the third strike, awards, and steals. The button names what it will undo.
+- **Hide** on a revealed answer's row takes it back off the board and out of the bank.
+- The **Corrections** panel can remove a strike, switch the playing team, and discard the
+  question without counting the round.
+- Each team's score has plus/minus buttons and an override field. The override accepts whole
+  numbers from 0 to 99999; empty, decimal, negative, and larger values are rejected with a message and the score is left unchanged.
+
+## Saving, refresh, and a second host tab
+
+- The host saves the game to the browser's local storage after every action. Refreshing or
+  reopening `/host` restores teams, scores, the round in progress, the queue, and settings.
+  Buzzers are closed after a restore and the undo history starts again.
+- The board keeps showing the last state while the host reloads and reconnects on its own.
+- If `/host` is opened in a second tab, that tab goes into **standby** and does not affect the
+  board. **Take over** makes it the active host and puts the other tab in standby.
+- **Reset everything** on the Setup tab clears the saved game.
 
 ## Deploy to Cloudflare
 
@@ -267,14 +291,15 @@ deployments use Wrangler's OAuth login or the API token environment variables ab
 ### Verify the deployed game
 
 1. Open the printed production or version URL at `/host`, then use **Open Board Window**.
-2. Confirm **Connected**, load a question, run a face-off, choose Play/Pass, reveal an
+2. Load a question, show it, run a face-off, choose Play/Pass, reveal an
    answer, and check that both windows show the same points and strikes.
 3. Refresh `/board` directly and confirm it reconnects to the host without a 404.
 4. Check browser errors and that questions, fonts, and sounds load successfully.
 
 Both windows must use the **same origin and browser profile on the same device**.
 Do not mix production, preview, and custom-domain URLs. Cloudflare hosting does not turn
-`BroadcastChannel` into multiplayer networking or persist the host's in-memory game.
+`BroadcastChannel` into multiplayer networking. The game is saved only in that browser's local
+storage.
 
 Sources:
 
@@ -308,13 +333,14 @@ one to eight `[answer, points]` pairs:
 Import rules:
 
 - question and answer text must be non-empty
+- a question is at most 160 characters and an answer at most 40 characters
 - each point value must be a positive, finite number
 - a question can contain at most eight answers
 - duplicate questions are rejected after the first occurrence
 - HTML entities are decoded
 - valid answers are sorted from highest to lowest points
 
-The import result reports accepted questions and any validation warnings.
+The import result reports accepted questions and lists each rejected question with its reason.
 
 ## Host and board responsibilities
 
@@ -328,25 +354,27 @@ The host changes game state and contains all controls:
 - question visibility
 - answer reveals
 - strikes and steals
-- scoring and manual correction
+- scoring, undo, and corrections
+- rounds per game, new game, and reset
 - board accessibility, connection-status, and sound settings
 
 ### Board
 
 The board is read-only. It displays:
 
-- connection health
 - round number, multiplier, and round total
+- connection health (only when **Show Connection Status** is on)
 - team names and scores
 - question or current decision
 - hidden/revealed answer slots
 - face-off state and winner
 - play/pass and steal messaging
 - strikes
-- final winner or draw
+- the round result while a round is over
+- a waiting card between games and the final winner or draw
 
-If the host closes, the board retains the last state and reports that the host window is
-required. Reopening the board requests and restores the host's current state.
+If the host closes, the board retains the last state. Reopening the board requests and restores
+the host's current state.
 
 ## Troubleshooting
 
@@ -363,15 +391,20 @@ Allow popups for `localhost`, or open `http://localhost:4200/board` manually in 
 
 ### A buzzer key does not respond
 
-- Confirm **Start Face-off** shows that the buzzers are active.
-- Keep focus on the host window.
-- Verify that the two teams have different, non-function keys.
-- Use **Reset Buzzers** before rerunning a face-off.
+- Confirm the host shows that the buzzers are open. They are closed after a host refresh or an
+  undo; open them again.
+- Keep focus on the host window, and not inside a text field.
+- Verify that the two teams have different single-character keys.
+- Reset the buzzers before rerunning a face-off.
 
-### Next Question is disabled
+### A question cannot be loaded
 
-Finish the current round first. It also remains disabled after the third round because the game
-is over.
+Finish or discard the current round first. After the last round, finish the game and start a new
+one from **Setup**.
+
+### The host says "Standby"
+
+Another tab in this browser is the active host. Use that tab, or choose **Take over**.
 
 ### Sound is silent
 
@@ -412,8 +445,8 @@ Run the standard completion gate:
 npm run verify
 ```
 
-The current verified baseline is 10 unit tests and 16 synchronized browser scenarios. Evidence
-is written under `.artifacts/playwright/evidence/`.
+Counts and results of the latest verified run are recorded in `.logs/latest.md`. Evidence is
+written under `.artifacts/playwright/evidence/`.
 
 ## Architecture
 
@@ -423,7 +456,8 @@ is written under `.artifacts/playwright/evidence/`.
 - `GameStateService` as the host-owned source of truth
 - `BroadcastChannel` synchronization through `SyncService`
 - full-state snapshots rendered by the read-only board
-- synthesized Web Audio feedback with non-blocking error handling
+- game state persisted to local storage; a Web Lock keeps one active host tab
+- audio cues with non-blocking error handling
 - no backend or production database
 
 Project structure:

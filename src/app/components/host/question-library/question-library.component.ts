@@ -1,734 +1,182 @@
-import { Component, computed, signal, ChangeDetectionStrategy, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Dialog } from '@angular/cdk/dialog';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+import { MatIconModule } from '@angular/material/icon';
 import { QuestionService } from '../../../services/question.service';
 import { GameStateService } from '../../../services/game-state.service';
+import { GamePhase } from '../../../models/game-phase';
 import { Question } from '../../../models/question';
 import { QuestionValidationResult } from '../../../models/question-validation-result';
-import { Answer } from '../../../models/answer';
+import { QuestionPreviewComponent } from './question-preview.component';
+
+/** Maximum import problems listed inline before "and N more". */
+const MAX_LISTED_PROBLEMS = 20;
 
 /**
- * Component for managing the question library and importing questions
+ * Question library: search (questions + answers), category filter, state badges,
+ * queueing, preview and JSON import. The search query and category filter live in
+ * QuestionService, so they survive this tab being destroyed and re-created.
  */
 @Component({
   selector: 'app-question-library',
-  imports: [CommonModule, FormsModule, MatCardModule],
+  imports: [DecimalPipe, ScrollingModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-card class="question-library game-card">
-      <mat-card-header>
-        <mat-card-title>Question Library</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-
-      <p class="library-intro">
-        Built-in questions are ready to play. Importing your own file is optional and adds
-        its questions to this library.
-      </p>
-
-      <!-- Question File Actions -->
-      <div class="upload-section">
-        <div class="question-file-actions">
-          <label for="fileInput" class="upload-label">
-            <span class="upload-button">📁 Import your questions.json</span>
-          </label>
-          <a
-            class="template-button"
-            href="sample-questions.json"
-            download="questions.json"
-          >
-            ⬇ Download questions.json template
-          </a>
-        </div>
-        <input
-          id="fileInput"
-          type="file"
-          accept=".json"
-          (change)="onFileSelected($event)"
-          style="display: none;"
-        />
-      </div>
-
-      <!-- Import Status -->
-      <div class="import-status" *ngIf="importResult()">
-        <div class="status-summary" [class.has-errors]="importResult()!.invalid.length > 0">
-          <p>
-            ✓ Imported: {{ importResult()!.valid.length }} questions
-            <span *ngIf="importResult()!.invalid.length > 0">
-              | ⚠️ Skipped: {{ importResult()!.invalid.length }} invalid questions
-            </span>
-          </p>
-          <p *ngIf="importResult()!.entitiesDecoded > 0">
-            Decoded {{ importResult()!.entitiesDecoded }} HTML entities
-          </p>
-        </div>
-
-        <!-- Validation Warnings -->
-        <div class="validation-warnings" *ngIf="importResult()!.invalid.length > 0">
-          <h4>Import Warnings:</h4>
-          <div class="warning-list">
-            <div
-              class="warning-item"
-              *ngFor="let error of importResult()!.invalid.slice(0, 10)"
-            >
-              <strong>{{ error.questionText || '(Malformed question)' }}</strong>
-              <p>{{ error.reason }}</p>
-            </div>
-            <p *ngIf="importResult()!.invalid.length > 10" class="more-warnings">
-              ... and {{ importResult()!.invalid.length - 10 }} more warnings
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Question Count -->
-      <div class="question-count">
-        <p>
-          <strong>Total Questions:</strong> {{ totalQuestions() }}
-          <span *ngIf="searchQuery()"> | Showing: {{ questions().length }}</span>
-        </p>
-      </div>
-
-      <!-- Search Section -->
-      <div class="search-section" *ngIf="totalQuestions() > 0">
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Search questions..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="onSearchChange($event)"
-        />
-        <button
-          class="clear-search-button"
-          *ngIf="searchQuery()"
-          (click)="clearSearch()"
-        >
-          ✕ Clear
-        </button>
-      </div>
-
-      <!-- Question List -->
-      <div class="question-list" *ngIf="questions().length > 0">
-        <h3>Available Questions</h3>
-        <div class="question-items">
-          <div class="question-item" *ngFor="let question of questions()">
-            <div class="question-content">
-              <div class="question-text">{{ question.questionText }}</div>
-              <div class="question-meta">
-                {{ question.answers.length }} answers
-              </div>
-            </div>
-            <div class="question-actions">
-              <button class="preview-button" (click)="previewQuestion(question)">
-                👁️ Preview
-              </button>
-              <button class="queue-button" (click)="addToQueue(question.id)">
-                ➕ Queue
-              </button>
-              <button class="load-button" (click)="loadQuestion(question.id)">
-                ▶️ Load
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="no-questions" *ngIf="questions().length === 0 && totalQuestions() === 0">
-        <p>No questions are available. Import a questions.json file to continue.</p>
-      </div>
-
-      <div class="no-results" *ngIf="questions().length === 0 && totalQuestions() > 0">
-        <p>No questions match your search. Try a different query.</p>
-      </div>
-
-      <!-- Preview Modal -->
-      <div class="preview-modal" *ngIf="previewedQuestion()" (click)="closePreview()">
-        <div class="preview-content" (click)="$event.stopPropagation()">
-          <div class="preview-header">
-            <h3>Question Preview</h3>
-            <button class="close-button" (click)="closePreview()">✕</button>
-          </div>
-          <div class="preview-body">
-            <div class="preview-question">
-              <strong>Question:</strong>
-              <p>{{ previewedQuestion()!.questionText }}</p>
-            </div>
-            <div class="preview-answers">
-              <strong>Answers ({{ previewedQuestion()!.answers.length }}):</strong>
-              <div class="answer-list">
-                <div class="answer-item" *ngFor="let answer of previewedQuestion()!.answers; let i = index">
-                  <span class="answer-rank">{{ i + 1 }}.</span>
-                  <span class="answer-text">{{ answer.text }}</span>
-                  <span class="answer-points">{{ answer.points }} pts</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="preview-footer">
-            <button class="preview-action-button queue-button" (click)="addToQueue(previewedQuestion()!.id); closePreview()">
-              ➕ Add to Queue
-            </button>
-            <button class="preview-action-button load-button" (click)="loadQuestion(previewedQuestion()!.id); closePreview()">
-              ▶️ Load Question
-            </button>
-          </div>
-        </div>
-      </div>
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [
-    `
-      .question-library {
-        padding: 20px;
-        background-color: #f5f5f5;
-        border-radius: 8px;
-        margin-bottom: 20px;
-      }
-
-      h2 {
-        margin-top: 0;
-        color: #333;
-      }
-
-      .upload-section {
-        margin: 20px 0;
-      }
-
-      .library-intro {
-        margin: 16px 0 0;
-        color: #42526e;
-        line-height: 1.5;
-      }
-
-      .question-file-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        align-items: center;
-      }
-
-      .upload-label {
-        cursor: pointer;
-      }
-
-      .upload-button,
-      .template-button {
-        display: inline-block;
-        padding: 12px 24px;
-        color: white;
-        border-radius: 4px;
-        font-weight: bold;
-        text-decoration: none;
-        transition: background-color 0.3s, transform 0.15s;
-      }
-
-      .upload-button {
-        background-color: #4caf50;
-      }
-
-      .upload-button:hover {
-        background-color: #45a049;
-      }
-
-      .template-button {
-        background-color: #1565c0;
-      }
-
-      .template-button:hover {
-        background-color: #0d47a1;
-      }
-
-      .upload-button:active,
-      .template-button:active {
-        transform: scale(0.98);
-      }
-
-      .upload-label:focus-within .upload-button,
-      .template-button:focus-visible {
-        outline: 3px solid #ffbf47;
-        outline-offset: 3px;
-      }
-
-      .import-status {
-        margin: 20px 0;
-        padding: 15px;
-        background-color: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      }
-
-      .status-summary {
-        padding: 10px;
-        background-color: #d4edda;
-        border: 1px solid #c3e6cb;
-        border-radius: 4px;
-        color: #155724;
-      }
-
-      .status-summary.has-errors {
-        background-color: #fff3cd;
-        border-color: #ffc107;
-        color: #856404;
-      }
-
-      .status-summary p {
-        margin: 5px 0;
-      }
-
-      .validation-warnings {
-        margin-top: 15px;
-      }
-
-      .validation-warnings h4 {
-        margin: 0 0 10px 0;
-        color: #856404;
-      }
-
-      .warning-list {
-        max-height: 300px;
-        overflow-y: auto;
-      }
-
-      .warning-item {
-        padding: 10px;
-        margin-bottom: 10px;
-        background-color: #fff3cd;
-        border-left: 4px solid #ffc107;
-        border-radius: 4px;
-      }
-
-      .warning-item strong {
-        display: block;
-        margin-bottom: 5px;
-        color: #856404;
-      }
-
-      .warning-item p {
-        margin: 0;
-        font-size: 14px;
-        color: #856404;
-      }
-
-      .more-warnings {
-        text-align: center;
-        color: #856404;
-        font-style: italic;
-      }
-
-      .question-count {
-        margin: 15px 0;
-        padding: 10px;
-        background-color: white;
-        border-radius: 4px;
-      }
-
-      .question-count p {
-        margin: 0;
-        font-size: 16px;
-      }
-
-      .question-list {
-        margin-top: 20px;
-      }
-
-      .question-list h3 {
-        margin-bottom: 15px;
-        color: #333;
-      }
-
-      .question-items {
-        max-height: 400px;
-        overflow-y: auto;
-      }
-
-      .question-item {
-        padding: 12px;
-        margin-bottom: 10px;
-        background-color: white;
-        border-radius: 4px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-      }
-
-      .question-content {
-        flex: 1;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .question-text {
-        flex: 1;
-        font-weight: 500;
-        color: #333;
-      }
-
-      .question-meta {
-        color: #777;
-        font-size: 14px;
-        margin-left: 15px;
-      }
-
-      .load-button {
-        padding: 8px 16px;
-        background-color: #2196f3;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.3s;
-        white-space: nowrap;
-      }
-
-      .load-button:hover {
-        background-color: #1976d2;
-      }
-
-      .load-button:active {
-        transform: scale(0.98);
-      }
-
-      .no-questions,
-      .no-results {
-        text-align: center;
-        padding: 40px;
-        color: #777;
-      }
-
-      .no-questions p,
-      .no-results p {
-        margin: 0;
-        font-size: 16px;
-      }
-
-      .search-section {
-        margin: 20px 0;
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
-
-      .search-input {
-        flex: 1;
-        padding: 12px;
-        border: 2px solid #ddd;
-        border-radius: 4px;
-        font-size: 16px;
-        transition: border-color 0.3s;
-      }
-
-      .search-input:focus {
-        outline: none;
-        border-color: #2196f3;
-      }
-
-      .clear-search-button {
-        padding: 12px 20px;
-        background-color: #f44336;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.3s;
-        white-space: nowrap;
-      }
-
-      .clear-search-button:hover {
-        background-color: #d32f2f;
-      }
-
-      .question-actions {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-      }
-
-      .preview-button,
-      .queue-button {
-        padding: 8px 16px;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.3s;
-        white-space: nowrap;
-      }
-
-      .preview-button {
-        background-color: #ff9800;
-      }
-
-      .preview-button:hover {
-        background-color: #f57c00;
-      }
-
-      .queue-button {
-        background-color: #9c27b0;
-      }
-
-      .queue-button:hover {
-        background-color: #7b1fa2;
-      }
-
-      .preview-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: rgba(0, 0, 0, 0.6);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 1000;
-        animation: fadeIn 0.2s ease-in;
-      }
-
-      @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-      }
-
-      .preview-content {
-        background-color: white;
-        border-radius: 8px;
-        max-width: 700px;
-        max-height: 80vh;
-        width: 90%;
-        display: flex;
-        flex-direction: column;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-        animation: slideUp 0.3s ease-out;
-      }
-
-      @keyframes slideUp {
-        from {
-          transform: translateY(30px);
-          opacity: 0;
-        }
-        to {
-          transform: translateY(0);
-          opacity: 1;
-        }
-      }
-
-      .preview-header {
-        padding: 20px;
-        border-bottom: 1px solid #ddd;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .preview-header h3 {
-        margin: 0;
-        color: #333;
-      }
-
-      .close-button {
-        background-color: transparent;
-        border: none;
-        font-size: 24px;
-        color: #777;
-        cursor: pointer;
-        padding: 0;
-        width: 32px;
-        height: 32px;
-        border-radius: 4px;
-        transition: background-color 0.3s;
-      }
-
-      .close-button:hover {
-        background-color: #f0f0f0;
-        color: #333;
-      }
-
-      .preview-body {
-        padding: 20px;
-        overflow-y: auto;
-        flex: 1;
-      }
-
-      .preview-question {
-        margin-bottom: 20px;
-      }
-
-      .preview-question strong {
-        display: block;
-        margin-bottom: 10px;
-        color: #333;
-        font-size: 16px;
-      }
-
-      .preview-question p {
-        margin: 0;
-        font-size: 18px;
-        color: #555;
-        line-height: 1.5;
-      }
-
-      .preview-answers strong {
-        display: block;
-        margin-bottom: 10px;
-        color: #333;
-        font-size: 16px;
-      }
-
-      .answer-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .answer-item {
-        display: flex;
-        align-items: center;
-        padding: 12px;
-        background-color: #f5f5f5;
-        border-radius: 4px;
-        gap: 12px;
-      }
-
-      .answer-rank {
-        font-weight: bold;
-        color: #666;
-        min-width: 30px;
-      }
-
-      .answer-text {
-        flex: 1;
-        color: #333;
-        font-size: 16px;
-      }
-
-      .answer-points {
-        font-weight: bold;
-        color: #2196f3;
-        padding: 4px 12px;
-        background-color: #e3f2fd;
-        border-radius: 12px;
-        white-space: nowrap;
-      }
-
-      .preview-footer {
-        padding: 20px;
-        border-top: 1px solid #ddd;
-        display: flex;
-        gap: 12px;
-        justify-content: flex-end;
-      }
-
-      .preview-action-button {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 4px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: background-color 0.3s;
-      }
-    `,
-  ],
+  templateUrl: './question-library.component.html',
+  styleUrl: './question-library.component.scss',
 })
 export class QuestionLibraryComponent {
-  // Service dependencies
-  private questionService = inject(QuestionService);
-  private gameStateService = inject(GameStateService);
+  private readonly questionService = inject(QuestionService);
+  private readonly gameStateService = inject(GameStateService);
+  private readonly dialog = inject(Dialog);
 
-  // Use signals for reactive state - works seamlessly with zoneless change detection
+  /** Fixed row height (px) for the virtual list; matches `.row` in the stylesheet. */
+  protected readonly rowHeight = 72;
+  protected readonly maxListedProblems = MAX_LISTED_PROBLEMS;
+
   protected readonly questions = this.questionService.filteredQuestions;
   protected readonly totalQuestions = computed(() => this.questionService.allQuestions().length);
-  protected readonly importResult = signal<QuestionValidationResult | null>(null);
-  protected readonly searchQuery = signal('');
-  protected readonly previewedQuestion = signal<Question | null>(null);
+  protected readonly searchQuery = this.questionService.searchQuery;
+  protected readonly categories = this.questionService.categories;
+  protected readonly categoryFilter = this.questionService.categoryFilter;
+  protected readonly isFiltered = computed(
+    () => this.searchQuery().trim().length > 0 || this.categoryFilter() !== null
+  );
 
-  /**
-   * Loads a question into the game
-   */
-  loadQuestion(questionId: string): void {
-    try {
-      this.gameStateService.loadQuestion(questionId);
-      console.log('[QuestionLibrary] Question loaded:', questionId);
-    } catch (error) {
-      console.error('[QuestionLibrary] Failed to load question:', error);
-      alert(error instanceof Error ? error.message : 'Failed to load question');
+  protected readonly importResult = signal<QuestionValidationResult | null>(null);
+  protected readonly importFileName = signal('');
+
+  /** Questions already played in this game / currently in the queue / loaded now. */
+  protected readonly usedIds = this.gameStateService.usedQuestionIds;
+  protected readonly queuedIds = this.gameStateService.queuedQuestionIds;
+  protected readonly loadedId = computed(
+    () => this.gameStateService.state()?.currentRound?.question.id ?? null
+  );
+  /** The loaded question while its round is still live (it cannot be queued then). */
+  private readonly liveId = computed(() => {
+    const state = this.gameStateService.state();
+    return state?.currentRound && state.phase !== GamePhase.ROUND_ENDED
+      ? state.currentRound.question.id
+      : null;
+  });
+  protected readonly canLoad = this.gameStateService.canLoadQuestion;
+
+  /** Why "Load now" is unavailable, or null when a question can be loaded. */
+  protected readonly loadBlockedReason = computed(() => {
+    if (this.canLoad()) return null;
+    const state = this.gameStateService.state();
+    if (!state) return 'The game is not ready yet.';
+    if (state.phase === GamePhase.GAME_OVER) {
+      return 'The game is over. Start a new game in Setup to load a question.';
     }
+    if (state.currentRound && state.phase !== GamePhase.ROUND_ENDED) {
+      return 'A round is in progress. Finish or discard it before loading another question.';
+    }
+    return `All ${state.roundLimit} rounds have been played. Finish the game, or add rounds in Setup.`;
+  });
+
+  constructor() {
+    void this.questionService.loadCategories();
+
+    // An import summary is stale once its questions have left the library (reset).
+    effect(() => {
+      this.questionService.allQuestions();
+      const result = untracked(this.importResult);
+      if (
+        result &&
+        result.valid.length > 0 &&
+        !result.valid.some((question) => this.questionService.getQuestionById(question.id))
+      ) {
+        this.importResult.set(null);
+      }
+    });
   }
 
-  /**
-   * Handles search query changes
-   */
-  onSearchChange(query: string): void {
-    this.searchQuery.set(query);
+  protected trackById(_: number, question: Question): string {
+    return question.id;
+  }
+
+  protected categoryOf(question: Question): string | null {
+    return this.questionService.getCategory(question);
+  }
+
+  protected topPoints(question: Question): number {
+    return question.answers.reduce((top, answer) => Math.max(top, answer.points), 0);
+  }
+
+  protected canQueue(question: Question): boolean {
+    return !this.queuedIds().has(question.id) && this.liveId() !== question.id;
+  }
+
+  protected onSearchChange(query: string): void {
     this.questionService.setSearchFilter(query);
   }
 
-  /**
-   * Clears the search filter
-   */
-  clearSearch(): void {
-    this.searchQuery.set('');
+  protected clearSearch(input: HTMLInputElement): void {
     this.questionService.clearSearchFilter();
+    input.focus();
   }
 
-  /**
-   * Adds a question to the queue
-   */
-  addToQueue(questionId: string): void {
-    try {
-      this.gameStateService.addToQueue(questionId);
-      console.log('[QuestionLibrary] Question added to queue:', questionId);
-    } catch (error) {
-      console.error('[QuestionLibrary] Failed to add question to queue:', error);
-      alert(error instanceof Error ? error.message : 'Failed to add question to queue');
-    }
+  protected onCategoryChange(category: string): void {
+    this.questionService.setCategoryFilter(category || null);
   }
 
-  /**
-   * Opens the preview modal for a question
-   */
-  previewQuestion(question: Question): void {
-    this.previewedQuestion.set(question);
+  protected clearFilters(): void {
+    this.questionService.clearSearchFilter();
+    this.questionService.setCategoryFilter(null);
   }
 
-  /**
-   * Closes the preview modal
-   */
-  closePreview(): void {
-    this.previewedQuestion.set(null);
+  /** Adds a question to the end of the queue. */
+  protected addToQueue(questionId: string): void {
+    // Rejections are reported by the service as a host notification.
+    this.gameStateService.addToQueue(questionId);
   }
 
-  /**
-   * Handles file selection for import
-   */
-  async onFileSelected(event: Event): Promise<void> {
+  /** Loads a question onto the board immediately (starts the next round). */
+  protected loadQuestion(questionId: string): void {
+    // Rejections are reported by the service as a host notification.
+    this.gameStateService.loadQuestion(questionId);
+  }
+
+  /** Opens the preview dialog (overlay with a focus trap; Escape closes it). */
+  protected previewQuestion(question: Question): void {
+    this.dialog.open(QuestionPreviewComponent, {
+      data: question,
+      ariaLabelledBy: 'previewTitle',
+      width: '620px',
+      maxWidth: '92vw',
+    });
+  }
+
+  protected dismissImportResult(): void {
+    this.importResult.set(null);
+  }
+
+  /** Handles file selection for import; problems are shown inline. */
+  protected async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    if (!input.files || input.files.length === 0) {
-      return;
-    }
+    const file = input.files?.[0];
+    if (!file) return;
 
-    const file = input.files[0];
-    console.log('[QuestionLibrary] Importing file:', file.name);
-
+    this.importFileName.set(file.name);
     try {
-      const result = await this.questionService.importFromFile(file);
-      this.importResult.set(result);
-      console.log('[QuestionLibrary] Import result:', result);
+      // Parsed here so an unreadable file is an inline message, not a console error.
+      this.importResult.set(this.questionService.importFromJSON(JSON.parse(await file.text())));
     } catch (error) {
-      console.error('[QuestionLibrary] Failed to import', error);
       this.importResult.set({
         valid: [],
         invalid: [
           {
             questionText: '',
-            reason: `Failed to import: ${error instanceof Error ? error.message : 'Unknown error'}`,
+            reason: `This file is not valid JSON (${error instanceof Error ? error.message : 'unreadable file'}). Download the template to see the expected format.`,
             rawData: null,
           },
         ],
@@ -737,12 +185,7 @@ export class QuestionLibraryComponent {
       });
     }
 
-    // Reset the input so the same file can be imported again
-    try {
-      input.value = '';
-    } catch (error) {
-      // Ignore errors when resetting input value
-      console.warn('[QuestionLibrary] Could not reset input value', error);
-    }
+    // Reset the input so the same file can be imported again.
+    input.value = '';
   }
 }

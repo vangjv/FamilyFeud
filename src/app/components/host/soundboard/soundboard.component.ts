@@ -1,7 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import {
   AudioService,
@@ -12,7 +10,7 @@ import {
 @Component({
   selector: 'app-soundboard',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatCardModule, MatIconModule],
+  imports: [CommonModule, MatIconModule],
   templateUrl: './soundboard.component.html',
   styleUrl: './soundboard.component.scss',
 })

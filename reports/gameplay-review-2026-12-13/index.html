@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gameplay, host and board review — 13 Dec 2026</title>
+<style>
+  :root {
+    --ink: #16203a; --muted: #5b6680; --line: #dfe3ec; --bg: #f6f7fb; --card: #fff;
+    --navy: #0f2147; --gold: #c9a227; --high: #b3261e; --med: #a15c00; --low: #3d6b35; --ok: #1f6f43;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--navy); color: #fff; padding: 40px 24px 32px; border-bottom: 4px solid var(--gold); }
+  header .wrap, main { max-width: 1080px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
+  header p { margin: 0; color: #c9d2ea; }
+  main { padding: 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 8px; font-size: 14px; }
+  nav a { color: #2a4fa8; text-decoration: none; } nav a:hover { text-decoration: underline; }
+  h2 { font-size: 23px; margin: 44px 0 12px; padding-top: 12px; border-top: 2px solid var(--line); }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { max-width: 78ch; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+  .verdict { border-left: 5px solid var(--gold); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: 14.5px; margin: 12px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid var(--line); }
+  th { background: #eef1f7; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  .sev { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; color: #fff; white-space: nowrap; }
+  .sev.high { background: var(--high); } .sev.med { background: var(--med); } .sev.low { background: var(--low); }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 4px; background: #e8ecf5; color: var(--muted); white-space: nowrap; }
+  .tag.no { background: #fbe6e4; color: var(--high); } .tag.part { background: #fdf0d9; color: var(--med); } .tag.yes { background: #e2f2e7; color: var(--ok); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0; }
+  figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 8px 12px; font-size: 13.5px; color: var(--muted); }
+  figcaption b { color: var(--ink); }
+  code { font: 13.5px ui-monospace, Consolas, monospace; background: #eceff6; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #10182e; color: #dbe3f7; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .small { font-size: 14px; color: var(--muted); }
+  ol.rec > li { margin-bottom: 10px; }
+  @media print { header { background: #fff; color: #000; } figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Gameplay, host and board review</h1>
+    <p>Survey-game app (<code style="background:#22355f;color:#fff">/host</code> + <code style="background:#22355f;color:#fff">/board</code>) · 13 December 2026 · production build of commit d01c9be</p>
+  </div>
+</header>
+<main>
+
+<nav>
+  <a href="#summary">Summary</a><a href="#method">How it was tested</a><a href="#game">The game played</a>
+  <a href="#console">Console</a><a href="#works">What works</a><a href="#correction">Failure modes &amp; correction</a>
+  <a href="#host">Host UX</a><a href="#board">Board UX</a><a href="#look">Aesthetics</a>
+  <a href="#bugs">Bugs</a><a href="#recs">Recommendations</a><a href="#gaps">Not covered</a>
+</nav>
+
+<h2 id="summary">Summary</h2>
+<div class="card verdict">
+  <p><strong>The happy path works; the unhappy path does not.</strong> A full three-round game played cleanly with host and board in step at every one of 64 logged steps, no uncaught exceptions and no failed requests. But a host who makes one wrong click has almost nothing to fix it with: the only correction tools are <em>Reset Buzzers</em> (before Play/Pass) and a <em>manual score override</em> for team totals.</p>
+  <p>The five things most likely to hurt a live game:</p>
+  <ol>
+    <li><strong>No undo for anything.</strong> A wrong reveal, strike, Play/Pass, steal result or award cannot be reversed. An accidental third strike forces the round to end.</li>
+    <li><strong>Reloading the host, or opening a second host tab, wipes the board.</strong> Nothing is saved; names, scores, round, queue and imported questions are all lost.</li>
+    <li><strong>Buzzer keys fire while the host is typing.</strong> Typing a team name during an armed face-off awarded the buzz and ate the letter.</li>
+    <li><strong>The audience loses the question and never sees the missed answers.</strong> The board swaps the question for a "chose to PLAY!" banner for the whole round, then cuts to "Waiting for question…" the instant points are awarded.</li>
+    <li><strong>The game cannot be restarted.</strong> There is no New Game, rounds are fixed at three, and a draw has no tiebreaker.</li>
+  </ol>
+  <p>All eight findings from the August review (<code>PLAYTHROUGH-UX-REPORT.md</code>) are still open; no gameplay code has changed since.</p>
+</div>
+
+<h2 id="method">How it was tested</h2>
+<p>Three subagents worked in parallel against one production build, and I checked their main claims against the screenshots before writing this.</p>
+<table>
+  <tr><th>Agent</th><th>What it did</th><th>Output</th></tr>
+  <tr><td>Code analyst</td><td>Read every service, model and host/board component (about 6,000 lines). Read-only.</td><td>Feature inventory, state machine, 35 edge cases with file and line</td></tr>
+  <tr><td>Playthrough</td><td>Played one full game in Playwright as host and as both teams' buzzer keys. Host 1440×900, board 1920×1080, plus host at 1280×720 and board at 3840×2160 mid-round.</td><td>144 screenshots in <code>screenshots/play/</code></td></tr>
+  <tr><td>Failure prober</td><td>Reproduced 15 groups of "the host got it wrong" scenarios live and tried to recover from each.</td><td>83 screenshots in <code>screenshots/probe/</code></td></tr>
+</table>
+<p class="small">Both pages ran in one browser context so BroadcastChannel sync was real. Console messages, page errors, failed requests and dialogs were captured on both pages throughout. Nothing in the repo was changed apart from this <code>reports/</code> folder.</p>
+
+<h2 id="game">The game played</h2>
+<p>Teams: <strong>The Hendersons</strong> (key Q) and <strong>Nakamura-Oyelaran Clan</strong> (key P). Final score 292–28.</p>
+<table>
+  <tr><th>Round</th><th>What happened</th><th>Result</th></tr>
+  <tr><td>Setup</td><td>Custom names and keys; duplicate key rejected with a clear warning; searched the 1,828-question library; queued four, removed one.</td><td>Queue of 3</td></tr>
+  <tr><td>1 (×1)</td><td>Hendersons buzzed first; the late Nakamura buzz was ignored. Play, two reveals (28 points), three strikes, steal confirmed.</td><td>0–28</td></tr>
+  <tr><td>2 (×2)</td><td>Nakamura buzzed first and passed (PASS chosen by keyboard). Two reveals (41), three strikes by Space/Enter/click, steal missed.</td><td>82–28</td></tr>
+  <tr><td>3 (×3)</td><td>Typing "p" in the search box mid-face-off buzzed for Nakamura; Reset Buzzers recovered it. Hendersons buzzed, played and swept all eight answers (70 × 3).</td><td>292–28</td></tr>
+  <tr><td>End</td><td>Winner card on the board. Loading another question raised a blocking alert. Reloading the host reset everything, including team names.</td><td>—</td></tr>
+</table>
+<p>Reveal click to board update measured 48–54 ms on all twelve reveals.</p>
+
+<div class="shots">
+  <figure><a href="screenshots/play/20-r1-question-loaded-board.png"><img loading="lazy" src="screenshots/play/20-r1-question-loaded-board.png" alt="Board with question and eight numbered tiles"></a><figcaption><b>Board, round 1 loaded.</b> Clear and on-theme. Note the three red X's with zero strikes given.</figcaption></figure>
+  <figure><a href="screenshots/play/28-r1-reveal-3-board.png"><img loading="lazy" src="screenshots/play/28-r1-reveal-3-board.png" alt="Board mid-round with a coral banner in place of the question"></a><figcaption><b>Board, mid-round.</b> The question is gone, replaced by a coral banner for the rest of the round.</figcaption></figure>
+  <figure><a href="screenshots/play/28-r1-reveal-3-host.png"><img loading="lazy" src="screenshots/play/28-r1-reveal-3-host.png" alt="Host console showing the answer list"></a><figcaption><b>Host, same moment.</b> With the reveal list in view, the phase, strikes and award controls are off-screen.</figcaption></figure>
+  <figure><a href="screenshots/play/57-game-over-board.png"><img loading="lazy" src="screenshots/play/57-game-over-board.png" alt="Winner card on the board"></a><figcaption><b>Board, game over.</b> Correct, but small and static; "The Hendersons WINS".</figcaption></figure>
+</div>
+
+<h2 id="console">Console and errors</h2>
+<ul>
+  <li><strong>Uncaught exceptions:</strong> none, on either page, in the game or in any probe scenario.</li>
+  <li><strong>Failed requests / HTTP 4xx:</strong> none, including all six sounds.</li>
+  <li><strong>Board console:</strong> no errors or warnings at all.</li>
+  <li><strong>Host console:</strong> only errors the app catches itself, each paired with a blocking <code>alert()</code>.</li>
+</ul>
+<pre>console.warning  [GameStateService] Question q_… is already in queue          (duplicate Queue click; nothing shown to the host)
+console.error    [QuestionLibrary] Failed to load question: Error: The game is over. Start a new game before loading another question.
+console.error    [QuestionLibrary] Failed to load question: Error: Finish the current round before loading another question.
+console.error    Error updating score: Error: Score cannot be negative
+console.error    Failed to update team name Error: Team name cannot be empty     (on every keystroke that empties the field)
+console.error    Error adding strike: Error: Strikes can only be added while a team is playing   (double-click at two strikes)
+console.error    Error resolving steal: Error: No active round to resolve        (double-click)
+console.error    Error awarding points: Error: No question loaded                (double-click)</pre>
+<p>Two smaller notes: one game produced 277 <code>console.log</code> lines on the host and 401 on the board, and the "Start a new game" message points at a feature that does not exist.</p>
+
+<h2 id="works">What works well</h2>
+<div class="cols">
+  <ul>
+    <li>Sync is fast and matched at every step.</li>
+    <li>Board reload, late open and close-and-reopen all recover automatically (about 75 ms).</li>
+    <li>Buzzers: ignored outside a face-off, first press wins, late press ignored, Reset re-arms in one click.</li>
+    <li>Duplicate buzzer keys are rejected with a clear message.</li>
+    <li>Hidden answers are absent from the board's DOM, not just hidden.</li>
+  </ul>
+  <ul>
+    <li>The board fits 1080p with no scrolling; the tile flip and gold-on-navy grid look right.</li>
+    <li>Multiplier maths is spelled out for the host ("41 × 2 = 82") and steal buttons name the teams.</li>
+    <li>Preview modal and one-click queueing are quick.</li>
+    <li>Mid-round "next question" is safely blocked.</li>
+    <li>Award and steal buttons do not double-bank on a double-click.</li>
+  </ul>
+</div>
+
+<h2 id="correction">Failure modes and correction</h2>
+<p>Each row was reproduced in the browser unless marked <span class="tag">code only</span>. "Recoverable" means with the controls the host has today.</p>
+
+<h3>Host mis-clicks</h3>
+<div class="scroll"><table>
+  <tr><th>Scenario</th><th>What happens</th><th>Recoverable?</th><th>Sev</th><th>Fix</th></tr>
+  <tr><td>Wrong answer revealed</td><td>Points join the round total and the room sees the answer. The button becomes a disabled "Revealed".</td><td><span class="tag part">Partly</span> Score only: award, then retype the total by hand, multiplier included.</td><td><span class="sev high">High</span></td><td>Make "Revealed" a toggle that hides the tile and subtracts the points.</td></tr>
+  <tr><td>Strike given by mistake</td><td>Strike shows on both screens. Nothing removes it.</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>"Remove strike", or make the host's X's clickable.</td></tr>
+  <tr><td>Third strike by mistake</td><td>Phase jumps to STEAL. Add Strike, Reveal and Reset are disabled; the only exits end the round.</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>"Cancel steal" returning to play with two strikes.</td></tr>
+  <tr><td>Double-click on Add Strike</td><td>Two clicks 150 ms apart add two strikes. From two strikes it enters STEAL and raises an alert.</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>Debounce about 400 ms, plus strike removal.</td></tr>
+  <tr><td>PLAY clicked when the team said PASS (or the reverse)</td><td>Board announces the wrong team; buttons vanish; Reset is disabled.</td><td><span class="tag no">No</span> Workaround: three fake strikes then "confirm steal", which shows the room a steal that never happened.</td><td><span class="sev high">High</span></td><td>"Switch playing team", allowed until the round is scored.</td></tr>
+  <tr><td>Steal resolved the wrong way</td><td>One click, no confirmation. Points bank, round is cleared.</td><td><span class="tag part">Partly</span> Two override fields, both totals worked out by hand.</td><td><span class="sev high">High</span></td><td>"Undo last award" or "Move last award to the other team".</td></tr>
+  <tr><td>Award clicked early</td><td>Round closes at once. Award is enabled at 0 points and sits under Add Strike. In round 3 it ends the game.</td><td><span class="tag part">Partly</span> Score only; the round cannot be reopened.</td><td><span class="sev high">High</span></td><td>Undo; confirm when answers remain hidden or on the last round.</td></tr>
+  <tr><td>Wrong question loaded ("Load" sits beside "Queue")</td><td>No way to discard it. The only exit is face-off, Play, award 0, which uses up one of the three rounds and shifts the multipliers.</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>"Discard question" that does not consume the round.</td></tr>
+</table></div>
+
+<div class="shots">
+  <figure><a href="screenshots/play/32-r1-strike-3-host.png"><img loading="lazy" src="screenshots/play/32-r1-strike-3-host.png" alt="Host in steal phase with two adjacent resolution buttons"></a><figcaption><b>Steal phase on the host.</b> Two adjacent one-click buttons that both end the round; everything else is disabled.</figcaption></figure>
+  <figure><a href="screenshots/probe/04-pass-misclick-board.png"><img loading="lazy" src="screenshots/probe/04-pass-misclick-board.png" alt="Board announcing the wrong team after a mis-click"></a><figcaption><b>PASS mis-click.</b> The board announces the wrong team immediately and there is no way back.</figcaption></figure>
+</div>
+
+<h3>Buzzers and face-off</h3>
+<div class="scroll"><table>
+  <tr><th>Scenario</th><th>What happens</th><th>Recoverable?</th><th>Sev</th><th>Fix</th></tr>
+  <tr><td>Host types while buzzers are armed</td><td>Typing "Bishop" as a team name buzzed for that team and renamed it "Bisho". Same in the search box and score field. The default keys are A and L, so almost any typing would trigger it.</td><td><span class="tag yes">Yes</span> Reset Buzzers, then fix the text.</td><td><span class="sev high">High</span></td><td>Ignore buzzer keys when focus is in an input.</td></tr>
+  <tr><td>Player holds their key down</td><td>Every Reset Buzzers is instantly re-won by the held key.</td><td><span class="tag part">Partly</span> Ask them to let go.</td><td><span class="sev med">Med</span></td><td>Ignore <code>event.repeat</code>; require key-up after a reset.</td></tr>
+  <tr><td>Wrong team buzzes, noticed after Play/Pass</td><td>Reset is disabled; only the wrong team can be awarded.</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>Same "switch playing team" control.</td></tr>
+  <tr><td>Face-off answer was wrong, or the other team's answer ranked higher</td><td>Strikes are blocked before Play/Pass, and there is no way to hand control to the other team or pick the winner by hand.</td><td><span class="tag no">No</span></td><td><span class="sev med">Med</span></td><td>Manual "give control to…" buttons in the face-off.</td></tr>
+  <tr><td>Early buzz before the question is read</td><td>Arming buzzers and showing the question are one action, so there is no "read it, then open buzzers" step.</td><td><span class="tag yes">Yes</span> Reset.</td><td><span class="sev med">Med</span></td><td>Split "show question" from "open buzzers".</td></tr>
+  <tr><td>Modifier key (Shift, Ctrl, Alt) set as a buzzer key <span class="tag">code only</span></td><td>Setup accepts it; arming silently refuses it, leaving the face-off with dead buzzers and no message.</td><td><span class="tag part">Partly</span> Change the key in Setup.</td><td><span class="sev med">Med</span></td><td>Reject at setup. Also reject Tab, Enter, Escape and Space (accepted today).</td></tr>
+  <tr><td>Host switches tab while buzzers are armed <span class="tag">code only</span></td><td>The buzz listener's subscriber lives in the Game Control tab; a buzz while on another tab may be lost and disarm the buzzers.</td><td><span class="tag yes">Yes</span> Start Face-off again.</td><td><span class="sev med">Med</span></td><td>Move the subscription into the service. Worth a quick test first.</td></tr>
+</table></div>
+
+<h3>Windows, reloads and state</h3>
+<div class="scroll"><table>
+  <tr><th>Scenario</th><th>What happens</th><th>Recoverable?</th><th>Sev</th><th>Fix</th></tr>
+  <tr><td>Host page reloaded or crashes mid-round</td><td>Everything is gone: names, keys, scores, round, queue, imported questions. About 1.5 s later the board is blanked too. The browser's leave-page prompt is the only guard.</td><td><span class="tag no">No</span> Rebuild by hand.</td><td><span class="sev high">High</span></td><td>Save game state and imports to localStorage and restore on load.</td></tr>
+  <tr><td>Second <code>/host</code> tab opened</td><td>The board is blanked immediately, then shows whichever host acted last. The real host keeps its state.</td><td><span class="tag part">Partly</span> Close the stray tab and click anything in the real host.</td><td><span class="sev high">High</span></td><td>Single-host lock; board ignores updates from another session.</td></tr>
+  <tr><td>Host closed while the board is up</td><td>Board freezes on the last state; the pill stays green "Connected" for up to 10 s.</td><td><span class="tag no">No</span></td><td><span class="sev med">Med</span></td><td>Covered by persistence.</td></tr>
+  <tr><td>Board reloaded, closed or opened late</td><td>Resyncs correctly. The pill reads red "Host Window Required" for up to 5 s although the state is already right.</td><td><span class="tag yes">Yes</span> Automatic.</td><td><span class="sev low">Low</span></td><td>Treat a received state update as proof of connection.</td></tr>
+  <tr><td>Board on another device or browser <span class="tag">code only</span></td><td>BroadcastChannel only reaches the same browser profile, so it shows "Host window required".</td><td><span class="tag no">No</span></td><td><span class="sev low">Low</span></td><td>Say so in Setup.</td></tr>
+</table></div>
+
+<div class="shots">
+  <figure><a href="screenshots/probe/09d-before-host-reload-board.png"><img loading="lazy" src="screenshots/probe/09d-before-host-reload-board.png" alt="Board mid-round before the host reload"></a><figcaption><b>Before the host reload.</b> Mid-round, two answers up, one strike.</figcaption></figure>
+  <figure><a href="screenshots/probe/09e-after-host-reload-board.png"><img loading="lazy" src="screenshots/probe/09e-after-host-reload-board.png" alt="Board blank after the host reload"></a><figcaption><b>After.</b> Team A 0, Team B 0, "Waiting for question…". A second host tab does the same.</figcaption></figure>
+</div>
+
+<h3>Scoring, rounds and game end</h3>
+<div class="scroll"><table>
+  <tr><th>Scenario</th><th>What happens</th><th>Recoverable?</th><th>Sev</th><th>Fix</th></tr>
+  <tr><td>Showing the answers nobody got</td><td>Impossible. Reveal is disabled during a steal (so the stealing answer never shows) and the grid disappears on award. Revealing them before awarding inflates the score (65 became 100, doubled to 200).</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>A "round over" state with non-scoring reveals and "reveal all"; allow one scoring reveal for the steal.</td></tr>
+  <tr><td>Score override left empty</td><td>The score becomes blank on host and board. At game over the board read "Final score – 101".</td><td><span class="tag yes">Yes</span> Type a number.</td><td><span class="sev high">High</span></td><td>Accept whole numbers in a sane range only.</td></tr>
+  <tr><td>Other override inputs</td><td>12.5 and 1e21 accepted (board shows "1e+21"); 999999999999 clips in the score box; Enter does not submit; a typed value is wiped by any other state change.</td><td><span class="tag yes">Yes</span></td><td><span class="sev med">Med</span></td><td>Validation, Enter to submit, and ±point adjust buttons.</td></tr>
+  <tr><td>Tie after round 3</td><td>"GAME ENDS IN A DRAW". No tiebreak; a fourth question is refused.</td><td><span class="tag no">No</span></td><td><span class="sev med">Med</span></td><td>Offer a sudden-death round.</td></tr>
+  <tr><td>Game over, want another game</td><td>No New Game anywhere. Reloading also wipes names, keys and imports.</td><td><span class="tag no">No</span></td><td><span class="sev high">High</span></td><td>"New game (keep teams)" behind a confirmation, in Setup.</td></tr>
+  <tr><td>More or fewer than three rounds wanted</td><td>Hard-coded to three. The queue accepts any number without warning.</td><td><span class="tag no">No</span></td><td><span class="sev med">Med</span></td><td>Round count setting; "end game now".</td></tr>
+  <tr><td>Same question used twice</td><td>A played question can be loaded again; nothing marks it as used or queued.</td><td><span class="tag yes">Yes</span></td><td><span class="sev low">Low</span></td><td>"Used" and "Queued" markers.</td></tr>
+  <tr><td>Strike after a clean sweep <span class="tag">code only</span></td><td>Add Strike stays enabled with every answer revealed, so a finished round can be pushed into a steal.</td><td><span class="tag no">No</span></td><td><span class="sev low">Low</span></td><td>Disable strikes once all answers are up; offer auto-award.</td></tr>
+</table></div>
+
+<div class="shots">
+  <figure><a href="screenshots/probe/12c-null-score-gameover-board.png"><img loading="lazy" src="screenshots/probe/12c-null-score-gameover-board.png" alt="Board at game over with one score blank"></a><figcaption><b>Empty override at game over.</b> One team has no score: "Final score – 101".</figcaption></figure>
+  <figure><a href="screenshots/probe/06a-after-scoring-answers-gone-board.png"><img loading="lazy" src="screenshots/probe/06a-after-scoring-answers-gone-board.png" alt="Board showing only waiting text after scoring"></a><figcaption><b>The moment after scoring.</b> The answer grid is gone; unrevealed answers are never shown.</figcaption></figure>
+</div>
+
+<h3>Content edge cases</h3>
+<div class="scroll"><table>
+  <tr><th>Scenario</th><th>What happens</th><th>Sev</th><th>Fix</th></tr>
+  <tr><td>82 bundled questions contain <code>&amp;x22;</code></td><td>The board shows it raw: "BESIDES &amp;X22;KING&amp;X22; …".</td><td><span class="sev med">Med</span></td><td>Clean the data to plain quote marks.</td></tr>
+  <tr><td>Very long imported question (236 characters)</td><td>First line is cut off and overlapped by the round box; the strikes panel runs off the bottom. Because overflow is hidden, the existing "no scrolling" test still passes.</td><td><span class="sev med">Med</span></td><td>Shrink-to-fit question text; cap length on import.</td></tr>
+  <tr><td>Long answers and team names</td><td>Answers truncate with "…"; a 50-character team name is clipped with no ellipsis; duplicate team names are accepted.</td><td><span class="sev low">Low</span></td><td>Auto-fit text; warn on duplicates.</td></tr>
+  <tr><td>Questions with more than eight answers</td><td>220 bundled questions are silently cut to their top eight; imports with nine are rejected cleanly.</td><td><span class="sev low">Low</span></td><td>Fine as is; note it in the preview.</td></tr>
+</table></div>
+
+<div class="shots">
+  <figure><a href="screenshots/probe/11e-long-question-faceoff-board.png"><img loading="lazy" src="screenshots/probe/11e-long-question-faceoff-board.png" alt="Board with a long question clipped at the top"></a><figcaption><b>Long question.</b> Top line clipped under the title and round box; strikes panel off the bottom.</figcaption></figure>
+  <figure><a href="screenshots/probe/11g-entity-question-board.png"><img loading="lazy" src="screenshots/probe/11g-entity-question-board.png" alt="Board showing raw entity text in a question"></a><figcaption><b>Raw entity text</b> in a bundled question.</figcaption></figure>
+</div>
+
+<h2 id="host">Host console UX</h2>
+<h3>Knowing what to do next</h3>
+<ul>
+  <li>The phase is shown as a raw code: QUESTION_LOADED, FACE_OFF, DECISION, STEAL. There is no plain "next step" prompt.</li>
+  <li>At game over the host still says "Queue is empty. Go to Questions tab…" and "Load a question to start a face-off". Both are wrong at that point.</li>
+  <li>Guard failures use the browser's blocking <code>alert()</code>, which freezes the console mid-show.</li>
+</ul>
+<h3>Layout and scrolling</h3>
+<ul>
+  <li>At 1440×900 the header, an empty band and the score tiles take the top 310 px, leaving about 570 px for controls.</li>
+  <li>A round needs roughly four scrolls: Load and Start Face-off at the top, PLAY/PASS in the middle, Reveal lower down, Add Strike and Award back up.</li>
+  <li>The Board Display card is a tall, almost empty column beside the answer list.</li>
+  <li>At 1280×720 nothing clips, but only one card is visible at a time.</li>
+</ul>
+<h3>Mis-click risk</h3>
+<ul>
+  <li>"Award" sits directly under "Add Strike" and is live at 0 points.</li>
+  <li>"Confirm steal" and "Missed steal" are side by side; neither asks for confirmation.</li>
+  <li>"Reset Buzzers" turns bright red directly above PLAY/PASS.</li>
+  <li>In the library, "Load" (starts a round) sits beside "Queue".</li>
+</ul>
+<h3>Keyboard and focus</h3>
+<ul>
+  <li>Every control tried was reachable by Tab and worked with Enter or Space.</li>
+  <li>Focus is nearly invisible: the header button, tabs and Material buttons have no outline.</li>
+  <li>There are no shortcuts for the frequent actions (reveal 1–8, strike, award).</li>
+  <li>A buzzer-key field traps Tab: it becomes the buzzer key. <span class="tag">code only</span></li>
+</ul>
+<h3>Question library</h3>
+<ul>
+  <li>Search covers question text only: "pizza" finds nothing although it is an answer.</li>
+  <li>No category filter, although category files ship with the build.</li>
+  <li>No reorder for the queue, and a duplicate add fails silently.</li>
+</ul>
+<div class="shots">
+  <figure><a href="screenshots/play/58-game-over-host-top-host.png"><img loading="lazy" src="screenshots/play/58-game-over-host-top-host.png" alt="Host console at game over"></a><figcaption><b>Host at game over.</b> A green result strip, then the empty-state hints, and no way to start again.</figcaption></figure>
+  <figure><a href="screenshots/play/43-r2-mid-1280x720-and-4k-host.png"><img loading="lazy" src="screenshots/play/43-r2-mid-1280x720-and-4k-host.png" alt="Host console at 1280 by 720"></a><figcaption><b>Host at 1280×720.</b> Only the Game Controls card fits above the fold.</figcaption></figure>
+</div>
+
+<h2 id="board">Board UX</h2>
+<ul>
+  <li><strong>The question disappears during play.</strong> After Play/Pass it is replaced by the decision banner until the round ends. The host can bring it back with a switch that is below the fold.</li>
+  <li><strong>Question staging is inconsistent.</strong> Round 1 loads with the question showing; rounds 2 and 3 load with it hidden ("5 answers on the board").</li>
+  <li><strong>No round-end moment.</strong> Steal or award cuts straight to dim "Waiting for question…" text. There is no "steals 28!" beat, and that same empty screen is the between-rounds state.</li>
+  <li><strong>The strikes panel reads as three strikes before any are given.</strong> Idle X's are red on red; active ones are only brighter.</li>
+  <li><strong>Face-off winner is only a small siren emoji</strong> above a team tile. The code to announce the winner exists but is never rendered.</li>
+  <li><strong>Revealed tiles re-flip</strong> each time a strike is added, and sit a few pixels off the grid.</li>
+  <li><strong>4K does not scale.</strong> The grid takes about 37% of the width and the team tiles and round box become tiny.</li>
+  <li><strong>Small for a projector:</strong> the round box and team names (about 20 px). A long team name wraps to three lines.</li>
+  <li><strong>Operator chrome on the audience screen:</strong> the green "Connected · Last: 3s ago" pill is on by default.</li>
+  <li><strong>Grammar with plural names:</strong> "The Hendersons WINS", "The Hendersons is playing".</li>
+</ul>
+<div class="shots">
+  <figure><a href="screenshots/play/43-r2-mid-1280x720-and-4k-board.png"><img loading="lazy" src="screenshots/play/43-r2-mid-1280x720-and-4k-board.png" alt="Board at 4K with a small grid and large empty bands"></a><figcaption><b>Board at 3840×2160.</b> Fixed pixel sizes leave large empty bands.</figcaption></figure>
+  <figure><a href="screenshots/play/30-r1-strike-1-early-board.png"><img loading="lazy" src="screenshots/play/30-r1-strike-1-early-board.png" alt="Board 200 ms after a strike with answer tiles mid-flip"></a><figcaption><b>200 ms after a strike.</b> Already-revealed tiles are flipping again.</figcaption></figure>
+</div>
+
+<h2 id="look">Aesthetics</h2>
+<ul>
+  <li><strong>The board is on brief</strong> for the grid: navy, gold borders, bold white capitals. The background is flat, though; there is little of the "theatrical lighting" the project brief asks for.</li>
+  <li><strong>The banners break the palette.</strong> Coral for PLAY and purple for PASS are flat pastel gradients; the gold-bordered steal banner fits far better.</li>
+  <li><strong>Emoji and bitmap icons</strong> (siren, pointing hand) look out of place on the board.</li>
+  <li><strong>The host is stock light Angular Material</strong> in indigo and pink and shares almost nothing with the board. Inside it, the Questions tab uses hand-rolled emoji buttons in four colours, Setup has an unstyled native button and slider, and card headers overhang their bodies.</li>
+  <li><strong>The board title reads "FAMILY FEUD".</strong> The project brief asks for an original direction without third-party branding; the on-screen title is worth a decision if this will be shown publicly.</li>
+</ul>
+
+<h2 id="bugs">Bugs</h2>
+<p>Each of the first nine was reproduced in the browser. The last four come from reading the code.</p>
+<div class="scroll"><table>
+  <tr><th>#</th><th>Bug</th><th>Where</th><th>Sev</th></tr>
+  <tr><td>1</td><td>Host reload or second host tab broadcasts an empty state over a live board; nothing is persisted.</td><td><code>host-dashboard.component.ts:89-156</code>, <code>board-main.component.ts:117-136</code></td><td><span class="sev high">High</span></td></tr>
+  <tr><td>2</td><td>Buzzer keydown handler ignores the event target and <code>event.repeat</code>.</td><td><code>buzzer.service.ts:123-151</code></td><td><span class="sev high">High</span></td></tr>
+  <tr><td>3</td><td>Empty score override stores <code>null</code> (<code>null &lt; 0</code> is false); decimals and huge values accepted.</td><td><code>game-state.service.ts:700</code></td><td><span class="sev high">High</span></td></tr>
+  <tr><td>4</td><td>Add Strike double-counts on a fast double-click.</td><td><code>score-control-panel.component.ts:49-57</code></td><td><span class="sev high">High</span></td></tr>
+  <tr><td>5</td><td>Reveal is disabled in STEAL and the round is destroyed on award, so remaining answers can never be shown.</td><td><code>game-state.service.ts:492-497, 658</code></td><td><span class="sev high">High</span></td></tr>
+  <tr><td>6</td><td>Raw <code>&amp;x22;</code> in 82 bundled questions.</td><td><code>public/questions/*.json</code></td><td><span class="sev med">Med</span></td></tr>
+  <tr><td>7</td><td>Long question text clips on the board at 1080p.</td><td><code>board-main.component.scss:6-35</code></td><td><span class="sev med">Med</span></td></tr>
+  <tr><td>8</td><td>Revealed tiles re-animate on unrelated state changes.</td><td><code>answer-board.component.ts</code></td><td><span class="sev med">Med</span></td></tr>
+  <tr><td>9</td><td>A typed-but-unsubmitted override value is overwritten by any state change.</td><td><code>score-control-panel.component.ts:385</code></td><td><span class="sev low">Low</span></td></tr>
+  <tr><td>10</td><td>Modifier keys accepted as buzzer keys, then silently refused when arming.</td><td><code>game-state.service.ts:191-198</code>, <code>buzzer.service.ts:89-106</code></td><td><span class="sev med">Med</span></td></tr>
+  <tr><td>11</td><td>A buzz may be lost if the host is on another tab, because the subscriber is destroyed with the tab.</td><td><code>buzzer-control-panel.component.ts:63-78</code></td><td><span class="sev med">Med</span></td></tr>
+  <tr><td>12</td><td>The global error handler's production check relies on <code>window.Zone</code>, which this zoneless app never has, so any unhandled error would raise an alert.</td><td><code>global-error-handler.ts:59-73</code></td><td><span class="sev low">Low</span></td></tr>
+  <tr><td>13</td><td><code>startFaceOff</code>, <code>resetBuzzers</code> and <code>recordDecision</code> have no phase guards in the service; only the UI protects them.</td><td><code>game-state.service.ts:324, 405, 435</code></td><td><span class="sev low">Low</span></td></tr>
+</table></div>
+
+<h2 id="recs">Recommendations</h2>
+<h3>First: make a live game survivable</h3>
+<ol class="rec">
+  <li><strong>Add an undo for the last host action.</strong> Keep a short history of state snapshots and offer one "Undo" button. This single feature covers wrong reveals, strikes, Play/Pass, steal results and awards, and since the board already renders from full snapshots it needs no new sync work.</li>
+  <li><strong>Persist the game.</strong> Save state and imported questions to localStorage on every change and restore on load. A fresh host should never broadcast an empty state over a board that has a game on it.</li>
+  <li><strong>Protect against a second host.</strong> Take a Web Lock or elect a leader over the channel; have the board ignore updates from any session other than the one it is following.</li>
+  <li><strong>Fix the buzzer handler.</strong> Ignore key presses from inputs, ignore auto-repeat, and reject modifier and navigation keys at setup.</li>
+  <li><strong>Validate the score override</strong> to whole numbers in range, and add quick ± adjust buttons so the host is not doing multiplier arithmetic live.</li>
+  <li><strong>Add New Game</strong> (keep teams and library) behind a confirmation, away from the live controls.</li>
+</ol>
+<h3>Next: make the round play like the show</h3>
+<ol class="rec" start="7">
+  <li><strong>Keep the question on the board during play.</strong> Show Play/Pass as a brief overlay, then return to the question.</li>
+  <li><strong>Add a "round over" state.</strong> Hold the grid after scoring, show who won the points, let the host reveal the remaining answers without scoring, then clear with an explicit "Next round".</li>
+  <li><strong>Give the face-off manual controls:</strong> a strike for a wrong answer, and "give control to" either team.</li>
+  <li><strong>Add "Discard question", a round-count setting and a sudden-death tiebreak.</strong></li>
+  <li><strong>Debounce Add Strike</strong> and confirm round-ending actions on the final round or when answers remain hidden.</li>
+</ol>
+<h3>Then: host ergonomics and polish</h3>
+<ol class="rec" start="12">
+  <li><strong>One-screen live layout.</strong> Shrink the header and scores, put the answer list and strike/award controls side by side, and add a phase-driven "next step" bar with plain-language labels.</li>
+  <li><strong>Keyboard shortcuts</strong> for reveal 1–8, strike and undo, plus a visible focus ring.</li>
+  <li><strong>Replace every <code>alert()</code></strong> with inline, non-blocking messages.</li>
+  <li><strong>Board polish:</strong> empty outlines for unused strikes; scale the stage for 4K; fit long text; default the connection pill off; a proper idle and winner screen; fix the tile re-flip; neutral wording for plural team names.</li>
+  <li><strong>Library:</strong> search answers, filter by category, mark used and queued questions, clean the <code>&amp;x22;</code> data.</li>
+  <li><strong>Bring the host into the board's palette</strong> and settle on one button style.</li>
+  <li><strong>Extend the automated tests</strong> to the cases nothing covers today: host reload, two hosts, typing while armed, empty override, long question text (measure the text, not just page scroll).</li>
+</ol>
+
+<h2 id="gaps">Not covered</h2>
+<ul>
+  <li><strong>Audio was not heard.</strong> Runs were headless; sounds loaded without error but quality, timing and overlap were not judged.</li>
+  <li><strong>Motion was judged from stills</strong> taken about 200 ms after each action, not from video.</li>
+  <li><strong>Real keyboards were not used.</strong> Held keys and simultaneous presses were simulated; hardware rollover was not tested.</li>
+  <li><strong>Only Chromium</strong> was tested.</li>
+  <li><strong>About a third of the playthrough screenshots were opened</strong> by the agent or by me; the step log for the rest comes from recorded page state.</li>
+  <li><strong>Rows marked "code only"</strong> were found by reading the source and not reproduced in the browser.</li>
+  <li><strong>The repo's own test suites were not run</strong> (<code>test:unit</code>, <code>test:e2e</code>); this was a review, not a change.</li>
+</ul>
+<p class="small">Screenshots: <code>reports/gameplay-review-2026-12-13/screenshots/play/</code> (144) and <code>…/probe/</code> (83). Click any image above for full size.</p>
+
+</main>
+</body>
+</html>

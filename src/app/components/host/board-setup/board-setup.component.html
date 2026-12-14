@@ -1,52 +1,84 @@
-<mat-card class="board-setup-card game-card card-teal">
-  <mat-card-header>
-    <mat-card-title>
-      <mat-icon>desktop_windows</mat-icon>
-      Board Display Settings
-    </mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
-    <div class="settings-grid" *ngIf="gameState$ | async as state">
-      <div class="setting-item">
+<div class="setup-pair">
+  <section class="board" aria-labelledby="boardSetupTitle">
+    <h2 id="boardSetupTitle"><mat-icon aria-hidden="true">desktop_windows</mat-icon> Board display</h2>
+
+    @if (settings(); as current) {
+      <div class="setting">
         <mat-slide-toggle
-          [checked]="state.boardSettings.highContrastMode"
-          (change)="toggleHighContrast(state.boardSettings)"
-          color="primary">
+          data-testid="board-high-contrast"
+          [checked]="current.highContrastMode"
+          (change)="toggle('highContrastMode')"
+        >
           High Contrast Mode
         </mat-slide-toggle>
-        <p class="setting-desc">Increases contrast for better visibility</p>
+        <p class="desc">Stronger colours and borders for bright rooms or weak projectors.</p>
       </div>
-
-      <div class="setting-item">
+      <div class="setting">
         <mat-slide-toggle
-          [checked]="state.boardSettings.largeTextMode"
-          (change)="toggleLargeText(state.boardSettings)"
-          color="primary">
+          data-testid="board-large-text"
+          [checked]="current.largeTextMode"
+          (change)="toggle('largeTextMode')"
+        >
           Large Text Mode
         </mat-slide-toggle>
-        <p class="setting-desc">Increases font size by 50%</p>
+        <p class="desc">Bigger text on the board for the back of the room.</p>
       </div>
-
-      <div class="setting-item">
+      <div class="setting">
         <mat-slide-toggle
-          [checked]="state.boardSettings.showConnectionStatus"
-          (change)="toggleConnectionStatus(state.boardSettings)"
-          color="primary">
+          data-testid="board-connection-status"
+          [checked]="current.showConnectionStatus"
+          (change)="toggle('showConnectionStatus')"
+        >
           Show Connection Status
         </mat-slide-toggle>
-        <p class="setting-desc">Displays connection indicator on board</p>
+        <p class="desc">Shows a small sync indicator on the board. Off by default.</p>
       </div>
+    }
 
-      <div class="setting-item audio-setting">
-        <h3>Sound Cues</h3>
-        <button type="button" class="sound-toggle" (click)="toggleMuted()">
-          {{ (muted$ | async) ? 'Unmute sound cues' : 'Mute sound cues' }}
-        </button>
-        <label for="cue-volume">Cue volume</label>
-        <input id="cue-volume" type="range" min="0" max="1" step="0.05"
-          [value]="volume$ | async" (input)="setVolume($event)" />
-        <p class="setting-desc">Supplied game sounds play after host actions and from the soundboard.</p>
-      </div>
+    <p class="note" data-testid="board-same-browser-note">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>
+        Open the board with <strong>Open Board Window</strong> in this same browser on this computer,
+        then drag it to the projector. The two windows sync directly inside the browser, so a board
+        opened on another device or in another browser will not update.
+      </span>
+    </p>
+  </section>
+
+  <section class="sound" aria-labelledby="soundSetupTitle">
+    <h2 id="soundSetupTitle"><mat-icon aria-hidden="true">volume_up</mat-icon> Sound</h2>
+
+    <div class="setting">
+      <mat-slide-toggle
+        data-testid="sound-enabled"
+        [checked]="!muted()"
+        (change)="setSoundOn($event.checked)"
+      >
+        Sound cues
+      </mat-slide-toggle>
+      <p class="desc">
+        {{ muted() ? 'Muted — no cue or soundboard audio plays.' : 'Reveals, strikes, buzzers and awards play a cue.' }}
+      </p>
     </div>
-  </mat-card-content>
-</mat-card>
+
+    <div class="volume" [class.is-muted]="muted()">
+      <label id="cueVolumeLabel" for="cue-volume">Volume</label>
+      <mat-slider min="0" max="100" step="5">
+        <input
+          matSliderThumb
+          id="cue-volume"
+          data-testid="sound-volume"
+          aria-labelledby="cueVolumeLabel"
+          [value]="volumePercent()"
+          (valueChange)="setVolumePercent($event)"
+        />
+      </mat-slider>
+      <output class="percent" for="cue-volume" data-testid="sound-volume-value">{{ volumePercent() }}%</output>
+    </div>
+
+    <p class="desc plain">
+      One setting for the whole console: the mute button and volume on the soundboard in Game
+      Control change the same thing. Sound plays on the host computer.
+    </p>
+  </section>
+</div>

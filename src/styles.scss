@@ -1,5 +1,389 @@
-/* You can add global styles to this file, and also import other style files */
-@import '@angular/material/prebuilt-themes/indigo-pink.css';
+/*
+ * Global styles.
+ *
+ * 1. Shared design tokens (:root) — used by the host and the board.
+ * 2. Angular Material theme (system tokens only; components fall back to them).
+ * 3. Global :focus-visible ring.
+ * 4. Host-only rules, all scoped under `html.host-app`. HostDashboardComponent adds
+ *    that class to <html> while it is mounted, so nothing below can affect /board
+ *    (a separate window with its own document) and overlays (dialogs, snackbars,
+ *    select panels), which render outside the host root element, are covered too.
+ */
+@use 'sass:string';
+@use '@angular/material' as mat;
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+$ff-font: string.unquote("'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif");
+
+/* ---------------------------------------------------------------- 1. Tokens */
+:root {
+  --ff-navy-950: #070d1f;
+  --ff-navy-900: #0b1530;
+  --ff-navy-800: #101d3f;
+  --ff-navy-700: #16295a;
+  --ff-surface: #13224a;
+  --ff-surface-2: #1a2d5e;
+  --ff-blue-500: #1f6fd6;
+  --ff-gold: #f5c518;
+  --ff-gold-soft: #c9a227;
+  --ff-red: #e5383b;
+  --ff-green: #2fbf71;
+  --ff-text: #f2f5ff;
+  --ff-text-muted: #a9b4d0;
+  --ff-border: rgba(245, 197, 24, 0.35);
+  --ff-team-a: #1e73d8;
+  --ff-team-b: #d32f2f;
+  --ff-radius: 10px;
+  --ff-focus: #ffe066;
+
+  /* Derived helpers (host). */
+  --ff-line: rgba(169, 180, 208, 0.2);
+  --ff-on-gold: #1b1400;
+  --ff-font: #{$ff-font};
+}
+
+/* ------------------------------------------------------- 2. Material theme */
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$azure-palette,
+      ),
+      typography: $ff-font,
+      density: -1,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* ------------------------------------------------------------ 3. Focus ring */
+:focus-visible {
+  outline: 3px solid var(--ff-focus) !important;
+  outline-offset: 2px;
+}
+
+/* Controls whose focused element is clipped or invisible get the ring on a wrapper. */
+.mat-mdc-tab:focus-visible,
+.mat-mdc-tab-link:focus-visible,
+.mat-mdc-option:focus-visible,
+.mat-mdc-list-item:focus-visible {
+  outline-offset: -3px;
+}
+
+.mdc-checkbox:has(input:focus-visible),
+.mdc-radio:has(input:focus-visible),
+.mat-mdc-slider:has(input:focus-visible),
+.mat-mdc-text-field-wrapper:has(input:focus-visible),
+.mat-mdc-text-field-wrapper:has(textarea:focus-visible),
+.mat-mdc-text-field-wrapper:has(.mat-mdc-select:focus-visible) {
+  outline: 3px solid var(--ff-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.mat-mdc-text-field-wrapper input:focus-visible,
+.mat-mdc-text-field-wrapper textarea:focus-visible,
+.mat-mdc-text-field-wrapper .mat-mdc-select:focus-visible {
+  outline: none !important;
+}
+
+/* ------------------------------------------------------------- 4. Host only */
+html.host-app {
+  color-scheme: dark;
+  background: var(--ff-navy-950);
+
+  /* Material system tokens → navy surfaces with gold accents. */
+  --mat-sys-primary: var(--ff-gold);
+  --mat-sys-on-primary: var(--ff-on-gold);
+  --mat-sys-primary-container: #5a4700;
+  --mat-sys-on-primary-container: #ffe9a0;
+  --mat-sys-inverse-primary: #6b5600;
+  --mat-sys-secondary: #b9c8f2;
+  --mat-sys-on-secondary: #0b1530;
+  --mat-sys-secondary-container: var(--ff-navy-700);
+  --mat-sys-on-secondary-container: var(--ff-text);
+  --mat-sys-tertiary: #8fd0ff;
+  --mat-sys-on-tertiary: #04243a;
+  --mat-sys-tertiary-container: #17406b;
+  --mat-sys-on-tertiary-container: #d6ecff;
+  --mat-sys-error: #ff7b7d;
+  --mat-sys-on-error: #2b0506;
+  --mat-sys-error-container: #6e1517;
+  --mat-sys-on-error-container: #ffdad9;
+  --mat-sys-background: var(--ff-navy-950);
+  --mat-sys-on-background: var(--ff-text);
+  --mat-sys-surface: var(--ff-surface);
+  --mat-sys-on-surface: var(--ff-text);
+  --mat-sys-surface-variant: var(--ff-surface-2);
+  --mat-sys-on-surface-variant: var(--ff-text-muted);
+  --mat-sys-surface-dim: var(--ff-navy-900);
+  --mat-sys-surface-bright: var(--ff-surface-2);
+  --mat-sys-surface-container-lowest: var(--ff-navy-950);
+  --mat-sys-surface-container-low: var(--ff-navy-800);
+  --mat-sys-surface-container: var(--ff-surface);
+  --mat-sys-surface-container-high: var(--ff-surface-2);
+  --mat-sys-surface-container-highest: #223872;
+  --mat-sys-inverse-surface: #e6ebfb;
+  --mat-sys-inverse-on-surface: #0b1530;
+  --mat-sys-outline: rgba(169, 180, 208, 0.6);
+  --mat-sys-outline-variant: var(--ff-line);
+  --mat-sys-surface-tint: var(--ff-gold);
+  --mat-sys-scrim: #000;
+  --mat-sys-shadow: #000;
+
+  body {
+    background:
+      radial-gradient(1200px 500px at 50% -180px, rgba(31, 111, 214, 0.22), transparent 70%),
+      var(--ff-navy-950);
+    color: var(--ff-text);
+    font-family: var(--ff-font);
+  }
+
+  /* Thin dark scrollbars. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(169, 180, 208, 0.35) transparent;
+  }
+
+  /* ---- Panels and labels ---- */
+  .ff-panel {
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-line);
+    border-radius: var(--ff-radius);
+  }
+
+  .ff-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ff-text-muted);
+  }
+
+  /* ---- The one button system: primary gold, secondary outline, danger red ---- */
+  .ff-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid rgba(169, 180, 208, 0.45);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ff-text);
+    font: 600 14px/1.15 var(--ff-font);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.12s ease,
+      border-color 0.12s ease;
+
+    .mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      flex: none;
+    }
+
+    &:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(169, 180, 208, 0.8);
+    }
+
+    &:active:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    &:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+  }
+
+  .ff-btn--primary {
+    background: var(--ff-gold);
+    border-color: var(--ff-gold);
+    color: var(--ff-on-gold);
+    font-weight: 700;
+
+    &:hover:not(:disabled) {
+      background: #ffd84a;
+      border-color: #ffd84a;
+    }
+
+    &:active:not(:disabled) {
+      background: var(--ff-gold-soft);
+    }
+  }
+
+  .ff-btn--gold-outline {
+    border-color: var(--ff-gold);
+    color: var(--ff-gold);
+  }
+
+  .ff-btn--danger {
+    background: var(--ff-red);
+    border-color: var(--ff-red);
+    color: #fff;
+    font-weight: 700;
+
+    &:hover:not(:disabled) {
+      background: #f25558;
+      border-color: #f25558;
+    }
+  }
+
+  .ff-btn--ghost {
+    border-color: transparent;
+    color: var(--ff-text-muted);
+
+    &:hover:not(:disabled) {
+      color: var(--ff-text);
+      border-color: transparent;
+    }
+  }
+
+  .ff-btn--sm {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .ff-btn--lg {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 16px;
+  }
+
+  /* Keyboard key hint. */
+  .ff-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font: 700 11px/1 var(--ff-font);
+    opacity: 0.8;
+  }
+
+  .ff-team-a {
+    --team: var(--ff-team-a);
+    --team-text: #8cc0ff;
+  }
+
+  .ff-team-b {
+    --team: var(--ff-team-b);
+    --team-text: #ff9a98;
+  }
+
+  /* ---- Material components on navy ---- */
+  .mat-mdc-tab-header {
+    border-bottom: 1px solid var(--ff-line);
+  }
+
+  /* Host tab shell: the tab body fills the rest of the window and scrolls itself. */
+  .host-tabs {
+    --mat-tab-container-height: 40px;
+    --mat-tab-header-divider-height: 0;
+
+    .mat-mdc-tab-header {
+      flex: none;
+      padding: 0 8px;
+      background: var(--ff-navy-900);
+    }
+
+    .mat-mdc-tab {
+      flex-grow: 0 !important;
+      min-width: 150px;
+      font-family: var(--ff-font);
+      font-weight: 600;
+    }
+
+    .mat-mdc-tab-body-wrapper {
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-height: 800px) {
+      --mat-tab-container-height: 36px;
+    }
+  }
+
+  .mat-mdc-dialog-container {
+    --mat-dialog-container-color: var(--ff-navy-800);
+  }
+
+  .mat-mdc-dialog-surface {
+    border: 1px solid var(--ff-border);
+  }
+
+  /* ---- Snackbars (HostNotificationService) ---- */
+  .host-snackbar {
+    --mat-snack-bar-container-color: var(--ff-navy-800);
+    --mat-snack-bar-supporting-text-color: var(--ff-text);
+    --mat-snack-bar-button-color: var(--ff-gold);
+    --mdc-snackbar-container-color: var(--ff-navy-800);
+    --mdc-snackbar-supporting-text-color: var(--ff-text);
+    --host-snackbar-accent: var(--ff-blue-500);
+
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
+      background: var(--ff-navy-800);
+      color: var(--ff-text);
+      border: 1px solid var(--ff-line);
+      border-left: 6px solid var(--host-snackbar-accent);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .mdc-snackbar__label,
+    .mat-mdc-snack-bar-label {
+      color: var(--ff-text);
+      font: 500 14px/1.35 var(--ff-font);
+    }
+
+    .mat-mdc-snack-bar-action,
+    .mat-mdc-button {
+      color: var(--ff-gold) !important;
+    }
+  }
+
+  .host-snackbar-info {
+    --host-snackbar-accent: #4d9bff;
+  }
+
+  .host-snackbar-warn {
+    --host-snackbar-accent: var(--ff-gold);
+  }
+
+  .host-snackbar-error {
+    --host-snackbar-accent: var(--ff-red);
+
+    .mdc-snackbar__surface,
+    .mat-mdc-snackbar-surface {
+      background: #3a1016;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.host-app * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

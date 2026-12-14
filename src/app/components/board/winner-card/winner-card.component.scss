@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.winner-card {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  padding: calc(24 * var(--u)) calc(60 * var(--u));
+  overflow: hidden;
+  border: calc(4 * var(--u)) solid var(--ff-gold, #f5c518);
+  border-radius: calc(26 * var(--u));
+  background: radial-gradient(ellipse at 50% 40%, var(--ff-navy-700, #16295a), var(--ff-navy-950, #070d1f) 80%);
+  box-shadow:
+    0 0 calc(70 * var(--u)) rgba(245, 197, 24, 0.4),
+    inset 0 0 calc(80 * var(--u)) rgba(0, 0, 0, 0.6);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+p,
+h2 {
+  margin: 0;
+  position: relative;
+}
+
+/* Slow fan of light behind the name. */
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(2400 * var(--u));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(rgba(245, 197, 24, 0.08) 0deg 9deg, transparent 9deg 18deg);
+  mask-image: radial-gradient(circle, #000 0, transparent 62%);
+  animation: rays-turn 80s linear infinite;
+}
+
+.draw .rays {
+  opacity: 0.4;
+}
+
+.winner-kicker {
+  padding: calc(4 * var(--u)) calc(40 * var(--u));
+  border-radius: 999px;
+  background: var(--ff-gold, #f5c518);
+  color: var(--ff-navy-950, #070d1f);
+  font-size: calc(46 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  animation: rise-in 600ms ease-out backwards;
+}
+
+.winner-name-box {
+  position: relative;
+  width: 100%;
+  height: calc(250 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: rise-in 700ms 200ms ease-out backwards;
+}
+
+.winner-name {
+  max-width: 100%;
+  color: #fff;
+  font-size: calc(150 * var(--u) * var(--fit, 1));
+  font-weight: 700;
+  font-stretch: 85%;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow:
+    0 calc(5 * var(--u)) 0 rgba(0, 0, 0, 0.45),
+    0 0 calc(50 * var(--u)) rgba(245, 197, 24, 0.55);
+  animation: name-glow 2.6s ease-in-out infinite alternate;
+}
+
+.final-score {
+  color: var(--ff-gold, #f5c518);
+  font-size: calc(50 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  animation: rise-in 700ms 450ms ease-out backwards;
+}
+
+@keyframes rays-turn {
+  to { rotate: 360deg; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(calc(30 * var(--u))); }
+}
+
+@keyframes name-glow {
+  from { text-shadow: 0 calc(5 * var(--u)) 0 rgba(0, 0, 0, 0.45), 0 0 calc(24 * var(--u)) rgba(245, 197, 24, 0.3); }
+}
+
+:host-context(.high-contrast) .winner-card {
+  background: #000;
+}
+
+:host-context(.high-contrast) .rays {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .winner-kicker,
+  .winner-name-box,
+  .winner-name,
+  .final-score {
+    animation: none;
+  }
+}

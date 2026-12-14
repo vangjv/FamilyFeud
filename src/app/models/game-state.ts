@@ -8,7 +8,7 @@ import { BoardSettings } from './board-settings';
  * This is the root entity synchronized from Host to Board.
  */
 export interface GameState {
-  /** Unique identifier for this game session */
+  /** Unique identifier for this game session (changes on New Game) */
   sessionId: string;
 
   /** Current game phase */
@@ -20,19 +20,31 @@ export interface GameState {
   /** Team B configuration and score */
   teamB: Team;
 
-  /** Currently active round (null if no round loaded) */
+  /** Currently loaded round (null if no round loaded). Kept during ROUND_ENDED. */
   currentRound: Round | null;
 
   /** Queue of question IDs for upcoming rounds */
   questionQueue: string[];
 
+  /** IDs of questions whose round has been scored in this game */
+  usedQuestionIds: string[];
+
   /** Number of the currently loaded or most recently completed round */
   roundNumber: number;
 
-  /** Total number of rounds in the standard game */
+  /** Setting: number of regular rounds in a game (1–10) */
   maxRounds: number;
 
-  /** Winner after the final round, or DRAW for a tie */
+  /**
+   * Number of rounds permitted in THIS game. Equals maxRounds until a sudden-death
+   * tiebreak is started, which raises it to roundNumber + 1.
+   */
+  roundLimit: number;
+
+  /** True once a sudden-death tiebreak has been started; rounds loaded from then on are ×1 */
+  tiebreak: boolean;
+
+  /** Winner once the game is over, or DRAW for a tie (null until GAME_OVER) */
   gameWinner: 'A' | 'B' | 'DRAW' | null;
 
   /** Board display settings */

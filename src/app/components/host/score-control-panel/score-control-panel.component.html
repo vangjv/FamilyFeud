@@ -1,0 +1,136 @@
+<section class="strikes ff-panel" aria-label="Strikes">
+  <div class="strike-main">
+    <div class="strike-lamps" role="img" [attr.aria-label]="strikeCount() + ' of 3 strikes'" data-testid="strike-count" [attr.data-strikes]="strikeCount()">
+      @for (slot of strikeSlots; track slot) {
+        <span class="lamp" [class.on]="slot <= strikeCount()" aria-hidden="true">
+          <mat-icon>close</mat-icon>
+        </span>
+      }
+    </div>
+    <div class="strike-copy">
+      <span class="ff-label">Strikes</span>
+      <strong class="strike-number">{{ strikeCount() }} of 3</strong>
+    </div>
+    <button
+      type="button"
+      class="ff-btn ff-btn--lg strike-btn"
+      data-testid="add-strike"
+      [disabled]="!canAddStrike()"
+      (click)="addStrike()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+      Add strike
+      @if (shortcuts.strikeKeys()[0]; as key) {
+        <span class="ff-kbd" aria-hidden="true">{{ key }}</span>
+      }
+    </button>
+  </div>
+  @if (strikeHint(); as hint) {
+    <p class="strike-hint">{{ hint }}</p>
+  }
+</section>
+
+<section class="corrections ff-panel" aria-label="Corrections">
+  <button
+    type="button"
+    class="corrections-toggle"
+    data-testid="corrections-toggle"
+    aria-controls="corrections-body"
+    [attr.aria-expanded]="correctionsOpen()"
+    (click)="toggleCorrections()"
+  >
+    <mat-icon aria-hidden="true">{{ correctionsOpen() ? 'expand_more' : 'chevron_right' }}</mat-icon>
+    <span class="ff-label">Corrections</span>
+    <span class="toggle-note">Fix a mistake — not part of the normal flow</span>
+  </button>
+
+  @if (correctionsOpen()) {
+    <div class="corrections-body" id="corrections-body">
+      <div class="fix-row">
+        <button
+          type="button"
+          class="ff-btn ff-btn--sm"
+          data-testid="remove-strike"
+          [disabled]="!canRemoveStrike()"
+          [attr.title]="gamePhase() === GamePhase.STEAL ? 'Back to two strikes; cancels the steal' : null"
+          (click)="removeStrike()"
+        >
+          Remove strike
+        </button>
+        <button
+          type="button"
+          class="ff-btn ff-btn--sm"
+          data-testid="switch-playing-team"
+          [disabled]="!canSwitchTeam()"
+          [attr.title]="canSwitchTeam() ? 'Now: ' + controllingTeamName() : null"
+          (click)="switchPlayingTeam()"
+        >
+          <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+          Switch playing team
+        </button>
+        <button
+          type="button"
+          class="ff-btn ff-btn--sm discard"
+          data-testid="discard-question"
+          [disabled]="!canDiscard()"
+          title="Abandons this question without scoring; the round is not counted"
+          (click)="discardQuestion()"
+        >
+          <mat-icon aria-hidden="true">delete_outline</mat-icon>
+          Discard question
+        </button>
+      </div>
+
+      @for (teamId of teamIds; track teamId) {
+        <div class="score-row" [class]="'ff-team-' + teamId.toLowerCase()">
+          <label class="score-name" [attr.for]="'score-input-' + teamId" [attr.title]="teamName(teamId)">
+            <span class="team-dot" aria-hidden="true"></span>
+            <span class="name-text">{{ teamName(teamId) }}</span>
+          </label>
+          <input
+            class="score-input"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            [max]="maxScore"
+            step="1"
+            [id]="'score-input-' + teamId"
+            [attr.data-testid]="'score-input-' + teamId"
+            [attr.aria-label]="teamName(teamId) + ' score'"
+            [attr.aria-invalid]="overrideError()[teamId] ? 'true' : null"
+            [value]="draft(teamId)"
+            (input)="onDraftInput(teamId, $event)"
+            (keydown.enter)="updateScore(teamId)"
+          />
+          <button
+            type="button"
+            class="ff-btn ff-btn--sm"
+            [attr.data-testid]="'score-update-' + teamId"
+            [attr.aria-label]="'Set ' + teamName(teamId) + ' score'"
+            (click)="updateScore(teamId)"
+          >
+            Set
+          </button>
+          <span class="adjust" role="group" [attr.aria-label]="'Adjust ' + teamName(teamId) + ' score'">
+            @for (delta of adjustments; track delta) {
+              <button
+                type="button"
+                class="ff-btn ff-btn--sm adjust-btn"
+                [attr.data-testid]="'score-adjust-' + teamId + '-' + delta"
+                [attr.aria-label]="'Adjust ' + teamName(teamId) + ' score by ' + delta"
+                (click)="adjustScore(teamId, delta)"
+              >
+                {{ delta > 0 ? '+' + delta : '−' + -delta }}
+              </button>
+            }
+          </span>
+          @if (overrideError()[teamId]; as message) {
+            <span class="score-error" role="alert" [attr.data-testid]="'score-error-' + teamId">
+              {{ message }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>

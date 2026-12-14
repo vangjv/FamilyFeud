@@ -12,6 +12,12 @@ import { decodeHTMLEntities } from '../utils/html-entity-decoder';
   providedIn: 'root',
 })
 export class ValidationService {
+  /** Longest question text the board can fit (characters, after entity decoding) */
+  static readonly MAX_QUESTION_LENGTH = 160;
+
+  /** Longest answer text an answer tile can fit (characters, after entity decoding) */
+  static readonly MAX_ANSWER_LENGTH = 40;
+
   /**
    * Decodes HTML entities in text using textarea element
    * Handles entities like &#x22; ("), &amp; (&), &lt; (<), &gt; (>), etc.
@@ -66,6 +72,13 @@ export class ValidationService {
       return { valid: false, error: 'Question text is empty' };
     }
 
+    if (questionText.length > ValidationService.MAX_QUESTION_LENGTH) {
+      return {
+        valid: false,
+        error: `Question text is ${questionText.length} characters; the maximum is ${ValidationService.MAX_QUESTION_LENGTH}`,
+      };
+    }
+
     // Check if answers is an array
     if (!Array.isArray(answersData)) {
       return { valid: false, error: 'Answers is not an array' };
@@ -87,6 +100,14 @@ export class ValidationService {
         return {
           valid: false,
           error: `Answer at index ${i} is not [string, number] format`,
+        };
+      }
+
+      const answerText = this.decodeHTMLEntities(answersData[i][0] as string);
+      if (answerText.length > ValidationService.MAX_ANSWER_LENGTH) {
+        return {
+          valid: false,
+          error: `Answer "${answerText.slice(0, 20)}…" is ${answerText.length} characters; the maximum is ${ValidationService.MAX_ANSWER_LENGTH}`,
         };
       }
     }

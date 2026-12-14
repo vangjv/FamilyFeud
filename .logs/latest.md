@@ -1,5 +1,84 @@
 # Latest Iteration
 
+## 2026-12-13 - Review fixes phase 3 of 3: integration, e2e rewrite, verification
+
+- Scope: integrate the engine, host and board phases; rewrite the Playwright suite for the new
+  flow; run every gate; visual pass; update `README.md`, `TESTING.md`, `PLAN.md`. Nothing
+  committed, pushed or deployed; no dependency changes; `reports/` untouched.
+- Integration changes:
+  - `Round.buzzersOpen` added and kept in step with the armed keys by `GameStateService`
+    (false after restore-from-save and undo). Board strip/lamps and the host bar read it; a
+    face-off with closed buzzers shows a neutral "Face-off". Two unit tests added.
+  - Removed dead `.game-card` rules (`src/app/app.scss`, `src/styles.scss`), the unreferenced
+    `public/button-press.svg`, and five unused observables in `GameStateService`.
+  - `angular.json` component-style budget raised from 4 kB/8 kB to 7 kB/10 kB (four redesigned
+    component stylesheets are 4.4-6.4 kB); the build now has no warnings.
+  - Board large-text mode now also scales the status strip and the round-result banner.
+- Product bugs found by the new tests and fixed:
+  - Round-result banner with a long team name widened the question column to 2104 px at
+    1080p (hidden by the stage clip). Fixed with `grid-template-columns: minmax(0, 1fr)` in
+    `question-display.component.scss`. Proved by `board-fit.spec.ts` long-text test.
+  - Large-text mode did not enlarge the status strip (see above). Proved by
+    `complete-round.spec.ts` accessibility test.
+- Test-only fixes during the gates: the "needs a second click" test clicked Confirm from the
+  runner, which under trace/video exceeded the 350 ms guard (evidence run 1: 47 passed, 1
+  failed); it now dispatches both clicks inside the page. My first version of that fix clicked
+  Award before it was re-rendered (evidence run 2: 47 passed, 1 failed, `TypeError: Cannot read
+  properties of null (reading 'click')`); fixed by waiting for the button. Playthrough
+  screenshots now wait for finite animations to finish.
+- Commands and results, in order:
+  - `npm run build` - pass, no warnings (initial 358.04 kB).
+  - `npm run test:unit` - pass, 112 of 112.
+  - `npm run test:e2e` - 48 passed (4.8 min).
+  - `npm run test:evidence` - run 1: 47 passed, 1 failed; run 2: 47 passed, 1 failed (both the
+    test-side causes above); run 3: 48 passed (5.8 min).
+  - `npm run verify` (unit + build + e2e), after the last test change - 112 of 112 and
+    48 passed (4.5 min).
+  - `npm run verify` again - 112 of 112 and 48 passed (4.6 min). No flaky tests in the three full e2e runs.
+- E2E inventory (48): `complete-round.spec.ts` 17, `corrections.spec.ts` 10,
+  `resilience.spec.ts` 8, `lifecycle.spec.ts` 5, `library.spec.ts` 4, `board-fit.spec.ts` 3,
+  `review-playthrough.spec.ts` 1. Shared helpers: `e2e/support/game.ts`. Every test fails on
+  console errors, page errors and any alert/confirm/prompt dialog (beforeunload excepted).
+- Artifacts (evidence run 3):
+  - Complete game, folder
+    `.artifacts/playwright/evidence/review-playthrough-records-73650-ound-family-game-for-review-chromium-evidence/`:
+    `trace.zip`, `host-complete-game.webm`, `board-complete-game.webm`, checkpoint screenshots
+    `host-01-*.png` to `host-22-*.png` and `board-01-*.png` to `board-22-*.png`.
+  - Every other test has its own folder under `.artifacts/playwright/evidence/` with
+    `trace.zip`, videos and named screenshots (host 1440x900 and 1280x720, board 1920x1080 and
+    3840x2160; round over, draw, tiebreak, winner, standby, long text, high contrast, large text).
+  - HTML report: `.artifacts/playwright/evidence-report/index.html`.
+- Visual pass: reviewed host (both sizes) and board (1080p and 4K) screenshots for play,
+  steal, round over, draw, tiebreak, winner, standby, long text, high contrast + large text,
+  Questions and Setup tabs. No clipping or overlap found after the two fixes above.
+- Left for the owner: the on-board title still reads "Family Feud" (branding decision);
+  `@ngbracket/ngx-layout` looks unused but was not removed (no dependency changes allowed);
+  duplicated `teamName()` helpers across host components; audio was not listened to; only
+  Chromium was tested.
+
+## 2026-12-13 - Review fixes phase 1 of 3: game engine
+
+- Scope: services/models/state machine for the findings in
+  `reports/gameplay-review-2026-12-13/index.html`, plus minimal unstyled host/board wiring.
+  Host redesign, board redesign and the e2e rewrite are later phases. `PLAN.md` not edited.
+- Added: undo history (50 steps), granular corrections, ROUND_ENDED / BETWEEN_ROUNDS flow with
+  `roundResult`, question staging, New Game / rounds setting / tiebreak / end-game-now,
+  localStorage persistence, single-host Web Lock with standby and take-over, hardened buzzers
+  handled in a root service, score validation, `HostNotificationService` replacing every
+  `alert()`, board follows one `hostId`, `&x22;` data clean-up (664 occurrences in 13 JSON
+  files -> 0, entry counts unchanged), answer search, import length caps.
+- Commands and results:
+  - `npm run build` - pass (initial 440.90 kB; three pre-existing component-style budget warnings).
+  - `npm run test:unit` - pass, 90 of 90.
+  - `npm run test:e2e` - 6 passed, 12 failed after one trivial fix (readiness now waits for
+    `.board-main[data-connection="connected"]` because the connection pill is off by default).
+    All 12 failures assert the old flow (question visible on load, Play/Pass banner, round
+    cleared on award, three rapid strikes, old labels); they are for the phase-3 e2e rewrite.
+  - Ad-hoc Playwright runs against the production build on port 4321, host and board in one
+    context: 58 of 58 and 20 of 20 checks passed, no page errors, console errors or dialogs.
+- Not done: evidence run (`npm run test:evidence`), 4K review of the new round-over state,
+  required-viewport screenshot review of the host (layout is owned by the next phase).
+
 ## 2026-11-06 - P2-03 Cloudflare Deployment Automation
 
 - Scope: research Cloudflare hosting and adapt the WhoWantsToBeARich deployment pattern.

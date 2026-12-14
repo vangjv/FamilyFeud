@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.strike-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(28 * var(--u));
+  height: 100%;
+}
+
+.strike-label {
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(242, 245, 255, 0.55);
+}
+
+.strike-display {
+  display: flex;
+  gap: calc(20 * var(--u));
+  height: 100%;
+}
+
+/* Empty slot: a quiet outline, nothing that reads as a strike. */
+.strike-symbol {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  aspect-ratio: 1.35;
+  border: calc(3 * var(--u)) solid rgba(242, 245, 255, 0.2);
+  border-radius: calc(12 * var(--u));
+  background: rgba(7, 13, 31, 0.45);
+}
+
+.strike-symbol.active {
+  border-color: #ff8a80;
+  box-shadow: 0 0 calc(26 * var(--u)) rgba(229, 56, 59, 0.7);
+}
+
+.strike-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: calc(9 * var(--u));
+  background: linear-gradient(180deg, #f2484b, var(--ff-red, #e5383b) 45%, #9d1c1f);
+  box-shadow: inset 0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.35);
+}
+
+.x-symbol {
+  height: 76%;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 17;
+  stroke-linecap: round;
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.5));
+}
+
+/* The newly added strike lights up once the centre-stage flash has played. */
+.strike-symbol.active.just-hit {
+  animation: strike-glow 450ms ease-out 650ms backwards;
+}
+
+.just-hit .strike-fill {
+  animation: strike-land 450ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 650ms backwards;
+}
+
+@keyframes strike-glow {
+  from {
+    border-color: rgba(242, 245, 255, 0.2);
+    box-shadow: none;
+  }
+}
+
+@keyframes strike-land {
+  from {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strike-symbol.active.just-hit,
+  .just-hit .strike-fill {
+    animation: none;
+  }
+}

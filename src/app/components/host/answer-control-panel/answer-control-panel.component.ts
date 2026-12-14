@@ -1,259 +1,109 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Subject, takeUntil } from 'rxjs';
 import { GameStateService } from '../../../services/game-state.service';
-import { Round } from '../../../models/round';
+import { HostShortcutService, answersInBoardOrder } from '../../../services/host-shortcut.service';
 import { Answer } from '../../../models/answer';
-import { AnswerState } from '../../../models/answer-state';
 import { GamePhase } from '../../../models/game-phase';
 import { AudioService } from '../../../services/audio.service';
+import { HostConfirmService } from '../live/host-confirm.service';
 
 interface AnswerDisplay {
   answer: Answer;
   revealed: boolean;
 }
 
+/**
+ * The answer sheet of the live console: question, board visibility, round bank and
+ * one row per answer with Reveal / Hide / "Steal with this" for the current phase.
+ */
 @Component({
   selector: 'app-answer-control-panel',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatCardModule, MatIconModule],
-  template: `
-    <mat-card class="answer-control-panel game-card card-green">
-      <mat-card-header>
-        <mat-card-title>Answer Control</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div *ngIf="!currentRound" class="no-question">
-          <p>No question loaded</p>
-        </div>
-
-        <div *ngIf="currentRound" class="answers-section">
-          <!-- Round Points Display -->
-          <div class="round-points-display">
-            <h3>Round Points: <span class="points">{{ roundPoints }}</span></h3>
-          </div>
-
-          <!-- Answer List -->
-          <div class="answer-list">
-            <div
-              *ngFor="let item of answerDisplays; let i = index"
-              class="answer-item"
-              [class.revealed]="item.revealed"
-            >
-              <div class="answer-info">
-                <span class="answer-number">{{ i + 1 }}</span>
-                <span class="answer-text">{{ item.answer.text }}</span>
-                <span class="answer-points">{{ item.answer.points }} pts</span>
-              </div>
-              <button
-                mat-raised-button
-                [color]="item.revealed ? 'default' : 'primary'"
-                [disabled]="item.revealed || !canReveal"
-                (click)="revealAnswer(item.answer.id)"
-              >
-                <mat-icon>{{ item.revealed ? 'check' : 'visibility' }}</mat-icon>
-                {{ item.revealed ? 'Revealed' : 'Reveal' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [
-    `
-      .answer-control-panel {
-        margin: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .no-question {
-        text-align: center;
-        padding: 40px;
-        color: #666;
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .answers-section {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .round-points-display {
-        background-color: #e3f2fd;
-        padding: 16px;
-        border-radius: 8px;
-        text-align: center;
-      }
-
-      .round-points-display h3 {
-        margin: 0;
-        font-size: 24px;
-        color: #1976d2;
-      }
-
-      .round-points-display .points {
-        font-weight: bold;
-        color: #0d47a1;
-        font-size: 32px;
-      }
-
-      .answer-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .answer-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 16px;
-        border: 2px solid #ddd;
-        border-radius: 8px;
-        background-color: #fff;
-        transition: all 0.3s ease;
-      }
-
-      .answer-item.revealed {
-        background-color: #e8f5e9;
-        border-color: #4caf50;
-        opacity: 0.7;
-      }
-
-      .answer-info {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex: 1;
-      }
-
-      .answer-number {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        background-color: #1976d2;
-        color: white;
-        border-radius: 50%;
-        font-weight: bold;
-        font-size: 16px;
-      }
-
-      .answer-item.revealed .answer-number {
-        background-color: #4caf50;
-      }
-
-      .answer-text {
-        flex: 1;
-        font-size: 18px;
-        font-weight: 500;
-      }
-
-      .answer-points {
-        font-size: 16px;
-        font-weight: bold;
-        color: #1976d2;
-        min-width: 80px;
-        text-align: right;
-      }
-
-      .answer-item.revealed .answer-points {
-        color: #4caf50;
-      }
-
-      button {
-        min-width: 120px;
-      }
-
-      button mat-icon {
-        margin-right: 4px;
-      }
-    `,
-  ],
+  imports: [MatIconModule],
+  templateUrl: './answer-control-panel.component.html',
+  styleUrl: './answer-control-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AnswerControlPanelComponent implements OnInit, OnDestroy {
-  currentRound: Round | null = null;
-  answerDisplays: AnswerDisplay[] = [];
-  roundPoints: number = 0;
-  canReveal = false;
+export class AnswerControlPanelComponent {
+  private readonly gameStateService = inject(GameStateService);
+  private readonly audioService = inject(AudioService);
+  private readonly confirm = inject(HostConfirmService);
+  protected readonly shortcuts = inject(HostShortcutService);
 
-  private destroy$ = new Subject<void>();
+  private readonly state = this.gameStateService.state;
+  readonly currentRound = computed(() => this.state()?.currentRound ?? null);
+  readonly roundPoints = computed(() => this.currentRound()?.roundPoints ?? 0);
+  readonly multiplier = computed(() => this.currentRound()?.multiplier ?? 1);
+  readonly bankTotal = computed(() => this.roundPoints() * this.multiplier());
+  readonly questionVisible = computed(() => this.state()?.questionVisible ?? false);
+  readonly gameOver = computed(() => this.state()?.phase === GamePhase.GAME_OVER);
+  readonly allAnswersRevealed = this.gameStateService.allAnswersRevealed;
 
-  constructor(private gameStateService: GameStateService, private audioService: AudioService) {}
+  /** Round is scored: reveals are for show only. */
+  readonly roundOver = computed(() => this.state()?.phase === GamePhase.ROUND_ENDED);
 
-  ngOnInit(): void {
-    // Subscribe to current round changes
-    this.gameStateService.currentRound$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((round) => {
-        this.currentRound = round;
-        this.updateAnswerDisplays();
-      });
-
-    this.gameStateService.currentPhase$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((phase) => {
-        this.canReveal =
-          phase === GamePhase.DECISION || phase === GamePhase.PLAYING;
-      });
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  /**
-   * Updates the answer displays based on current round state
-   */
-  private updateAnswerDisplays(): void {
-    if (!this.currentRound) {
-      this.answerDisplays = [];
-      this.roundPoints = 0;
-      return;
-    }
-
-    // Sort answers by points (descending order)
-    const sortedAnswers = [...this.currentRound.question.answers].sort(
-      (a, b) => b.points - a.points
+  /** Scoring reveals in DECISION/PLAYING, non-scoring reveals in ROUND_ENDED. */
+  readonly canReveal = computed(() => {
+    const phase = this.state()?.phase;
+    return (
+      phase === GamePhase.DECISION ||
+      phase === GamePhase.PLAYING ||
+      phase === GamePhase.ROUND_ENDED
     );
+  });
 
-    // Create display items with revealed state
-    this.answerDisplays = sortedAnswers.map((answer) => {
-      const answerState = this.currentRound!.answerStates.find(
-        (state) => state.answerId === answer.id
-      );
-      return {
-        answer,
-        revealed: answerState?.revealed || false,
-      };
-    });
+  readonly canSteal = computed(() => this.state()?.phase === GamePhase.STEAL);
 
-    this.roundPoints = this.currentRound.roundPoints;
+  /** Why Reveal is unavailable, shown above the list; null when it is available. */
+  readonly revealHint = computed(() => {
+    switch (this.state()?.phase) {
+      case GamePhase.QUESTION_LOADED:
+      case GamePhase.FACE_OFF:
+        return 'Answers unlock after the first buzz.';
+      case GamePhase.STEAL:
+        return 'Steal attempt — pick the stolen answer, or resolve it in the bar above.';
+      default:
+        return null;
+    }
+  });
+
+  /** Answers in board order (highest points first) with their revealed state. */
+  readonly answerDisplays = computed<AnswerDisplay[]>(() => {
+    const round = this.currentRound();
+    return answersInBoardOrder(round).map((answer) => ({
+      answer,
+      revealed:
+        round?.answerStates.find((state) => state.answerId === answer.id)?.revealed ?? false,
+    }));
+  });
+
+  toggleQuestionVisibility(): void {
+    this.gameStateService.toggleQuestionVisibility();
   }
 
-  /**
-   * Reveals an answer
-   */
   revealAnswer(answerId: string): void {
-    try {
-      this.gameStateService.revealAnswer(answerId);
+    if (this.gameStateService.revealAnswer(answerId).ok) {
       this.audioService.play('reveal');
-    } catch (error) {
-      console.error('Error revealing answer:', error);
-      alert(error instanceof Error ? error.message : 'Failed to reveal answer');
     }
+  }
+
+  hideAnswer(answerId: string): void {
+    this.gameStateService.hideAnswer(answerId);
+  }
+
+  stealWithAnswer(answer: Answer): void {
+    const state = this.state();
+    const stealTeam = state?.currentRound?.stealTeam;
+    const name = stealTeam === 'A' ? state?.teamA.name : state?.teamB.name;
+    this.confirm.roundEnding(
+      'steal-with-answer',
+      `Steal with “${answer.text}” for ${name ?? 'the stealing team'}`,
+      'Confirm steal',
+      () => {
+        if (this.gameStateService.resolveStealWithAnswer(answer.id).ok) {
+          this.audioService.play('award');
+        }
+      }
+    );
   }
 }

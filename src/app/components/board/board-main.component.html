@@ -1,89 +1,110 @@
-<div class="board-main" [class.high-contrast]="boardSettings().highContrastMode" [class.large-text]="boardSettings().largeTextMode">
-  <!-- Connection Status -->
+<div
+  class="board-main"
+  data-fit-root
+  [attr.data-connection]="connectionInfo().status"
+  [attr.data-phase]="gamePhase()"
+  [attr.data-mode]="mode()"
+  [class.high-contrast]="boardSettings().highContrastMode"
+  [class.large-text]="boardSettings().largeTextMode"
+>
+  <!-- 16:9 stage: every size inside is a multiple of --u (1/1920 of the stage width) -->
+  <div class="stage board-layout">
+    <div class="side-panel left">
+      <app-team-score
+        variant="board"
+        [teamName]="teamA().name"
+        [score]="teamA().totalScore"
+        [teamId]="'A'"
+        [buzzerState]="panelA().buzzerState"
+        [highlight]="panelA().highlight"
+        [dimmed]="panelA().dimmed"
+        [tag]="panelA().tag"
+      >
+      </app-team-score>
+    </div>
+
+    <div class="center-panel">
+      <header class="board-header">
+        <h1>Family Feud</h1>
+      </header>
+
+      @if (mode() === 'round' && currentRound(); as round) {
+        <app-round-info
+          class="round-info"
+          [roundNumber]="gameState()?.roundNumber ?? 1"
+          [multiplier]="round.multiplier"
+          [isTiebreak]="round.isTiebreak"
+          [points]="round.roundPoints || 0"
+        >
+        </app-round-info>
+      }
+    </div>
+
+    <div class="side-panel right">
+      <app-team-score
+        variant="board"
+        [teamName]="teamB().name"
+        [score]="teamB().totalScore"
+        [teamId]="'B'"
+        [buzzerState]="panelB().buzzerState"
+        [highlight]="panelB().highlight"
+        [dimmed]="panelB().dimmed"
+        [tag]="panelB().tag"
+      >
+      </app-team-score>
+    </div>
+
+    <main class="game-content">
+      @switch (mode()) {
+        @case ('round') {
+          <app-question-display
+            class="question-area"
+            [currentRound]="currentRound()"
+            [gamePhase]="gamePhase()"
+            [teamAName]="teamA().name"
+            [teamBName]="teamB().name"
+            [questionVisible]="questionVisible()"
+          >
+          </app-question-display>
+
+          <app-answer-board class="answer-area" [currentRound]="currentRound()"></app-answer-board>
+
+          <div class="strike-section">
+            <app-strike-indicator [strikeCount]="currentRound()!.strikeCount"></app-strike-indicator>
+          </div>
+        }
+        @case ('over') {
+          <app-winner-card
+            [draw]="winner() === 'DRAW'"
+            [winnerName]="winnerName()"
+            [scoreA]="teamA().totalScore"
+            [scoreB]="teamB().totalScore"
+          >
+          </app-winner-card>
+        }
+        @default {
+          <app-idle-card [headline]="idleHeadline()" [detail]="idleDetail()"></app-idle-card>
+        }
+      }
+    </main>
+
+    <!-- Transient X: a new strike, or a face-off miss (which lights no strike slot) -->
+    @for (flash of flashes(); track flash.id) {
+      <div
+        class="board-flash"
+        [attr.data-testid]="flash.kind === 'strike' ? 'strike-flash' : 'face-off-miss-flash'"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 100 100">
+          <path d="M22 22 L78 78 M78 22 L22 78" />
+        </svg>
+      </div>
+    }
+  </div>
+
   @if (boardSettings().showConnectionStatus) {
     <div class="connection-status-container">
       <app-connection-status [connectionInfo]="connectionInfo()"></app-connection-status>
     </div>
   }
-
-  <div class="board-layout">
-    <!-- Left Panel: Team A -->
-    <div class="side-panel left">
-      <app-team-score
-        [teamName]="teamA().name"
-        [score]="teamA().totalScore"
-        [teamId]="'A'"
-        [buzzerState]="getBuzzerState('A')">
-      </app-team-score>
-    </div>
-
-    <!-- Center Panel: Game Board -->
-    <div class="center-panel">
-      <!-- Header -->
-      <header class="board-header">
-        <h1>Family Feud</h1>
-      </header>
-
-      <!-- Round Points -->
-      @if (currentRound()) {
-        <div class="round-score-display">
-          <span class="label">ROUND {{ gameState()?.roundNumber }} ×{{ currentRound()?.multiplier }}</span>
-          <span class="value">{{ currentRound()?.roundPoints || 0 }}</span>
-        </div>
-      }
-
-      <!-- Game Content Area -->
-      <div class="game-content">
-        @if (!gameState()) {
-          <p class="waiting-message">
-            Waiting for host to start game...
-          </p>
-        }
-
-        <!-- Question Display -->
-        @if (gameState() && gamePhase() !== 'GAME_OVER') {
-          <app-question-display
-            [currentRound]="currentRound()"
-            [gamePhase]="gamePhase()"
-            [teamAName]="teamA().name"
-            [teamBName]="teamB().name"
-            [questionVisible]="questionVisible()">
-          </app-question-display>
-        }
-
-        @if (gamePhase() === 'GAME_OVER') {
-          <div class="game-over-board">
-            <h2>{{ gameState()?.gameWinner === 'DRAW' ? 'GAME ENDS IN A DRAW' : (gameState()?.gameWinner === 'A' ? teamA().name : teamB().name) + ' WINS THE GAME!' }}</h2>
-            <p>Final score {{ teamA().totalScore }} – {{ teamB().totalScore }}</p>
-          </div>
-        }
-
-        <!-- Answer Board -->
-        @if (currentRound()) {
-          <app-answer-board
-            [currentRound]="currentRound()">
-          </app-answer-board>
-        }
-
-        <!-- Strike Indicator -->
-        @if (currentRound()) {
-          <div class="strike-section">
-            <app-strike-indicator
-              [strikeCount]="currentRound()!.strikeCount">
-            </app-strike-indicator>
-          </div>
-        }
-      </div>
-    </div>
-
-    <!-- Right Panel: Team B -->
-    <div class="side-panel right">
-      <app-team-score
-        [teamName]="teamB().name"
-        [score]="teamB().totalScore"
-        [teamId]="'B'"
-        [buzzerState]="getBuzzerState('B')">
-      </app-team-score>
-    </div>
-  </div>
 </div>

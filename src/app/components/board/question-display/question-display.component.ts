@@ -1,129 +1,147 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
 import { Round } from '../../../models/round';
-import { RoundPhase } from '../../../models/round-phase';
 import { GamePhase } from '../../../models/game-phase';
+import { FitTextDirective } from '../../shared/fit-text/fit-text.directive';
+
+/** What the status strip under the question announces. */
+interface StatusStrip {
+  /** Identity: a new key re-creates the strip so its entrance plays once per announcement. */
+  key: string;
+  kind: 'info' | 'faceoff' | 'control' | 'play' | 'pass' | 'steal';
+  label: string;
+  team: string;
+  hint: string;
+}
+
+/** Result of a scored round, shown in place of the strip while the phase is ROUND_ENDED. */
+interface ResultBanner {
+  lead: string;
+  points: string;
+  team: string;
+  detail: string;
+}
 
 /**
- * Component that displays the current question and game state on the Board.
- * Shows question text, face-off status, winner, and Play/Pass decisions.
+ * Question panel plus the status row beneath it.
+ *
+ * The question stays up for the whole round whenever `questionVisible` is true;
+ * face-off control, Play/Pass and steal are announced in the strip and never
+ * replace it. When the round is scored the strip becomes the result banner.
  */
 @Component({
   selector: 'app-question-display',
   standalone: true,
-  imports: [CommonModule],
+  imports: [FitTextDirective],
   templateUrl: './question-display.component.html',
   styleUrl: './question-display.component.scss',
 })
-export class QuestionDisplayComponent implements OnChanges {
+export class QuestionDisplayComponent {
   @Input() currentRound: Round | null = null;
   @Input() gamePhase: GamePhase | null = null;
-  @Input() teamAName: string = 'Team A';
-  @Input() teamBName: string = 'Team B';
-  @Input() questionVisible: boolean = true;
+  @Input() teamAName = 'Team A';
+  @Input() teamBName = 'Team B';
+  @Input() questionVisible = true;
 
-  showFaceOffIndicator = false;
-  faceOffWinner: 'A' | 'B' | null = null;
-  decision: 'PLAY' | 'PASS' | null = null;
-  playingTeamName: string = '';
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['currentRound'] || changes['gamePhase']) {
-      this.updateDisplay();
-    }
-  }
-
-  /**
-   * Updates the display based on current round and game phase
-   */
-  private updateDisplay(): void {
-    // Show face-off indicator when in FACEOFF phase
-    this.showFaceOffIndicator = this.gamePhase === GamePhase.FACE_OFF;
-
-    // Show winner when face-off is complete
-    if (this.currentRound?.faceOff) {
-      this.faceOffWinner = this.currentRound.faceOff.winner;
-    } else {
-      this.faceOffWinner = null;
-    }
-
-    // Show decision when made
-    this.decision = this.currentRound?.decision || null;
-
-    // Determine playing team name
-    if (this.currentRound?.playingTeam) {
-      this.playingTeamName =
-        this.currentRound.playingTeam === 'A' ? this.teamAName : this.teamBName;
-    } else {
-      this.playingTeamName = '';
-    }
-  }
-
-  /**
-   * Gets the question text to display
-   */
-  get questionText(): string {
-    return this.currentRound?.question?.questionText || '';
-  }
-
-  /**
-   * Gets the winner team name
-   */
-  get winnerName(): string {
-    if (!this.faceOffWinner) {
-      return '';
-    }
-    return this.faceOffWinner === 'A' ? this.teamAName : this.teamBName;
-  }
-
-  /**
-   * Checks if question is loaded
-   */
   get hasQuestion(): boolean {
     return !!this.currentRound?.question;
   }
 
-  /**
-   * Gets the number of answers for the current question
-   */
+  get questionText(): string {
+    return this.currentRound?.question?.questionText || '';
+  }
+
+  /** Answers actually on the board (the grid shows at most eight). */
   get answerCount(): number {
-    return this.currentRound?.question?.answers?.length || 0;
+    return Math.min(8, this.currentRound?.question?.answers?.length || 0);
   }
 
-  /**
-   * Gets decision display text
-   */
-  get decisionText(): string {
-    if (!this.decision) {
-      return '';
+  get answersLabel(): string {
+    return `${this.answerCount} ${this.answerCount === 1 ? 'answer' : 'answers'} on the board`;
+  }
+
+  /** Zero or one strip, as a list so the template can key it. */
+  get strips(): StatusStrip[] {
+    const strip = this.buildStrip();
+    return strip ? [strip] : [];
+  }
+
+  get result(): ResultBanner | null {
+    const result = this.currentRound?.roundResult;
+    if (this.gamePhase !== GamePhase.ROUND_ENDED || !result) {
+      return null;
     }
-    return this.decision === 'PLAY'
-      ? `${this.playingTeamName} chose to PLAY!`
-      : `${this.playingTeamName} is playing (opponent passed)!`;
+
+    const lead = result.viaSteal === 'stolen' ? 'Steal!' : result.viaSteal === 'defended' ? 'No steal' : '';
+    return {
+      lead,
+      points: `${result.points} ${result.points === 1 ? 'point' : 'points'} to`,
+      team: this.teamName(result.teamId),
+      detail: result.multiplier > 1 ? `${result.basePoints} × ${result.multiplier}` : '',
+    };
   }
 
-  /**
-   * Checks if we should show the decision
-   */
-  get showDecision(): boolean {
-    return this.gamePhase === GamePhase.PLAYING && !!this.decision;
+  private teamName(teamId: 'A' | 'B' | null | undefined): string {
+    return teamId === 'A' ? this.teamAName : teamId === 'B' ? this.teamBName : '';
   }
 
-  /**
-   * Checks if we should show ONLY the decision (hide question/answers count)
-   * Decision message shows when:
-   * 1. We're in PLAYING phase with a decision made
-   * 2. AND the question is hidden
-   */
-  get showDecisionOnly(): boolean {
-    return this.showDecision && !this.questionVisible;
+  private buildStrip(): StatusStrip | null {
+    const round = this.currentRound;
+    if (!round) {
+      return null;
+    }
+
+    switch (this.gamePhase) {
+      case GamePhase.QUESTION_LOADED:
+        // When the question is hidden the panel itself carries the answer count.
+        return this.questionVisible
+          ? { key: 'info', kind: 'info', label: this.answersLabel, team: '', hint: '' }
+          : { key: 'info', kind: 'info', label: 'Question coming up', team: '', hint: '' };
+
+      case GamePhase.FACE_OFF:
+        if (round.faceOff) {
+          return this.controlStrip(round);
+        }
+        // Lamps and "Buzzers open" only while the host's buzzers really are armed.
+        return round.buzzersOpen
+          ? { key: 'faceoff', kind: 'faceoff', label: 'Face-off', team: '', hint: 'Buzzers open' }
+          : { key: 'faceoff-closed', kind: 'info', label: 'Face-off', team: '', hint: '' };
+
+      case GamePhase.DECISION:
+        return round.faceOff ? this.controlStrip(round) : null;
+
+      case GamePhase.PLAYING: {
+        const passed = round.decision === 'PASS';
+        return {
+          key: `playing-${round.playingTeam}-${round.decision}`,
+          kind: passed ? 'pass' : 'play',
+          label: passed ? 'Passed · now playing' : 'Playing',
+          team: this.teamName(round.playingTeam),
+          hint: '',
+        };
+      }
+
+      case GamePhase.STEAL:
+        return {
+          key: `steal-${round.stealTeam}`,
+          kind: 'steal',
+          label: 'Chance to steal',
+          team: this.teamName(round.stealTeam),
+          hint: '',
+        };
+
+      default:
+        return null;
+    }
   }
 
-  get showSteal(): boolean {
-    return this.gamePhase === GamePhase.STEAL && !!this.currentRound?.stealTeam;
-  }
-
-  get stealTeamName(): string {
-    return this.currentRound?.stealTeam === 'A' ? this.teamAName : this.teamBName;
+  private controlStrip(round: Round): StatusStrip {
+    const winner = round.faceOff!.winner;
+    return {
+      key: `control-${winner}`,
+      kind: 'control',
+      label: round.faceOff!.keyPressed === 'manual' ? 'In control' : 'Buzzed first',
+      team: this.teamName(winner),
+      hint: 'Play or pass?',
+    };
   }
 }

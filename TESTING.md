@@ -1,5 +1,10 @@
 # Phase 3 Testing Guide
 
+> This is the original manual checklist for the setup and synchronization story. The automated
+> gates (`npm run build`, `npm run test:unit`, `npm run test:e2e`, `npm run test:evidence`) are
+> the source of truth; see `.logs/latest.md` for the latest results. Where the steps below
+> differ from the current app, the notes marked "Now:" apply.
+
 ## Manual Testing Steps for User Story 1
 
 ### Prerequisites
@@ -8,12 +13,12 @@
 
 ### Test 1: Host Dashboard Loads
 **Expected Result:**
-- ✅ Host Dashboard displays with "Family Feud - Host Dashboard" header
+- ✅ Host Console displays with the "Host Console" header
 - ✅ Two team score cards showing "Team A" and "Team B" with 0 points
 - ✅ "Open Board Window" button is visible
 - ✅ Team Configuration section is displayed
 - ✅ Question Library section is displayed
-- ✅ Session ID is shown at bottom
+- ✅ Now: team setup is on the **Setup** tab and the library on the **Questions** tab
 
 ### Test 2: Team Name Configuration
 **Steps:**
@@ -57,12 +62,13 @@
 2. Press the "F1" key
 
 **Expected Result:**
-- ✅ Yellow warning box appears with message: "Key 'F1' is reserved and cannot be used as a buzzer key"
+- ✅ A warning appears and the key is not saved. Now: every non-printable key (function keys,
+  Space, Enter, Tab, Esc, arrows, modifiers) is rejected
 
 ### Test 6: Question Import from JSON
 **Steps:**
 1. Locate a sample JSON file (format: `{"Question?": [["Answer", 45], ["Another", 23]]}`)
-2. Click "Import Questions from JSON" button
+2. Click **Import JSON** on the Questions tab
 3. Select the JSON file
 
 **Expected Result:**
@@ -100,8 +106,8 @@
 - ✅ Window shows "Family Feud" header
 - ✅ Window displays team names "Smiths" and "Jones" (from Test 2)
 - ✅ Team scores show 0 for both teams
-- ✅ Connection status shows "● Connected" in green
-- ✅ Session ID matches the one in Host Dashboard
+- ✅ Now: the connection indicator is off by default; turn on **Show Connection Status** in
+  Setup to see "Connected"
 
 ### Test 9: Real-time Synchronization
 **Steps:**
@@ -120,10 +126,10 @@
 2. Refresh the Board window (F5)
 
 **Expected Result:**
-- ✅ Board window shows "Waiting for host..." briefly
+- ✅ Board window may show its waiting state briefly
 - ✅ Board automatically requests state from Host
 - ✅ All team names and scores reappear
-- ✅ Connection status returns to "● Connected"
+- ✅ Connection status (when shown) returns to "Connected"
 
 ### Test 11: Heartbeat Monitoring
 **Steps:**
@@ -133,7 +139,7 @@
 4. Check Board window
 
 **Expected Result:**
-- ✅ Connection status changes to "● Disconnected" in red
+- ✅ Connection status (when shown) changes to "Disconnected"
 - ✅ Last known state (team names, scores) remains visible
 - ✅ No errors in console
 
@@ -165,12 +171,14 @@ Test the above in:
 
 ## Known Limitations (Per Constitution)
 
-- No persistence - closing Host window loses all state
-- No tests - this is a hobby project
+- Now: the game is saved in the browser's local storage; reopening `/host` restores it, and a
+  second `/host` tab opens in standby
+- Automated unit and Playwright suites cover the full flow
 - Board is read-only - all controls are Host-side only
 
-## Next Steps After Validation
+## Host shortcuts and corrections
 
-Once all tests pass:
-- Mark T055 as complete
-- Move to Phase 4 (User Story 2 - Face-Off Buzzer Competition)
+On the **Game Control** tab: `1` to `8` reveal an answer, `S` or `X` add a strike, `Z` or
+`Ctrl+Z` undoes the last action. Shortcuts are off while typing in a field and never fire for a
+key assigned as a buzzer. Undo, **Hide** on an answer row, and the **Corrections** panel (remove
+strike, switch playing team, discard question) fix mistakes; see README.md for details.

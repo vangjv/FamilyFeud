@@ -1,43 +1,29 @@
 /**
- * All possible synchronization event types for Host → Board communication
+ * Message types exchanged on the BroadcastChannel.
+ *
+ * Host → Board:  STATE_UPDATE (full snapshot, the only state carrier), HEARTBEAT, HOST_HELLO
+ * Board → Host:  STATE_REQUEST
+ * Host ↔ Host:   HOST_TAKEOVER_REQUEST, HOST_PROBE, HOST_PRESENT
  */
 export enum SyncEventType {
-  /** Full game state update (sent on Board connect or major change) */
+  /** Full game state snapshot. Sent on every host mutation and in reply to STATE_REQUEST. */
   STATE_UPDATE = 'STATE_UPDATE',
 
-  /** Team name changed */
-  TEAM_NAME_CHANGED = 'TEAM_NAME_CHANGED',
-
-  /** Team score manually updated */
-  TEAM_SCORE_CHANGED = 'TEAM_SCORE_CHANGED',
-
-  /** New question loaded */
-  QUESTION_LOADED = 'QUESTION_LOADED',
-
-  /** Face-off started */
-  FACE_OFF_STARTED = 'FACE_OFF_STARTED',
-
-  /** Face-off winner determined */
-  FACE_OFF_WINNER = 'FACE_OFF_WINNER',
-
-  /** Play/Pass decision made */
-  DECISION_MADE = 'DECISION_MADE',
-
-  /** Answer revealed */
-  ANSWER_REVEALED = 'ANSWER_REVEALED',
-
-  /** Strike added */
-  STRIKE_ADDED = 'STRIKE_ADDED',
-
-  /** Round points awarded to team */
-  POINTS_AWARDED = 'POINTS_AWARDED',
-
-  /** Board requested current state (Host should respond) */
+  /** Board requested current state (the active host replies with STATE_UPDATE) */
   STATE_REQUEST = 'STATE_REQUEST',
 
-  /** Heartbeat to verify connection (sent every 5s) */
+  /** Heartbeat from the active host to verify connection (sent every 5s) */
   HEARTBEAT = 'HEARTBEAT',
 
-  /** Board settings updated */
-  BOARD_SETTINGS_UPDATE = 'BOARD_SETTINGS_UPDATE',
+  /** A host tab has just become the active host; boards must follow its hostId from now on */
+  HOST_HELLO = 'HOST_HELLO',
+
+  /** A standby host tab asks the active host to release control */
+  HOST_TAKEOVER_REQUEST = 'HOST_TAKEOVER_REQUEST',
+
+  /** Fallback (no Web Locks): a starting host asks whether an active host exists */
+  HOST_PROBE = 'HOST_PROBE',
+
+  /** Fallback (no Web Locks): the active host answers a HOST_PROBE */
+  HOST_PRESENT = 'HOST_PRESENT',
 }

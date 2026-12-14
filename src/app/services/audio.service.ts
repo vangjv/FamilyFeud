@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { PersistenceService } from './persistence.service';
 
 export type GameCue = 'buzzer' | 'reveal' | 'strike' | 'award' | 'miss';
 export type GameSoundId =
@@ -75,8 +76,11 @@ export const GAME_SOUNDS: readonly GameSound[] = [
 @Injectable({ providedIn: 'root' })
 export class AudioService {
   private context: AudioContext | null = null;
-  private mutedSubject = new BehaviorSubject(false);
-  private volumeSubject = new BehaviorSubject(0.45);
+  // Plain instance (no dependencies) so mute/volume survive a host reload.
+  private readonly persistence = new PersistenceService();
+  private readonly savedAudio = this.persistence.loadAudio();
+  private mutedSubject = new BehaviorSubject(this.savedAudio?.muted ?? false);
+  private volumeSubject = new BehaviorSubject(this.savedAudio?.volume ?? 0.45);
   private soundboardStateSubject = new BehaviorSubject<SoundboardState>({
     soundId: null,
     isPlaying: false,
@@ -93,12 +97,31 @@ export class AudioService {
     const muted = !this.mutedSubject.value;
     this.mutedSubject.next(muted);
     this.updateAudioElements((audio) => (audio.muted = muted));
+    this.persistSettings();
   }
 
   setVolume(value: number): void {
     const volume = Math.max(0, Math.min(1, value));
     this.volumeSubject.next(volume);
     this.updateAudioElements((audio) => (audio.volume = volume));
+    this.persistSettings();
+  }
+
+  /** Restores default mute/volume (used by "reset everything"). */
+  resetSettings(): void {
+    this.mutedSubject.next(false);
+    this.volumeSubject.next(0.45);
+    this.updateAudioElements((audio) => {
+      audio.muted = false;
+      audio.volume = 0.45;
+    });
+  }
+
+  private persistSettings(): void {
+    this.persistence.saveAudio({
+      muted: this.mutedSubject.value,
+      volume: this.volumeSubject.value,
+    });
   }
 
   /** Plays the cue associated with a successful game action. */

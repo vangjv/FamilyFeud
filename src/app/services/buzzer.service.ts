@@ -1,175 +1,175 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { BuzzerEvent } from '../models/buzzer-event';
 import { KeyConflictResult } from '../models/key-conflict-result';
-import { isReservedKey, detectKeyConflict } from '../utils/key-conflict-detector';
+import {
+  detectKeyConflict,
+  normalizeBuzzerKey,
+  validateBuzzerKey,
+} from '../utils/key-conflict-detector';
 
 /**
- * Service that manages buzzer functionality for face-off competitions.
- * Handles keyboard input, first-press detection, and buzzer activation/deactivation.
+ * Keyboard buzzers for the face-off.
+ *
+ * The service owns one permanent pair of document-level keydown/keyup listeners
+ * (installed when it is created) and is armed/disarmed by GameStateService.
+ * A key press counts as a buzz only when ALL of these hold:
+ *  - buzzers are armed and nobody has buzzed yet;
+ *  - the event is not an auto-repeat (`event.repeat`), and the key was not already
+ *    physically down (it must have been released since it was last pressed, so a
+ *    held key can never win again after a reset);
+ *  - no Ctrl/Alt/Meta modifier is held;
+ *  - the event target is not an editable control (input, textarea, select,
+ *    contenteditable), so the host can type while buzzers are armed.
  */
 @Injectable({
   providedIn: 'root',
 })
-export class BuzzerService {
-  // Observable for buzzer press events
+export class BuzzerService implements OnDestroy {
   private buzzerPressedSubject = new Subject<BuzzerEvent>();
+  /** Emits once per accepted buzz. GameStateService is the (root) subscriber. */
   public buzzerPressed$: Observable<BuzzerEvent> = this.buzzerPressedSubject.asObservable();
 
-  // Observable for buzzer active state
   private isActiveSubject = new BehaviorSubject<boolean>(false);
+  /** True while buzzers are armed and waiting for the first press. */
   public isActive$: Observable<boolean> = this.isActiveSubject.asObservable();
 
-  // Internal state
-  private teamAKey: string = '';
-  private teamBKey: string = '';
-  private isLocked: boolean = false;
-  private keydownHandler: ((event: KeyboardEvent) => void) | null = null;
+  private teamAKey = '';
+  private teamBKey = '';
 
-  constructor() {}
+  /** Keys currently held down (normalised). Cleared on window blur. */
+  private readonly downKeys = new Set<string>();
 
-  /**
-   * Activates the buzzers with the specified keys for both teams.
-   * Attaches a document-level keydown listener to detect buzzer presses.
-   * 
-   * @param teamAKey The keyboard key for Team A
-   * @param teamBKey The keyboard key for Team B
-   */
-  activateBuzzers(teamAKey: string, teamBKey: string): void {
-    // Validate keys before activating
-    if (!this.isKeyValid(teamAKey)) {
-      console.warn(`Team A key "${teamAKey}" is not valid for buzzer`);
-      return;
+  private readonly onKeyDown = (event: KeyboardEvent) => this.handleKeyDown(event);
+  private readonly onKeyUp = (event: KeyboardEvent) =>
+    this.downKeys.delete(normalizeBuzzerKey(event.key));
+  private readonly onBlur = () => this.downKeys.clear();
+
+  constructor() {
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', this.onKeyDown);
+      document.addEventListener('keyup', this.onKeyUp);
+      window.addEventListener('blur', this.onBlur);
     }
-    if (!this.isKeyValid(teamBKey)) {
-      console.warn(`Team B key "${teamBKey}" is not valid for buzzer`);
-      return;
+  }
+
+  ngOnDestroy(): void {
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('keydown', this.onKeyDown);
+      document.removeEventListener('keyup', this.onKeyUp);
+      window.removeEventListener('blur', this.onBlur);
     }
+  }
 
-    // Check for conflicts
-    const conflictResult = this.checkKeyConflict(teamAKey, teamBKey);
-    if (conflictResult.hasConflict) {
-      console.warn(`Cannot activate buzzers: ${conflictResult.message}`);
-      return;
-    }
-
-    this.teamAKey = teamAKey.toLowerCase();
-    this.teamBKey = teamBKey.toLowerCase();
-    this.isLocked = false;
-
-    // Create and attach keydown handler
-    this.keydownHandler = this.createKeydownHandler();
-    document.addEventListener('keydown', this.keydownHandler);
-
-    this.isActiveSubject.next(true);
+  /** Current armed state (synchronous). */
+  get isActive(): boolean {
+    return this.isActiveSubject.value;
   }
 
   /**
-   * Deactivates the buzzers by removing the keydown listener and resetting state.
+   * Arms the buzzers with the given team keys.
+   *
+   * @returns false (and stays disarmed) when a key is invalid or the keys conflict
    */
-  deactivateBuzzers(): void {
-    if (this.keydownHandler) {
-      document.removeEventListener('keydown', this.keydownHandler);
-      this.keydownHandler = null;
-    }
-
-    this.isLocked = false;
-    this.teamAKey = '';
-    this.teamBKey = '';
-    this.isActiveSubject.next(false);
-  }
-
-  /**
-   * Checks if a key is valid for use as a buzzer key.
-   * Invalid keys include F1-F12 and modifier combos (Ctrl, Alt, Meta).
-   * 
-   * @param key The key to validate
-   * @returns true if the key is valid, false otherwise
-   */
-  isKeyValid(key: string): boolean {
-    if (!key || key.length === 0) {
+  activateBuzzers(teamAKey: string, teamBKey: string): boolean {
+    const conflict = this.checkKeyConflict(teamAKey, teamBKey);
+    if (conflict.hasConflict) {
+      console.warn(`[BuzzerService] Cannot arm buzzers: ${conflict.message}`);
+      this.deactivateBuzzers();
       return false;
     }
 
-    // Check if it's a reserved key (F1-F12)
-    if (isReservedKey(key)) {
-      return false;
+    this.teamAKey = normalizeBuzzerKey(teamAKey);
+    this.teamBKey = normalizeBuzzerKey(teamBKey);
+    if (!this.isActiveSubject.value) {
+      this.isActiveSubject.next(true);
     }
-
-    // Reserved key names that shouldn't be used alone
-    const reservedKeyNames = ['Control', 'Alt', 'Meta', 'Shift'];
-    if (reservedKeyNames.includes(key)) {
-      return false;
-    }
-
     return true;
   }
 
   /**
-   * Checks for conflicts between two buzzer keys.
-   * 
-   * @param keyA Team A's buzzer key
-   * @param keyB Team B's buzzer key
-   * @returns KeyConflictResult indicating if there are any conflicts
+   * Replaces the armed keys without disarming (used when the host changes a buzzer
+   * key while a face-off is open). Disarms if the new keys are unusable.
    */
+  updateKeys(teamAKey: string, teamBKey: string): boolean {
+    if (!this.isActiveSubject.value) {
+      return false;
+    }
+    return this.activateBuzzers(teamAKey, teamBKey);
+  }
+
+  /** Disarms the buzzers. Safe to call when already disarmed. */
+  deactivateBuzzers(): void {
+    this.teamAKey = '';
+    this.teamBKey = '';
+    if (this.isActiveSubject.value) {
+      this.isActiveSubject.next(false);
+    }
+  }
+
+  /** True when the key may be used as a buzzer key (single printable, non-space character). */
+  isKeyValid(key: string): boolean {
+    return !validateBuzzerKey(key).hasConflict;
+  }
+
+  /** Checks both keys for validity and for being identical. */
   checkKeyConflict(keyA: string, keyB: string): KeyConflictResult {
     return detectKeyConflict(keyA, keyB);
   }
 
-  /**
-   * Creates the keydown event handler for buzzer detection.
-   * Detects the first valid key press, emits a BuzzerEvent, and auto-locks.
-   */
-  private createKeydownHandler(): (event: KeyboardEvent) => void {
-    return (event: KeyboardEvent) => {
-      // Ignore if already locked
-      if (this.isLocked) {
-        return;
-      }
+  private handleKeyDown(event: KeyboardEvent): void {
+    const pressedKey = normalizeBuzzerKey(event.key);
+    if (!pressedKey) {
+      return;
+    }
 
-      // Ignore if modifier keys are pressed
-      if (event.ctrlKey || event.altKey || event.metaKey) {
-        return;
-      }
+    // Track physical key state first, whether or not buzzers are armed.
+    const wasAlreadyDown = this.downKeys.has(pressedKey);
+    this.downKeys.add(pressedKey);
 
-      const pressedKey = event.key.toLowerCase();
+    if (!this.isActiveSubject.value) {
+      return;
+    }
 
-      // Check if this is Team A's key
-      if (pressedKey === this.teamAKey) {
-        event.preventDefault();
-        this.handleBuzzerPress('A', event.key);
-        return;
-      }
+    if (event.repeat || wasAlreadyDown) {
+      return;
+    }
 
-      // Check if this is Team B's key
-      if (pressedKey === this.teamBKey) {
-        event.preventDefault();
-        this.handleBuzzerPress('B', event.key);
-        return;
-      }
-    };
-  }
+    if (event.ctrlKey || event.altKey || event.metaKey) {
+      return;
+    }
 
-  /**
-   * Handles a buzzer press by emitting an event and locking the buzzers.
-   * 
-   * @param teamId The team that pressed the buzzer
-   * @param keyPressed The key that was pressed
-   */
-  private handleBuzzerPress(teamId: 'A' | 'B', keyPressed: string): void {
-    // Lock the buzzers immediately to prevent double presses
-    this.isLocked = true;
+    if (this.isEditableTarget(event.target)) {
+      return;
+    }
 
-    // Emit the buzzer event
-    const buzzerEvent: BuzzerEvent = {
+    const teamId: 'A' | 'B' | null =
+      pressedKey === this.teamAKey ? 'A' : pressedKey === this.teamBKey ? 'B' : null;
+    if (!teamId) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // Disarm before emitting so a second press in the same tick can never win.
+    this.deactivateBuzzers();
+    this.buzzerPressedSubject.next({
       teamId,
       timestamp: Date.now(),
-      keyPressed,
-    };
+      keyPressed: event.key,
+    });
+  }
 
-    this.buzzerPressedSubject.next(buzzerEvent);
-
-    // Deactivate after press is recorded
-    this.deactivateBuzzers();
+  private isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) {
+      return false;
+    }
+    const tag = target.tagName;
+    return (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      target.isContentEditable
+    );
   }
 }
