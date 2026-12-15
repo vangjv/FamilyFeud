@@ -1,7 +1,5 @@
 name = "family-feud"
 compatibility_date = "2026-11-06"
-workers_dev = true
-preview_urls = true
 
 # Match the Angular project name exactly, including casing on Linux/CI.
 [assets]
